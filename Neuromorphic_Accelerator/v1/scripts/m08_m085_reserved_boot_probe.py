@@ -9,6 +9,7 @@ import sys
 START=0x01000000
 END=0x7ff00000
 SIZE=0x10000
+OVERRIDE_SHA="6726c34d89d8da4466c0216644c4e2919db2ac3dd0c5219af1d87fb62d263da0"
 POOL=Path("/sys/firmware/devicetree/base/reserved-memory/m085-ddr-pool")
 def need(ok,msg):
     if not ok: raise ValueError(msg)
@@ -24,6 +25,16 @@ def decode(log,iomem):
             if hi-lo+1==SIZE: ranges.add(lo)
         m=re.search(r"base\s+0x([0-9a-fA-F]+),\s+size\s+(?:0x0*10000|64\s*KiB)",l,re.I)
         if m:ranges.add(int(m.group(1),16))
+    # Upstream 6.8 prints whole MiB (0 for 64 KiB) in the DMA pool
+    # creation line; only associate with the immediately following named
+    # successful reserved-memory initialization. Size comes from live DT.
+    lines=log.splitlines()
+    for i,l in enumerate(lines):
+        if not re.search(r"initialized node m085-ddr-pool, compatible id shared-dma-pool",l): continue
+        if i:
+            m=re.search(r"created DMA memory pool at (?:0x)?([0-9a-fA-F]+), size 0 MiB",lines[i-1])
+            if m:ranges.add(int(m.group(1),16))
+    need(not any(re.search(r"fail|error|overlap",l,re.I) for l in hits),"pool failure reported")
     need(len(ranges)==1,"no unique 64KiB allocation range in current kernel log")
     base=ranges.pop()
     need(START<=base and base%SIZE==0 and base+SIZE<=END,"reservation outside expected search")
@@ -57,6 +68,9 @@ def main():
     result=decode(log,iomem)
     result["boot_id"]=Path("/proc/sys/kernel/random/boot_id").read_text().strip()
     result["override_sha256"]=hashlib.sha256(Path("/boot/firmware/user-override.dtb").read_bytes()).hexdigest()
+    need(result["override_sha256"]==OVERRIDE_SHA,"not accepted override")
+    need(Path("/sys/class/fpga_manager/fpga0/state").read_text().strip()=="operating","unexpected FPGA manager state")
+    result["fpga_state"]="operating"
     print(json.dumps(result,indent=2,sort_keys=True))
 if __name__=="__main__":
     try: main()
