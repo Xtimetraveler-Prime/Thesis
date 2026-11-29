@@ -28,11 +28,14 @@ jobs:
           python3 -m compileall -q src scripts tests
           bash -n scripts/run_m08_d3d2d_event_pc.sh
           python3 scripts/m08_d3d2e_queue_gate.py --source-only
-      - name: Install REAL Icarus; no fake/synthetic pass
+      - name: Install REAL Icarus and device-tree tools; no fake/synthetic pass
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq iverilog
+          sudo apt-get install -y -qq iverilog device-tree-compiler
           iverilog -V | head -n 1
+          dtc --version
+          command -v fdtoverlay
+          command -v fdtget
       - name: D3.D.2E real clocked AXI queue RTL + M06 512-value oracle + mutations
         run: python3 -m unittest discover -s tests -p 'test_m08_d3d2e_tick_queue.py' -v
       - name: M08.4 six paged neural contexts x four ticks with REAL LIF/recurrent M02/M03 oracle and quarantine
