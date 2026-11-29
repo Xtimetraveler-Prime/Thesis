@@ -1,5 +1,7 @@
 # M08.5 — verified CPU-only allocation and integrated inference preparation (2026-11-29)
 
+> **Native diagnostic update:** the v1 workflow below failed before synthesis at parameter readback. Preserve it and use [the v2 fixed-literal correction](M08_5_FIXED_INTEGRATED_V2_CORRECTION_2026_11_29.md) for all new native route work. CPU allocation and inference source results remain accepted at their documented scopes.
+
 ## Actual owner evidence (accepted scope, do not repeat)
 
 Original uploaded v2 native build archive SHA-256 8f31e79ba5c7f413efb329c5b56f0c8970e8cbaf72c5594e8c04690f26c0e395; 14/14 original ledger records, ledger SHA 121e746a3b9ebb73a515a6938805b9aed1ccc5ee124ba584f0827b069752b28c. Original v2 run archive SHA-256 3ad87e6d21b576202231957c8875cc77bb86d1c76aa65cfa376d7eeece685b94; 30/30 ledger records, ledger SHA 0c28d870cccccc55c938bbf071142195dc297631d30dcbb05a7b97a8de15404e. Both archives independently opened with safe unique normalized members, full ledger/file-set equality, actual AArch64 ELF64 REL module, exact source/kernel input pins, exact script blob comparison at ef2e888952a711b742c1f9474034a411a2d5f12b, actual compile and run reviewers replayed PASS. Independent original v1 failure gate replayed using the newly uploaded v2 pre-load dmesg and original v1 archive, PASS. No native module build or execution by assistant.
