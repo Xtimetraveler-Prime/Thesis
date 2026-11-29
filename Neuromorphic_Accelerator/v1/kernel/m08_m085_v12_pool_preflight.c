@@ -100,7 +100,7 @@ static const struct of_device_id m085_v12_match[] = {
     { }
 };
 MODULE_DEVICE_TABLE(of, m085_v12_match);
-static struct platform_driver m085_v12_driver = {
+static struct platform_driver m085_v12_driver __used = {
     .probe = m085_v12_probe,
     .driver = {
         .name = "m08-m085-v12-build-only",
@@ -108,6 +108,14 @@ static struct platform_driver m085_v12_driver = {
         .suppress_bind_attrs = true,
     },
 };
-module_platform_driver(m085_v12_driver);
+/* Compile the complete probe and its referenced kernel symbols, but no
+ * accidental insmod/modprobe can register the platform driver. A separate
+ * reviewed source will be needed for any eventual binding. */
+static int __init m085_build_only_init(void)
+{
+    pr_err("M08.5 build-only artifact: binding prohibited\n");
+    return -EPERM;
+}
+module_init(m085_build_only_init);
 MODULE_LICENSE("GPL");
 MODULE_DESCRIPTION("M08.5 v1.2 reserved pool preflight BUILD ONLY; no PL grant");
