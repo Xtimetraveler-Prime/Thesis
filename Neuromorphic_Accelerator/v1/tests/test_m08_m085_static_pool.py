@@ -28,4 +28,10 @@ class StaticPoolTests(unittest.TestCase):
             self.assertIn(x,s)
         for x in ("writel(","readl(","ioremap(","remap_pfn_range","MODULE_DEVICE_TABLE("):
             self.assertNotIn(x,s)
-        self.assertEqual(subprocess.run(["bash","-n",str(ROOT/"scripts/run_m08_m085_static_pool_pc.sh")]).returncode,0)
+        for rel in ("scripts/run_m08_m085_static_pool_pc.sh","scripts/m08_m085_static_pool_board.sh","kernel/compile_m08_m085_pool_check_board.sh"):
+            subprocess.run(["bash","-n",str(ROOT/rel)],check=True)
+        board=(ROOT/"scripts/m08_m085_static_pool_board.sh").read_text()
+        for x in ("--stage-owner-confirmed-sd-recovery","--observe","dynamic-override.backup.dtb","cmp","m085-ddr-pool@7fef0000"):
+            self.assertIn(x,board)
+        for x in ("insmod ","rmmod ","sudo reboot","program_hw_devices"):
+            self.assertNotIn(x,board)

@@ -6,6 +6,7 @@
 #include <linux/dma-mapping.h>
 #include <linux/kernel.h>
 #include <linux/module.h>
+#include <linux/string.h>
 #include <linux/of.h>
 #include <linux/of_reserved_mem.h>
 #include <linux/platform_device.h>
@@ -43,7 +44,7 @@ static int __init pool_probe(struct platform_device *pdev)
         rmem->size == M085_POOL_BYTES &&
         of_device_is_compatible(pool,"shared-dma-pool") &&
         of_property_read_bool(pool,"no-map") &&
-        of_property_read_bool(pool,"reg") &&
+        of_find_property(pool,"reg",NULL) &&
         !of_property_read_bool(pool,"reusable") &&
         !of_property_read_bool(pool,"linux,cma-default") &&
         !of_property_read_bool(pool,"linux,dma-default") ? 0 : -EINVAL;
