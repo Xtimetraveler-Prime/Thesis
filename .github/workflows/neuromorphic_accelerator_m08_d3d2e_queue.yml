@@ -31,11 +31,13 @@ jobs:
       - name: Install REAL Icarus and device-tree tools; no fake/synthetic pass
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq iverilog device-tree-compiler
+          sudo apt-get install -y -qq iverilog device-tree-compiler u-boot-tools
           iverilog -V | head -n 1
           dtc --version
           command -v fdtoverlay
           command -v fdtget
+          command -v dumpimage
+          command -v mkimage
       - name: D3.D.2E real clocked AXI queue RTL + M06 512-value oracle + mutations
         run: python3 -m unittest discover -s tests -p 'test_m08_d3d2e_tick_queue.py' -v
       - name: M08.4 six paged neural contexts x four ticks with REAL LIF/recurrent M02/M03 oracle and quarantine
