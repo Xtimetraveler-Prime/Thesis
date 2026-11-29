@@ -10,6 +10,10 @@ Separate default-disabled candidate `m08_m085_retained_managed_neural_candidate.
 
 The existing Boolean interconnect ACK is **initial-only**, a synthetic pregrant empty-bus claim in test. After any grant, even a fake fresh ACK cannot seal the lease; a clean STOP eventually faults in the old CSR drain timeout, deliberately retaining quarantine until an independently authenticated physical drain design exists. Source-observer quiet is NOT a release signal. No kernel preflight changes, no enabled DT, no driver or physical DMA.
 
+## First integration CI correction
+
+The first real CI at `69a88789bcb57c1cafdaad48df82d024ac93a318` failed normal LOAD and four dependent cases. The retained engine exposed combinational `fault_now` as public poison: immediately after accepting final R/B, VALID may still be high while the FSM has already returned to IDLE. Edge-qualified sticky poison is now exposed, while combinational fault still blocks admission and the completing edge checks both sticky and current fault before publishing results. Prior native BD snapshots remain unchanged; the previously owner-tested separate retained engine is deliberately revised by this fix. Re-run both retained suites.
+
 ## Tests
 
 `tests/test_m08_m085_retained_managed_neural.py` compiles new top with the original independent M02/M03 input pages and comparison-only golden. Checks 75 MMIO commands, 25 write / 50 read bursts, 19,200 simulated AXI bytes, all 512 exact values, source-observer counts, and no physical seal. Additional independent Icarus sessions exercise STOP during outstanding LOAD, stalled SAVE W, SAVE verification readback, dispatch and pre-burst bank copy; operational reset and owner revocation during LOAD; default-denied descriptor. Synthetic memory preserves pending operations across accelerator local reset. Original v1.1 full regression remains unchanged.

@@ -97,9 +97,12 @@ module m08_m085_axi128_retained_page_engine #(
     wire fault_now=local_reset || (ever_started && !live_owner) ||
                    bad_request || bad_response || timed_out;
     assign busy=state!=IDLE;
-    assign poisoned=fault_q || fault_now;
+    // Expose only the edge-qualified sticky fault. After accepting B or
+    // final R the peer may legally keep VALID high until its next update;
+    // the post-edge FSM state must not manufacture a visible fault pulse.
+    assign poisoned=fault_q;
     assign admission_closed=ENABLE_SOURCE_TRANSPORT!=1 || closed_q ||
-                            stop || poisoned;
+                            stop || fault_q || fault_now;
     // This is a source-port observation ONLY, not an external drain ACK.
     assign source_observed_quiet=admission_closed && !busy &&
                                  !m_axi_bvalid && !m_axi_rvalid;
@@ -171,7 +174,7 @@ module m08_m085_axi128_retained_page_engine #(
                 // Wrong ID cannot satisfy the expected obligation.
                 B: if (b_fire && m_axi_bid==0) begin
                     state<=IDLE;
-                    if (!poisoned) begin
+                    if (!fault_q && !fault_now) begin
                         done<=1;
                         completed_write_bursts<=completed_write_bursts+1;
                         completed_axi_bytes<=completed_axi_bytes+256;
@@ -184,7 +187,7 @@ module m08_m085_axi128_retained_page_engine #(
                         // Never count a malformed response as useful work.
                         if (m_axi_rlast) begin
                             state<=IDLE;
-                            if (!poisoned) begin
+                            if (!fault_q && !fault_now) begin
                                 read_page<={m_axi_rdata,read_staging[1919:0]};
                                 done<=1; read_complete<=1;
                                 completed_read_bursts<=completed_read_bursts+1;
