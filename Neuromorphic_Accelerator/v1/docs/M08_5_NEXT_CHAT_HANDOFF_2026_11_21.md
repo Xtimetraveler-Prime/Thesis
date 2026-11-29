@@ -1,4 +1,10 @@
-# M08.5 — AUTHORITATIVE NEXT-CHAT HANDOFF (2026-11-21 America/Denver; 2026-11-22 UTC evidence)
+# Historical handoff — superseded 2026-11-29
+
+> **DO NOT use the task instructions below as current.** The sole current handoff is [M08_5_NEXT_CHAT_HANDOFF_2026_11_29.md](M08_5_NEXT_CHAT_HANDOFF_2026_11_29.md). The rest of this file is preserved for earlier evidence and historical rationale. Latest owner physical fixed boot and CPU-only probe failure are documented there; do not retry old module or rerun accepted boot/native work.
+
+## Original handoff heading
+
+M08.5 — AUTHORITATIVE NEXT-CHAT HANDOFF (2026-11-21 America/Denver; 2026-11-22 UTC evidence)
 
 > **START HERE.** This is the sole current next-instance handoff for **Neuromorphic_Accelerator/v1**, superseding the first-task instructions in `M08_5_NEXT_CHAT_HANDOFF_2026_11_20.md` and `M08_NEXT_CHAT_HANDOFF_CONSOLIDATED_2026_11_20.md`. Those files remain readable **historical logs**; many earlier "not yet native-validated" statements are historical, not the present gate. Read `../roadmap.md` for milestone-wide status and the direct sources referenced below before making edits. This document reflects the owner's **independent read-only 22-file receipt review PASS** supplied in chat after the source increment.
 
