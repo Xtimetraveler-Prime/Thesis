@@ -28,8 +28,14 @@ check_live() {
     log="$(dmesg --color=never)"
     grep -Eq 'OF: reserved mem: 0x0*7fef0000\.\.0x0*7fefffff \(64 KiB\) nomap non-reusable m085-ddr-pool@7fef0000' <<<"$log"
     grep -Eq 'OF: reserved mem: initialized node m085-ddr-pool@7fef0000, compatible id shared-dma-pool' <<<"$log"
-    grep -Eq '^\s*7fef0000-7fefffff : reserved$' /proc/iomem
-    [[ -d /sys/bus/platform/devices/a4000000.m085 && ! -e /sys/bus/platform/devices/a4000000.m085/driver ]]
+    python3 -B "$HERE/m08_m085_static_pool_review.py" --iomem /proc/iomem
+    grep -Eq 'OF: reserved mem: 0x0*7ff00000\.\.0x0*7fffffff \(1024 KiB\) nomap non-reusable pmu@7ff00000' <<<"$log"
+    local dev=/sys/bus/platform/devices/a4000000.m085
+    [[ -d "$dev" && ! -e "$dev/driver" ]]
+    [[ "$(readlink -f "$dev/of_node")" == /sys/firmware/devicetree/base/axi/m085@a4000000 ]]
+    [[ ! -e "$dev/iommu_group" ]]
+    # Exact accepted static candidate, not an arbitrary regenerated file.
+    printf '%s  %s\n' e62f71b179ffe4da0801876665d477b7bea0b1f7b2fb9a95062f954f9477d67b "$BOOT/user-override.dtb" | sha256sum -c -
     [[ -z "$(find /sys/kernel/iommu_groups -mindepth 1 -maxdepth 1 -type d -print -quit)" ]]
 }
 case "${1:-}" in

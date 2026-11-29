@@ -35,3 +35,20 @@ class StaticPoolTests(unittest.TestCase):
             self.assertIn(x,board)
         for x in ("insmod ","rmmod ","sudo reboot","program_hw_devices"):
             self.assertNotIn(x,board)
+
+    def test_reserved_iomem_merged_and_split(self):
+        for good in (
+            "00000000-7feeffff : System RAM\n7fef0000-7fffffff : reserved\n",
+            "7fef0000-7fefffff : reserved\n7ff00000-7fffffff : reserved\n",
+            "7fef0000-7fffffff : reserved\n  7fef0000-7fefffff : reserved\n",
+        ):
+            self.assertEqual(review.reservation_iomem(good)["physical_base"],0x7fef0000)
+        for bad in ("00000000-00000000 : System RAM\n",
+                    "7fef0000-7fefffff : reserved\n",
+                    "7fef0000-7ffffffe : reserved\n",
+                    "7fee0000-7fffffff : reserved\n",
+                    "7fef0000-7fffffff : reserved\n00000000-7fefffff : System RAM\n",
+                    "7fef0000-7fffffff : reserved\n  7fef0000-7fef000f : another device\n",
+                    "7fef0000-7feffffe : reserved\n7ff00000-7fffffff : reserved\n"):
+            with self.subTest(bad=bad),self.assertRaises(ValueError):
+                review.reservation_iomem(bad)

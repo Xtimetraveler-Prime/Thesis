@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 import struct
 import sys
@@ -59,6 +60,31 @@ def compare(stock,candidate,pinned=True):
             "stock_sha256":sha(stock),"unchanged_nodes":len(a),"physical_base":BASE,
             "pool_bytes":SIZE,"expected_dma_bus_base_unverified":BASE,"physical_dma_allowed":False}
 
+def reservation_iomem(text):
+    """Accept exact adjacent reserved spans or their merged resource.
+    The named kernel initialization and live FDT are separate requirements.
+    Never accept a reservation nested under overlapping System RAM."""
+    begin, end, pmu_end = BASE, BASE+SIZE, 0x80000000
+    spans=[]
+    for line in text.splitlines():
+        m=re.fullmatch(r"\s*([0-9a-fA-F]+)-([0-9a-fA-F]+)\s*:\s*(.+?)\s*",line)
+        if not m:continue
+        lo,hi=int(m[1],16),int(m[2],16)+1
+        need(lo<hi,"invalid iomem range")
+        label=m[3]
+        if lo<pmu_end and hi>begin:
+            need(label=="reserved","non-reserved resource overlaps pool/PMU: "+line)
+            need(begin<=lo<hi<=pmu_end,"reservation extends outside expected pool/PMU")
+            spans.append((lo,hi))
+    cursor=begin
+    for lo,hi in sorted(spans):
+        need(lo<=cursor,"hole in reserved pool/PMU coverage")
+        cursor=max(cursor,hi)
+    need(cursor==pmu_end,"incomplete reserved pool/PMU coverage")
+    return {"physical_base":begin,"pool_end_exclusive":end,"reserved_end_exclusive":pmu_end,
+            "covering_reserved_intervals":[[lo,hi] for lo,hi in sorted(spans)],
+            "status":"STATIC_IOMEM_COVERAGE_VERIFIED_NOT_DMA_READY"}
+
 def live(fdt):
     nodes,_,_=read_fdt(fdt);verify_nodes(nodes)
     return {"status":"STATIC_LIVE_FDT_OBSERVED_NOT_DMA_READY","physical_base":BASE,"pool_bytes":SIZE,"physical_dma_allowed":False}
@@ -67,8 +93,9 @@ if __name__=="__main__":
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("stock",type=Path,nargs="?");ap.add_argument("candidate",type=Path)
     ap.add_argument("--live",action="store_true")
+    ap.add_argument("--iomem",action="store_true")
     a=ap.parse_args()
     try:
-        print(json.dumps(live(a.candidate) if a.live else compare(a.stock,a.candidate),indent=2,sort_keys=True))
+        print(json.dumps(reservation_iomem(a.candidate.read_text()) if a.iomem else live(a.candidate) if a.live else compare(a.stock,a.candidate),indent=2,sort_keys=True))
     except (OSError,ValueError,KeyError,TypeError,struct.error) as exc:
         print("STATIC_POOL_REJECTED: "+str(exc),file=sys.stderr);sys.exit(2)
