@@ -13,7 +13,7 @@ try:
     platform=client.create_platform_component(
         name="m085_review_platform", hw_design=str(xsa), os="standalone",
         cpu="psu_cortexa53_0", domain_name="standalone_psu_cortexa53_0",
-        generate_dtb=False, architecture="64-bit", compiler="gcc")
+        generate_dtb=False, compiler="gcc")
     platform.build()
     print("M085_VITIS_BASELINE_BUILD_RETURNED")
 finally:

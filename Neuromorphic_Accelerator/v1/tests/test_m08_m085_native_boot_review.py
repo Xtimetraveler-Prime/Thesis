@@ -35,6 +35,18 @@ class NativeBootReviewTests(unittest.TestCase):
         self.assertIn("MAX_BURST_LENGTH 256",top)
         self.assertIn("S_AXI AWCACHE",top)
         self.assertIn("S_AXI ARQOS",top)
+        self.assertIn("FREQ_HZ 99999001",top)
+        self.assertNotIn("FREQ_HZ 100000000",top)
+        self.assertIn('X_INTERFACE_IGNORE = "TRUE"',top)
+        self.assertIn(".resetn(operational_ok)",top)
+        self.assertIn("AWUSER_WIDTH 1, ARUSER_WIDTH 1",top)
+        self.assertIn("assign m_axi_awuser=1'b0",top)
+        self.assertIn("assign m_axi_aruser=1'b0",top)
+        self.assertIn("CONFIG.ASSOCIATED_RESET",t)
+        self.assertIn("CONFIG.ASSOCIATED_BUSIF",t)
+        self.assertIn("prevalidation_bd.tcl",t)
+        self.assertIn("VALIDATION_RC=$validation_rc",t)
+        self.assertIn("CMAKE_COMMAND:INTERNAL=", (ROOT/"scripts/m08_m085_native_boot_review.py").read_text())
         self.assertIn('"physical_release":False,"arm_enabled":False',
                       (ROOT/"scripts/m08_m085_native_boot_review.py").read_text())
 

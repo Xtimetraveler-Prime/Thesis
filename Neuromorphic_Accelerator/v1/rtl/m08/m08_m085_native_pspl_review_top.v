@@ -1,10 +1,11 @@
 `timescale 1ns/1ps
 // Fixed deny-only native interface export; no deployable authority.
 module m08_m085_native_pspl_review_top (
-    (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 clk CLK", X_INTERFACE_PARAMETER = "XIL_INTERFACENAME clk, ASSOCIATED_BUSIF S_AXI:M_AXI, ASSOCIATED_RESET retention_resetn, FREQ_HZ 100000000" *)
+    (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 clk CLK", X_INTERFACE_PARAMETER = "XIL_INTERFACENAME clk, ASSOCIATED_BUSIF S_AXI:M_AXI, ASSOCIATED_RESET retention_resetn, FREQ_HZ 99999001" *)
     input wire clk,
     // Operational fault, NOT an AXI interface reset. Actual source TBD.
-    input wire resetn,
+    (* X_INTERFACE_IGNORE = "TRUE" *)
+    input wire operational_ok,
     (* X_INTERFACE_INFO = "xilinx.com:signal:reset:1.0 retention_resetn RST", X_INTERFACE_PARAMETER = "XIL_INTERFACENAME retention_resetn, POLARITY ACTIVE_LOW" *)
     input wire retention_resetn,
     output wire retained_busy, retained_closed, retained_fault,
@@ -22,8 +23,10 @@ module m08_m085_native_pspl_review_top (
     output wire [8:0] bank_loaded_bytes,
     output wire [31:0] axi_bytes_completed_in_simulation,
     output wire dispatch_accept,
-    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI AWID", X_INTERFACE_PARAMETER = "XIL_INTERFACENAME M_AXI, PROTOCOL AXI4, DATA_WIDTH 128, ADDR_WIDTH 49, ID_WIDTH 6, SUPPORTS_NARROW_BURST 0, HAS_BURST 1, MAX_BURST_LENGTH 16, NUM_READ_OUTSTANDING 1, NUM_WRITE_OUTSTANDING 1" *)
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI AWID", X_INTERFACE_PARAMETER = "XIL_INTERFACENAME M_AXI, PROTOCOL AXI4, DATA_WIDTH 128, ADDR_WIDTH 49, ID_WIDTH 6, AWUSER_WIDTH 1, ARUSER_WIDTH 1, SUPPORTS_NARROW_BURST 0, HAS_BURST 1, MAX_BURST_LENGTH 16, NUM_READ_OUTSTANDING 1, NUM_WRITE_OUTSTANDING 1" *)
     output wire [5:0] m_axi_awid,
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI AWUSER" *)
+    output wire m_axi_awuser,
     (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI AWADDR" *)
     output wire [48:0] m_axi_awaddr,
     (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI AWLEN" *)
@@ -64,6 +67,8 @@ module m08_m085_native_pspl_review_top (
     output wire  m_axi_bready,
     (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI ARID" *)
     output wire [5:0] m_axi_arid,
+    (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI ARUSER" *)
+    output wire m_axi_aruser,
     (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI ARADDR" *)
     output wire [48:0] m_axi_araddr,
     (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI ARLEN" *)
@@ -193,6 +198,12 @@ module m08_m085_native_pspl_review_top (
     (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 S_AXI RREADY" *)
     input wire  s_axi_rready
 );
+    // Native HP0 exposes one USER bit in each address channel.
+    // Constant zero supplies unmarked traffic in this deny-only review.
+    // No transaction can be issued; review USER semantics against the
+    // final AFI/XMPU configuration before enabling authority.
+    assign m_axi_awuser=1'b0;
+    assign m_axi_aruser=1'b0;
     // CACHE/QOS are deliberately unused on the deny-only control endpoint.
     m08_m085_direct_pspl_candidate #(
         .ENABLE_REVIEWED_MASTER(0),.ENABLE_NORMAL_MASTER(0),
@@ -200,7 +211,7 @@ module m08_m085_native_pspl_review_top (
         .NORMAL_MASK(16'h0000),.NORMAL_VALUE(16'h0000)
     ) core (
         .clk(clk),
-        .resetn(resetn),
+        .resetn(operational_ok),
         .retention_resetn(retention_resetn),
         .retained_busy(retained_busy),
         .retained_closed(retained_closed),

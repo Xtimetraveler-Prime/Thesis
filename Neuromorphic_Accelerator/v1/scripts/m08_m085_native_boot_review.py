@@ -74,12 +74,21 @@ def compile_pmu_if_exact(out,receipt,workspace,exact,pmu,result):
             continue
     unique={(str(q.resolve()),str(p.resolve())):(q,p,patch)
             for q,p,patch in matches}
-    if len(unique)!=1 or not shutil.which("cmake"):
+    if len(unique)!=1:
         result["pmu_rebuild_note"]="No unique exact generated CMake compile mapping; source patch prepared only."
         return
     build,p,patch=next(iter(unique.values()))
     if not build.resolve().is_relative_to(workspace.resolve()):
         raise RuntimeError("PMU build escapes workspace")
+    # Use the exact CMake executable that generated this build. Vitis
+    # may bundle CMake without exposing it on the invoking shell PATH.
+    cache=(build/"CMakeCache.txt").read_text(errors="replace")
+    cmake_entries=[l.split("=",1)[1] for l in cache.splitlines()
+                   if l.startswith("CMAKE_COMMAND:INTERNAL=")]
+    cmake=cmake_entries[0] if len(cmake_entries)==1 else None
+    if not cmake or not Path(cmake).is_absolute() or not os.access(cmake,os.X_OK):
+        result["pmu_rebuild_note"]="No executable CMAKE_COMMAND in exact generated cache."
+        return
     # Only the ELF produced inside this exact build, never an export copy.
     linked=[q for q in pmu if q.resolve().is_relative_to(build.resolve())]
     if len(linked)!=1:
@@ -90,9 +99,9 @@ def compile_pmu_if_exact(out,receipt,workspace,exact,pmu,result):
     (receipt/"baseline_pmufw.elf").write_bytes(baseline)
     (receipt/"pmu_rebuild_mapping.json").write_text(json.dumps({
         "build":str(build.relative_to(out)), "source":str(p.relative_to(out)),
-        "elf":str(elf.relative_to(out))},indent=2)+"\n")
+        "elf":str(elf.relative_to(out)), "cmake":cmake},indent=2)+"\n")
     p.write_bytes(patch)
-    rc=run(["cmake","--build",build,"--parallel","2","--verbose"],out,receipt/"pmu_rebuild.txt")
+    rc=run([cmake,"--build",build,"--parallel","2","--verbose"],out,receipt/"pmu_rebuild.txt")
     if rc:
         result["pmu_rebuild_note"]="Native PMU patch compilation failed; see original log."
         return

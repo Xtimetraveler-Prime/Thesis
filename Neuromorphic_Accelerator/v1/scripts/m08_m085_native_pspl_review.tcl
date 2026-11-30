@@ -54,7 +54,7 @@ connect_bd_net $clk [pin ps/maxihpm0_fpd_aclk] [pin ps/saxihp0_fpd_aclk] \
     [pin accel/clk] [pin fabric_por/clk] [pin reset_observer/clk]
 connect_bd_net [pin fabric_por/aresetn] [pin accel/retention_resetn] [pin reset_observer/retention_resetn]
 connect_bd_net [pin ps/pl_resetn0] [pin reset_observer/ps_resetn]
-connect_bd_net [pin reset_observer/operational_resetn] [pin accel/resetn]
+connect_bd_net [pin reset_observer/operational_resetn] [pin accel/operational_ok]
 # No trust/ACK external ports. Fan PWM follows prior physical pin assignment.
 set fan [create_bd_cell -type ip -vlnv xilinx.com:ip:xlslice:1.0 fan_slice]
 set_property -dict [list CONFIG.DIN_WIDTH 3 CONFIG.DIN_FROM 2 CONFIG.DIN_TO 2] $fan
@@ -77,7 +77,12 @@ set low [get_bd_addr_segs -quiet ps/SAXIGP2/HP0_DDR_LOW]
 foreach x [list $seg $pspace $dspace $low] {if {[llength $x]!=1} {error "ambiguous address map: $x"}}
 assign_bd_address -offset 0xA4000000 -range 0x2000 -target_address_space $pspace $seg
 assign_bd_address -offset 0x00000000 -range 0x80000000 -target_address_space $dspace $low
-validate_bd_design -force
+# Persist prevalidation topology even if validation fails.
+save_bd_design
+if {[catch {write_bd_tcl -force [file join $out prevalidation_bd.tcl]} preexport]} {
+    puts "Prevalidation Tcl export unavailable: $preexport"
+}
+set validation_rc [catch {validate_bd_design -force} validation_msg validation_opts]
 # Check actual endpoint properties after validation; reject inferred conversion.
 set f [open [file join $out validated_interfaces.txt] {WRONLY CREAT EXCL}]
 foreach i [list $hpm $hp $ctrl $ddr] {
@@ -86,7 +91,14 @@ foreach i [list $hpm $hp $ctrl $ddr] {
 }
 foreach n [get_bd_intf_nets] {puts $f "NET $n [get_bd_intf_pins -of_objects $n]"}
 foreach n [get_bd_nets] {puts $f "NET $n [get_bd_pins -of_objects $n]"}
+puts $f "VALIDATION_RC=$validation_rc"
+puts $f "VALIDATION_MSG=$validation_msg"
+foreach p [list $clk [pin accel/clk] [pin accel/retention_resetn] [pin accel/operational_ok]] {
+    puts $f "PIN $p"
+    foreach prop [lsort [list_property $p]] {puts $f "$prop=[get_property $prop $p]"}
+}
 close $f
+if {$validation_rc} {return -options $validation_opts $validation_msg}
 foreach pair [list [list $hpm $ctrl 40 16] [list $ddr $hp 49 6]] {
     lassign $pair a b addr id
     foreach i [list $a $b] {
@@ -99,15 +111,31 @@ foreach pair [list [list $hpm $ctrl 40 16] [list $ddr $hp 49 6]] {
     if {[llength $net]!=1 || $net ne [get_bd_intf_nets -of_objects $b] ||
         [llength [get_bd_intf_pins -of_objects $net]]!=2} {error "not direct link $a $b"}
 }
-foreach i [list $hpm $ctrl] {
+foreach pair [list [list $hpm 16] [list $ctrl 16] [list $ddr 1] [list $hp 1]] {
+    lassign $pair i width
     foreach prop {CONFIG.AWUSER_WIDTH CONFIG.ARUSER_WIDTH} {
-        if {[get_property $prop $i] ne "16"} {error "native USER mismatch $i $prop"}
+        if {[get_property $prop $i] ne $width} {error "native USER mismatch $i $prop"}
     }
+    if {[get_property CONFIG.FREQ_HZ $i] ne "99999001"} {error "native clock metadata mismatch $i"}
+}
+if {[get_property CONFIG.FREQ_HZ $clk] ne "99999001" ||
+    [get_property CONFIG.FREQ_HZ [pin accel/clk]] ne "99999001"} {error "native PL0 frequency mismatch"}
+# Verify inference did not associate the operational input with the AXI reset.
+set assoc_reset [get_property CONFIG.ASSOCIATED_RESET [pin accel/clk]]
+set assoc_bus [lsort [split [get_property CONFIG.ASSOCIATED_BUSIF [pin accel/clk]] ":"]]
+if {$assoc_reset ne "retention_resetn" || $assoc_bus ne {M_AXI S_AXI}} {
+    error "accelerator clock metadata mismatch: reset=$assoc_reset bus=$assoc_bus"
 }
 foreach n {accel/clk fabric_por/clk reset_observer/clk ps/maxihpm0_fpd_aclk ps/saxihp0_fpd_aclk} {
     if {[get_bd_nets -of_objects [pin $n]] ne [get_bd_nets -of_objects $clk]} {error "clock mismatch $n"}
 }
-if {[get_bd_nets -of_objects [pin accel/retention_resetn]] eq [get_bd_nets -of_objects [pin ps/pl_resetn0]]} {error "PS reset reached retained transport"}
+foreach pair {{fabric_por/aresetn accel/retention_resetn} {fabric_por/aresetn reset_observer/retention_resetn} {ps/pl_resetn0 reset_observer/ps_resetn} {reset_observer/operational_resetn accel/operational_ok}} {
+    lassign $pair a b
+    set an [get_bd_nets -of_objects [pin $a]]
+    if {[llength $an]!=1 || $an ne [get_bd_nets -of_objects [pin $b]]} {error "reset net mismatch $a $b"}
+}
+if {[get_bd_nets -of_objects [pin accel/retention_resetn]] eq [get_bd_nets -of_objects [pin ps/pl_resetn0]] ||
+    [get_bd_nets -of_objects [pin accel/retention_resetn]] eq [get_bd_nets -of_objects [pin accel/operational_ok]]} {error "operational reset reached retained transport"}
 if {[llength [get_bd_intf_nets]]!=2} {error "unexpected additional AXI route"}
 save_bd_design
 write_bd_tcl -force [file join $out realized_bd.tcl]
