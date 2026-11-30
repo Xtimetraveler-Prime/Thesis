@@ -1,3 +1,5 @@
+> **Current next step:** [V6 completed native diagnostic; bounded commissioning preparation](M08_5_V6_ACCEPTED_COMMISSIONING_PREP_2026_11_29.md). V6 lowmem v2 54/54 hashes, 15/15 source pins, actual route complete, internal WNS -1.347, TNS -490.870, 845 failing endpoints; global WNS -7.450. Not timing signoff. Stop repeating temporary symbolic implementations. New six-command commissioning adapter, host tests and build-only kernel backend; real protected HPM0/HP0/reset/lifetime gate open. No physical release.
+
 # M08.5 — AUTHORITATIVE NEXT-CHAT HANDOFF — 2026-11-29
 
 > **START HERE.** [V6 low-memory checkpoint identity correction](M08_5_V6_LOWMEM_RESUME_V2_2026_11_29.md). First lowmem archive 37/37 hashes verified, uploaded DCP exact SHA and XML top/part/version verified; open_checkpoint succeeded, two threads, 5937 MB free, then strict NAME/PART check failed before routing. Separate v2 identity correction pins exact DCP and logs runtime name/part; validates original hierarchy/ports/clocks. Same 2 threads, unchanged RTL and constraints. Use v2 commands, no repeat synthesis or v1 recovery, no physical release.
