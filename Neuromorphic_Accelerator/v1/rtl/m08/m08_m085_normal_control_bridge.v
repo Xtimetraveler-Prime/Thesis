@@ -11,6 +11,9 @@ module m08_m085_normal_control_bridge #(
     parameter [USER_WIDTH-1:0] MASTER_MASK=0, MASTER_VALUE=0
 )(
     input wire clk, retention_resetn, authority_live,
+    // Irrevocable BEFORE any downstream write VALID; conservative for
+    // every normal CSR write, not only the first descriptor.
+    output reg publication_seen,
     input wire [ID_WIDTH-1:0] s_axi_awid,
     input wire [39:0] s_axi_awaddr,
     input wire [USER_WIDTH-1:0] s_axi_awuser,
@@ -90,7 +93,7 @@ module m08_m085_normal_control_bridge #(
     assign m_axi_wstrb=4'hf;
     always @(posedge clk) begin
         if(!retention_resetn)begin
-            state<=IDLE;left<=0;lane<=0;permitted<=0;
+            state<=IDLE;left<=0;lane<=0;permitted<=0;publication_seen<=0;
             s_axi_bid<=0;s_axi_bresp<=0;s_axi_rid<=0;s_axi_rresp<=0;s_axi_rdata<=0;
             m_axi_awaddr<=0;m_axi_araddr<=0;m_axi_wdata<=0;
             m_axi_awvalid<=0;m_axi_wvalid<=0;m_axi_arvalid<=0;
@@ -124,6 +127,7 @@ module m08_m085_normal_control_bridge #(
                     if(left==1)begin
                         if(permitted && authority_live && s_axi_wlast &&
                            s_axi_wstrb==(16'h000f << (4*lane)))begin
+                            publication_seen<=1;
                             m_axi_wdata<=s_axi_wdata[32*lane +:32];
                             m_axi_awvalid<=1;m_axi_wvalid<=1;state<=W_SEND;
                         end else begin s_axi_bresp<=2'b11;state<=B_OUT;end

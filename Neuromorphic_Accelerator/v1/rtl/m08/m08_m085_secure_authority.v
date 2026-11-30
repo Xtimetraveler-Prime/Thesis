@@ -15,9 +15,12 @@ module m08_m085_secure_authority #(
     parameter integer USER_WIDTH=16,
     parameter integer ID_WIDTH=16,
     parameter [USER_WIDTH-1:0] MASTER_MASK=0,
-    parameter [USER_WIDTH-1:0] MASTER_VALUE=0
+    parameter [USER_WIDTH-1:0] MASTER_VALUE=0,
+    // Only the unified HPM bridge can supply retained publication history.
+    parameter integer EXPOSURE_STATUS=0
 )(
     input wire clk, retention_resetn, operational_resetn,
+    input wire publication_seen,
     input wire source_quiet, downstream_quiet, source_fault, downstream_fault,
     input wire [159:0] source_counts, downstream_counts,
     input wire [31:0] active_generation,
@@ -89,7 +92,8 @@ module m08_m085_secure_authority #(
                        active_generation==0 && zero_cuts;
     wire arm_possible=retention_resetn && operational_resetn && !consumed &&
                       !armed && !fault && !unsafe_now && zero_cuts &&
-                      active_generation==0 && !generation_seen;
+                      active_generation==0 && !generation_seen &&
+                      !(EXPOSURE_STATUS==1 && publication_seen);
     // AXI allows W before AW; backpressure W until the address is captured.
     // Once accepted, an address is consumed even if its permission is denied.
     assign s_axi_awready=retention_resetn && !write_open && !s_axi_bvalid;
@@ -147,7 +151,8 @@ module m08_m085_secure_authority #(
                 s_axi_rvalid<=1;read_left<={1'b0,s_axi_arlen}+9'd1;
                 s_axi_rresp<=ar_allowed?2'b00:2'b11;
                 s_axi_rdata<=ar_allowed?
-                    {123'd0,generation_seen,initial_ack,fault,consumed,authority_live}:128'd0;
+                    {121'd0,(EXPOSURE_STATUS==1),(EXPOSURE_STATUS==1 && publication_seen),
+                     generation_seen,initial_ack,fault,consumed,authority_live}:128'd0;
             end else if(s_axi_rvalid && s_axi_rready)begin
                 read_left<=read_left-1'b1;
                 if(read_left==1)s_axi_rvalid<=0;

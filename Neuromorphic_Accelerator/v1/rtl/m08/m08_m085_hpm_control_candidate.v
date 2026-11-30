@@ -80,6 +80,7 @@ module m08_m085_hpm_control_candidate #(
     output wire [63:0] admitted_begin,
     output wire [63:0] admitted_end,
     output wire authority_live, initial_ack, authority_consumed, authority_fault, generation_seen,
+    output wire publication_seen,
     // Second cut must be at actual HP0 ingress, with identical proven
     // burst/ID shape. No caller-provided quiet or release ACK.
     input wire hp_awvalid,hp_awready,hp_wvalid,hp_wready,hp_bvalid,hp_bready,
@@ -257,6 +258,7 @@ module m08_m085_hpm_control_candidate #(
         .ID_WIDTH(ID_WIDTH),.MASTER_MASK(NORMAL_MASK),.MASTER_VALUE(NORMAL_VALUE)
     ) normal_control(
         .clk(clk),.retention_resetn(retention_resetn),.authority_live(authority_live),
+        .publication_seen(publication_seen),
         .s_axi_awid(normal_awid),
         .s_axi_awaddr(normal_awaddr),
         .s_axi_awuser(normal_awuser),
@@ -324,9 +326,10 @@ module m08_m085_hpm_control_candidate #(
     );
     m08_m085_secure_authority #(
         .ENABLE_REVIEWED_MASTER(ENABLE_REVIEWED_MASTER),.USER_WIDTH(USER_WIDTH),
-        .ID_WIDTH(ID_WIDTH),.MASTER_MASK(MASTER_MASK),.MASTER_VALUE(MASTER_VALUE)
+        .ID_WIDTH(ID_WIDTH),.MASTER_MASK(MASTER_MASK),.MASTER_VALUE(MASTER_VALUE),
+        .EXPOSURE_STATUS(1)
     ) authority(
-        .clk(clk),.retention_resetn(retention_resetn),.operational_resetn(resetn),
+        .clk(clk),.retention_resetn(retention_resetn),.operational_resetn(resetn),.publication_seen(publication_seen),
         .source_quiet(source_observer_quiet),.source_fault(source_observer_fault),
         .source_counts(source_observer_counts),.downstream_quiet(hp_quiet),
         .downstream_fault(hp_fault),.downstream_counts(hp_counts),

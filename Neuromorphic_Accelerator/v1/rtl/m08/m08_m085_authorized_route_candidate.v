@@ -156,7 +156,7 @@ module m08_m085_authorized_route_candidate #(
         .ENABLE_REVIEWED_MASTER(ENABLE_REVIEWED_MASTER),.USER_WIDTH(USER_WIDTH),
         .ID_WIDTH(ID_WIDTH),.MASTER_MASK(MASTER_MASK),.MASTER_VALUE(MASTER_VALUE)
     ) authority(
-        .clk(clk),.retention_resetn(retention_resetn),.operational_resetn(resetn),
+        .clk(clk),.retention_resetn(retention_resetn),.operational_resetn(resetn),.publication_seen(1'b0),
         .source_quiet(source_observer_quiet),.source_fault(source_observer_fault),
         .source_counts(source_observer_counts),.downstream_quiet(hp_quiet),
         .downstream_fault(hp_fault),.downstream_counts(hp_counts),

@@ -8,6 +8,7 @@ module tb_m08_m085_secure_authority;
     reg [159:0] source_counts=0,downstream_counts=0;
     reg [31:0] active_generation=0;
     wire authority_live,initial_ack,consumed,fault,generation_seen;
+    wire publication_seen=1'b0;
     reg [15:0] s_axi_awid=16'h1234,s_axi_arid=16'h4567;
     reg [39:0] s_axi_awaddr=40'h00a4001000,s_axi_araddr=40'h00a4001010;
     reg [15:0] s_axi_awuser=16'hbeef,s_axi_aruser=16'hbeef;

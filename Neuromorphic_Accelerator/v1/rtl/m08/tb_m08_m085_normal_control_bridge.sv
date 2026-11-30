@@ -3,6 +3,7 @@ module tb_m08_m085_normal_control_bridge;
     parameter integer ENABLE=1;
     reg clk=0;always #5 clk=~clk;
     reg retention_resetn=0,authority_live=0;
+    wire publication_seen;
     reg [15:0] s_axi_awid=16'h1234,s_axi_arid=16'h5678;
     reg [39:0] s_axi_awaddr=40'h00a4000000,s_axi_araddr=40'h00a4000000;
     reg [15:0] s_axi_awuser=16'hcafe,s_axi_aruser=16'hcafe;
@@ -102,7 +103,7 @@ module tb_m08_m085_normal_control_bridge;
     endtask
     task no_forward;
         begin
-            if(m_axi_awvalid || m_axi_wvalid || m_axi_arvalid || aw_count || w_count || ar_count)
+            if(publication_seen || m_axi_awvalid || m_axi_wvalid || m_axi_arvalid || aw_count || w_count || ar_count)
                 $fatal(1,"denial forwarded a transaction");
         end
     endtask
@@ -126,7 +127,7 @@ module tb_m08_m085_normal_control_bridge;
         input integer revoke;
         input [1:0] resp;
         begin
-            #1;if(!m_axi_awvalid || !m_axi_wvalid || m_axi_awaddr!==lane*4 ||
+            #1;if(!publication_seen || !m_axi_awvalid || !m_axi_wvalid || m_axi_awaddr!==lane*4 ||
                   m_axi_awprot!=3 || m_axi_wdata!==32'h12345678 || m_axi_wstrb!=15)
                 $fatal(1,"bad lane extraction");
             m_axi_awready=1;@(negedge clk);m_axi_awready=0;
@@ -141,7 +142,7 @@ module tb_m08_m085_normal_control_bridge;
             #1;if(!m_axi_bready)$fatal(1,"B not drained");
             @(negedge clk);m_axi_bvalid=0;
             b(revoke?3:resp);
-            if(aw_count!=1 || w_count!=1)$fatal(1,"write obligation count");
+            if(!publication_seen || aw_count!=1 || w_count!=1)$fatal(1,"write obligation/history count");
         end
     endtask
     integer i;

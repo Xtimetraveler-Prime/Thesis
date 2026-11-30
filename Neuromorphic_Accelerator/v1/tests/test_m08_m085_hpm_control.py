@@ -178,8 +178,8 @@ class HpmControlTests(unittest.TestCase):
         .s_axi_wready(hpm_wready),
         .s_axi_bid(secure_bid),.s_axi_bresp(hpm_bresp),.s_axi_bvalid(hpm_bvalid),
         .s_axi_bready(secure_mode ? secure_bready:s_axi_bready),
-        .s_axi_arid(16'h2222),.s_axi_araddr({28'h00a4000,s_axi_araddr}),
-        .s_axi_aruser(normal_user),.s_axi_arprot(s_axi_arprot),
+        .s_axi_arid(16'h2222),.s_axi_araddr(secure_mode ? 40'h00a4001010 : {28'h00a4000,s_axi_araddr}),
+        .s_axi_aruser(secure_mode ? secure_user : normal_user),.s_axi_arprot(secure_mode ? 3'b001:s_axi_arprot),
         .s_axi_arlen(8'd0),.s_axi_arsize(3'd2),.s_axi_arburst(2'd1),
         .s_axi_arlock(1'b0),.s_axi_arvalid(s_axi_arvalid),
         .s_axi_arready(s_axi_arready),.s_axi_rid(),.s_axi_rdata(hpm_rdata),
@@ -238,6 +238,45 @@ class HpmControlTests(unittest.TestCase):
         tb = tb.replace("        if(case_id==50)begin",
                         "        normal_user=16'hcaff;denied_descriptor();normal_user=16'hcafe;\n"
                         "        if(case_id==50)begin")
+        tb = tb.replace("    task grant_dma_lease;", r"""
+    task fw_status;
+        input [31:0] expected;
+        begin
+            @(negedge clk);secure_mode=1;secure_user=16'hbeef;s_axi_arvalid=1;
+            #1;if(!s_axi_arready)$fatal(1,"secure status AR blocked");
+            @(negedge clk);s_axi_arvalid=0;
+            repeat(2)@(negedge clk);
+            #1;if(!s_axi_rvalid || s_axi_rresp!==0 || hpm_rdata!=={96'd0,expected})
+                $fatal(1,"secure status got=%h expected=%h",hpm_rdata,expected);
+            s_axi_rready=1;@(negedge clk);s_axi_rready=0;secure_mode=0;
+        end
+    endtask
+    task grant_dma_lease;""")
+        tb = tb.replace("        secure_cmd(1,16'hbeef,0);",
+                        "        fw_status(32'h40);\n        secure_cmd(1,16'hbeef,0);\n        fw_status(32'h4b);")
+        tb = tb.replace("        if(case_id==50)begin\n",
+                        "        fw_status(32'h4b);\n"
+                        "        if(case_id==51)begin\n"
+                        "            secure_cmd(2,16'hbeef,0);fw_status(32'h42);\n"
+                        "            denied_descriptor();secure_cmd(1,16'hbeef,3);fw_status(32'h42);\n"
+                        "            $display(\"M085_FW_PREPUBLICATION_REVOKE_PASS\");$finish;\n"
+                        "        end\n"
+                        "        if(case_id==52)begin\n"
+                        "            write_axil(12'h010,32'h7fef0000);fw_status(32'h6b);\n"
+                        "            secure_cmd(2,16'hbeef,0);fw_status(32'h62);\n"
+                        "            denied_descriptor();secure_cmd(1,16'hbeef,3);fw_status(32'h62);\n"
+                        "            $display(\"M085_FW_POSTPUBLICATION_RETAIN_PASS\");$finish;\n"
+                        "        end\n"
+                        "        if(case_id==50)begin\n")
+        tb = tb.replace("            write_axil(12'h010,32'h7fef0000);\n            @(negedge clk);resetn=0;",
+                        "            write_axil(12'h010,32'h7fef0000);fw_status(32'h6b);\n"
+                        "            @(negedge clk);resetn=0;")
+        tb = tb.replace("            if(authority_live || initial_ack || !authority_fault || !authority_consumed)",
+                        "            fw_status(32'h66);\n"
+                        "            if(authority_live || initial_ack || !authority_fault || !authority_consumed)")
+        tb = tb.replace("        grant_dma_lease();\n        if(initial_ack",
+                        "        grant_dma_lease();fw_status(32'h73);\n        if(initial_ack")
+        self.assertIn("M085_FW_PREPUBLICATION_REVOKE_PASS",tb)
         self.assertIn("m08_m085_hpm_control_candidate #(", tb)
         self.assertIn(".ENABLE_NORMAL_MASTER(ENABLE)", tb)
 
@@ -255,7 +294,9 @@ class HpmControlTests(unittest.TestCase):
                 plus.append(f"+{name}={f}")
             for enable, cases in ((0, [(0, "M085_AUTHORIZED_ROUTE_DEFAULT_DENY_PASS")]),
                                   (1, [(0, "M085_AUTHORIZED_ROUTE_FULL_PASS"),
-                                       (50, "M085_AUTHORIZED_PREGRANT_RESET_PASS")])):
+                                       (50, "M085_AUTHORIZED_PREGRANT_RESET_PASS"),
+                                       (51, "M085_FW_PREPUBLICATION_REVOKE_PASS"),
+                                       (52, "M085_FW_POSTPUBLICATION_RETAIN_PASS")])):
                 run(["iverilog", "-g2012", "-s", "tb_m08_m085_fixed_managed_neural",
                      f"-Ptb_m08_m085_fixed_managed_neural.ENABLE={enable}", "-o", exe,
                      *SOURCES, AUTH, BRIDGE, HPM, path])
