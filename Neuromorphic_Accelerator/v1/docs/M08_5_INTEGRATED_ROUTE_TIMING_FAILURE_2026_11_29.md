@@ -1,5 +1,7 @@
 # M08.5 — v2 native routing completed, timing failed; recover reports before timing changes (2026-11-29 local)
 
+> **Superseded next-step instructions:** recovery completed and actual timing paths analyzed; see [pipelined snapshot timing refinement and v4 commands](M08_5_PIPELINED_SNAPSHOT_TIMING_REFINEMENT_2026_11_29.md). Do not repeat v2/v3.
+
 ## Observed owner result (immutable original)
 
 Original owner run `~/Thesis_Evidence/M08/m08_m085_fixed_integrated_v2_20261129T233036Z_xNY0ZaBK`, code SHA `cdb0bf06dd4fb8e98bf5aa754c2f935f297ccb08`. Uploaded original archive `original_fixed_integrated_v2_route.tar.gz` SHA-256 `58c7ed68aa978a17ca70f0182ae432bcfdcb2a6186e791f9a3f4ee5c7a1e5201`, original ledger SHA `4944fd3f516276315a7698cad0a6c4c6c7cf032fdb732b4c6bedb026446f7411`. Independently inspected safe unique member paths, verified all 29/29 ledger entries and exact file set, compared 17/17 actual archived source/builder/runner Git blob hashes to exact owner revision. No original evidence modified.
