@@ -1,3 +1,5 @@
+> **Current next step (Nov 30):** [Accepted kernel compile and control-boundary refinement](M08_5_COMPILE_ACCEPTED_CONTROL_BOUNDARY_2026_11_30.md). Owner compile 18/18 hashes, 8/8 exact source pins, actual AArch64 module and original kernel config confirmed, build accepted. New separate AXI protection filter with captured PROT and retained/live authorization, unchanged v6 and adapter, read-only live platform inventory. No physical authority yet; use normal-user inventory commands, no Vivado, repeat compile, load or board MMIO.
+
 > **Current next step:** [V6 completed native diagnostic; bounded commissioning preparation](M08_5_V6_ACCEPTED_COMMISSIONING_PREP_2026_11_29.md). V6 lowmem v2 54/54 hashes, 15/15 source pins, actual route complete, internal WNS -1.347, TNS -490.870, 845 failing endpoints; global WNS -7.450. Not timing signoff. Stop repeating temporary symbolic implementations. New six-command commissioning adapter, host tests and build-only kernel backend; real protected HPM0/HP0/reset/lifetime gate open. No physical release.
 
 # M08.5 — AUTHORITATIVE NEXT-CHAT HANDOFF — 2026-11-29
