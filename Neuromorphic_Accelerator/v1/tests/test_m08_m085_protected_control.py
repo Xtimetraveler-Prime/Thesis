@@ -125,6 +125,16 @@ class ProtectedControlTests(unittest.TestCase):
             $display("M085_PROTECTED_RUN_DENIAL_PASS");
             case_id=0;
         end""")
+            # After a retained operational reset the managed wrapper removes
+            # external CSR trust; the new filter rejects before downstream
+            # decode (DECERR, not the older downstream SLVERR). Require
+            # the stronger rejection plus unchanged descriptor and bus.
+            tb=tb.replace("if(!s_axi_bvalid || s_axi_bresp!=2'b10 || lease_granted)\\n                    $fatal(1,\"reset allowed a new descriptor\");",
+                "if(!s_axi_bvalid || s_axi_bresp!=2'b11 || lease_granted ||\\n"
+                "                   dut.accel.control_plane.control.base_q!=0 ||\\n"
+                "                   aw_seen!=expected_aw || ar_seen!=expected_ar)\\n"
+                "                    $fatal(1,\"reset allowed a new descriptor\");")
+            self.assertIn("dut.accel.control_plane.control.base_q!=0",tb)
             self.assertIn("m08_m085_protected_pspl_route_top dut(",tb)
             path=d/"tb.sv";path.write_text(tb);exe=d/"sim"
             comp=subprocess.run(["iverilog","-g2012","-s","tb_m08_m085_fixed_managed_neural","-o",str(exe),*[str(p) for p in SOURCES],str(path)],capture_output=True,text=True,timeout=90)
