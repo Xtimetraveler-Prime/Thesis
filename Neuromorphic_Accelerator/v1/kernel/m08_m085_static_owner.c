@@ -7,8 +7,10 @@
 #include <linux/init.h>
 #include <linux/mutex.h>
 #include <linux/platform_device.h>
+#include <linux/sysfs.h>
 #include "m08_m085_powered_linux_backend.h"
 #include "m08_m085_static_smc.h"
+#include "m08_m085_static_capture.h"
 #include "m085_review_input.h"
 
 #ifndef CONFIG_ARM64
@@ -22,7 +24,27 @@ static struct m085_powered_commission m085_static_session;
 static struct m085_k_backend m085_static_backend;
 static struct device *m085_static_device;
 static bool m085_static_attempted;
-static unsigned char m085_static_capture[66048];
+static unsigned char m085_static_capture[M085_COMMISSION_OUTPUT];
+static bool m085_static_capture_published;
+static ssize_t m085_capture_read(struct file *file,struct kobject *kobj,
+        struct bin_attribute *attr,char *buf,loff_t off,size_t count)
+{
+    ssize_t rc=-EIO;
+    (void)file;(void)attr;
+    if(off<0)return -EINVAL;
+    mutex_lock(&m085_static_lock);
+    if(m085_static_capture_published && m085_static_device &&
+       kobj==&m085_static_device->kobj &&
+       m085_static_backend.held==M085_P_ALL &&
+       m085_capture_ready(&m085_static_session,m085_static_capture))
+        rc=m085_capture_copy(m085_static_capture,buf,(unsigned long long)off,count);
+    mutex_unlock(&m085_static_lock);
+    return rc;
+}
+static struct bin_attribute m085_capture_attr={
+    .attr={.name="commission_capture",.mode=0400},
+    .size=M085_COMMISSION_OUTPUT,.read=m085_capture_read,
+};
 static int m085_static_invoke(unsigned int op,unsigned long a,unsigned long b)
 {
     struct arm_smccc_res res;
@@ -84,6 +106,14 @@ static int m085_static_probe(struct platform_device *pdev)
          m085_static_capture,sizeof(m085_static_capture));
     dev_info(&pdev->dev,"M085 owner terminal rc=%d state=%d capture_valid=%u\n",
              rc,m085_static_session.owner.state,m085_static_session.adapter.output_valid);
+    /* Publish only the private completed snapshot. No live DDR read or
+     * SMC on file reads; export failure cannot trigger rollback/retry. */
+    if(!rc && m085_static_backend.held==M085_P_ALL &&
+       m085_capture_ready(&m085_static_session,m085_static_capture)){
+        int err=sysfs_create_bin_file(&pdev->dev.kobj,&m085_capture_attr);
+        if(err)dev_err(&pdev->dev,"M085 capture export failed: %d; retained\\n",err);
+        else m085_static_capture_published=true;
+    }
     /* Once entered, stay bound even on failure: driver-core probe cleanup
      * must not become an implicit release of possibly exposed resources. */
     mutex_unlock(&m085_static_lock);

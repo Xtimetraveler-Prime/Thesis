@@ -20,17 +20,18 @@ PINS={
     "arch/arm64/boot/dts/xilinx/zynqmp-sck-kv-g-revB.dtso":"a4ae37ebaccf6f8eb39da938ab388c3dcbd087cc",
     "drivers/misc/Makefile":"7d3ea54d58b721f3ab6b75c8861a496bde6f0a4b",
     "include/linux/arm-smccc.h":"67f6fdf2e7cd846ed599a32400e94af287509d07",
+    "include/linux/sysfs.h":"c4e64dc112063f7cb89bf66059d0338716089e87",
     "include/linux/dma-direct.h":"d7e30d4f7503a898a456df8eedf6a2cd284c35ff",
     "drivers/of/of_reserved_mem.c":"45445a1600a968be354efd8838aa3e192c7b4a8a",
 }
-KERNEL_FILES=("m08_m085_static_smc.h","m08_m085_static_owner.c","m085_static_review.config","m085_static_review.dtso",
+KERNEL_FILES=("m08_m085_static_capture.h","m08_m085_static_smc.h","m08_m085_static_owner.c","m085_static_review.config","m085_static_review.dtso",
     "m08_m085_reserved_pool_contract.h","m08_m085_dma_contract.h","m08_m085_inference_session.h",
     "m08_m085_commission_session.h","m08_m085_commission_adapter.h","m08_m085_powered_owner.h",
     "m08_m085_powered_commission.h","m08_m085_powered_linux_backend.h")
 SCRIPTS=("m08_m085_static_linux_review.py","m08_m085_commission_capture.py","m08_m085_inference_capture.py",
     "m08_paged_m06_lif_fixture.py","m08_d3d2c_m06_vectors.py","m08_d3d2d_event_vectors.py",
     "m06_g3_3_m02_m03_owner_vectors.py","m06_generate_paged_lif16_vectors.py")
-REQUIRED=("ARM64","ARCH_ZYNQMP","ARM64_4K_PAGES","OF","OF_RESERVED_MEM","DMA_DECLARE_COHERENT","ARM_PSCI_FW")
+REQUIRED=("ARM64","ARCH_ZYNQMP","ARM64_4K_PAGES","OF","OF_RESERVED_MEM","DMA_DECLARE_COHERENT","ARM_PSCI_FW","SYSFS")
 DENIED=("MODULES","OF_DYNAMIC","OF_OVERLAY","KEXEC","KEXEC_FILE","HIBERNATION","SUSPEND",
     "CPU_IDLE","CPU_FREQ","HOTPLUG_CPU","DEVMEM","DEVPORT","UIO","VFIO","FPGA","REMOTEPROC",
     "DEBUG_FS","BPF_SYSCALL","ZYNQMP_FIRMWARE","ZYNQMP_FIRMWARE_SECURE","ZYNQMP_POWER")
@@ -98,7 +99,10 @@ def build(out,cross):
         tools=("git","make","gcc","flex","bison","bc","dtc","fdtoverlay","fdtget",cross+"gcc",cross+"readelf")
         paths={n:shutil.which(n) for n in tools}
         (receipt/"tool_paths.json").write_text(json.dumps(paths,indent=2)+"\n")
-        if not all(paths.values()):raise RuntimeError("missing tool(s): "+", ".join(k for k,v in paths.items() if not v))
+        if not all(paths.values()):
+            missing=", ".join(k for k,v in paths.items() if not v)
+            raise RuntimeError("missing tool(s): "+missing+
+                "; PC prerequisites: build-essential gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu flex bison bc device-tree-compiler libssl-dev libelf-dev")
         run([cross+"gcc","--version"],out,receipt/"compiler.txt")
         rev=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
         (receipt/"owner_revision.txt").write_text(rev+"\n")
@@ -148,7 +152,7 @@ def build(out,cross):
         owner=obj/"drivers/misc/m085_review/m08_m085_static_owner.o"
         shutil.copyfile(owner,receipt/"static_owner.o")
         run([cross+"readelf","-h","-sW",owner],out,receipt/"owner_readelf.txt")
-        if "m085_static_probe" not in (receipt/"owner_readelf.txt").read_text():raise RuntimeError("owner symbol missing")
+        if not all(n in (receipt/"owner_readelf.txt").read_text() for n in ("m085_static_probe","m085_capture_read","sysfs_create_bin_file")):raise RuntimeError("owner/capture symbol missing")
         result["owner_compiled"]=True
         run(cmd+[BASE_DTB],src,receipt/"base_dtb_build.txt",env)
         base=obj/"arch/arm64/boot/dts"/BASE_DTB
@@ -163,7 +167,7 @@ def build(out,cross):
         run(cmd+["Image"],src,receipt/"kernel_build.txt",env)
         run([cross+"readelf","-h","-sW",obj/"vmlinux"],out,receipt/"vmlinux_readelf.txt")
         text=(receipt/"vmlinux_readelf.txt").read_text()
-        if "AArch64" not in text or "m085_static_probe" not in text or "m085_static_driver" not in text:
+        if "AArch64" not in text or "m085_static_probe" not in text or "m085_static_driver" not in text or "m085_capture_read" not in text:
             raise RuntimeError("static owner not linked into AArch64 vmlinux")
         verify_config((obj/".config").read_text())
         for p in (obj/"vmlinux",obj/"arch/arm64/boot/Image"):
