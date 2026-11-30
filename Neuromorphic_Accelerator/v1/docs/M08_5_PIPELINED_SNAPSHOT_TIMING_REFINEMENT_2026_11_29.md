@@ -1,5 +1,7 @@
 # M08.5 — recovered v2 timing paths and registered snapshot refinement
 
+> **Superseded next-step instructions:** v4 completed full native diagnostic but timing failed. See [v4 result and v5 local capture](M08_5_LOCAL_CAPTURE_TIMING_REFINEMENT_2026_11_29.md); do not repeat v4.
+
 ## Actual evidence (2026-11-29 local, preserve)
 Recovery archive original_v2_recovered_native_reports.tar.gz SHA-256 bf93ce13a06c28bd9804bcacfe2e135919e5d1767ba4b9da15af948da902001d; recovery ledger SHA 0321dadf050c38c90720e36159fb35a0001c309f2b8f263714785ae478b8e685. Independently checked complete 13/13 recovery ledger/file set, original v2 ledger 4944fd3f516276315a7698cad0a6c4c6c7cf032fdb732b4c6bedb026446f7411, and original stdout/context/exit byte hashes against original ledger. Native reports were newly recovered, not covered by original v2 ledger. Routed DCP fingerprint in owner recovery metadata 098f99d45441ab1af714db482907e2895c589d000acad1b563e258c960a47929 (12564255 bytes, not uploaded; not independently checked). Native route status 22527/22527 routable nets, 0 errors, fully routed. Native DRC NSTD-1 and UCIO-1 critical warnings for ten symbolic ports, not waived. Methodology 1000 TIMING-16 warnings (report limit); check_timing loops/no_clock/unconstrained_internal_endpoints all 0. No physical signoff.
 
