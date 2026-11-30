@@ -158,9 +158,16 @@ def boot_review(out):
             raise RuntimeError("Vitis boot generation failed; inspect partial artifacts")
         workspace=out/"vitis_workspace"
         fsbl=[p for p in workspace.rglob("*.elf") if "fsbl" in p.name.lower()]
-        pmu=[p for p in workspace.rglob("*.elf") if "pmufw" in p.name.lower()]
-        if not fsbl or not pmu:
-            raise RuntimeError("actual FSBL/PMU ELF not found")
+        # FSBL compilation succeeded, but A53 platforms can contain only
+        # a prepackaged PMU image under qemu/. Never count it as a build.
+        fsbl=[p for p in fsbl if "qemu" not in p.relative_to(workspace).parts]
+        pmu=[p for p in workspace.rglob("*.elf") if "pmufw" in p.name.lower()
+             and "qemu" not in p.relative_to(workspace).parts]
+        if not fsbl:
+            raise RuntimeError("actual FSBL ELF not found")
+        result["fsbl_baseline"]=True
+        if not pmu:
+            raise RuntimeError("no native PMU application ELF; use explicit PMU review with accepted XSA")
         result["vitis_baseline"]=True
         sources=[p for p in workspace.rglob("pm_core.c") if p.is_file() and not p.is_symlink()]
         originals=receipt/"pmu_originals"
