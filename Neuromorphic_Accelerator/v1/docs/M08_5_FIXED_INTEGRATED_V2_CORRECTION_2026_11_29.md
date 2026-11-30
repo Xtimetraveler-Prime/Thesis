@@ -1,5 +1,7 @@
 # M08.5 enabled integrated route diagnostic — v2 fixed-literal correction
 
+> **Historical runbook, superseded.** V2 fixed the parameter issue and native routing completed, but timing failed; see [current recovery and v3 reporting correction](M08_5_INTEGRATED_ROUTE_TIMING_FAILURE_2026_11_29.md). Do not repeat v1/v2 implementation.
+
 ## Original failure (preserve; do not rerun v1)
 
 Owner native Vivado 2025.2 attempt `~/Thesis_Evidence/M08/m08_m085_fixed_integrated_20261129T232154Z_mE0NNFO2`, source commit `15692b425a2812bf667db0d1c66ddb1ef9441f3b`, exited 1 before BD validation/synthesis/placement/routing. Uploaded original archive `m085_fixed_integrated_failed.tar.gz` SHA-256 `d8c08715efe9353dd082deeb9acafac67b78ecfa2480723363834e46c87cba97`; independent verification 23/23 ledger records, exact archived file set, ledger SHA-256 `538d1ab946e22242829bc23d5f9408ba5c7833e233b8dc5bdfe926dc194a8f44`; all 17 source/builder/runner Git blobs match exact owner revision. Reports directory empty. No native timing or utilization data and no board activity.
