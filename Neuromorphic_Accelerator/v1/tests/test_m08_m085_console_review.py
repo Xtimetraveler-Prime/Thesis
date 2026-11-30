@@ -48,7 +48,7 @@ class ConsoleReviewTests(unittest.TestCase):
         s=(ROOT/"kernel/m085_console_init.c").read_text()
         for token in ("M085_INIT_IDLE_NO_COMMANDS","M085_CAPTURE_BEGIN bytes=66048",
                       "M085_CAPTURE_END","/sys/bus/platform/devices/a4000000.m085/commission_capture",
-                      'call5(56,-100,','call5(40,','call5(101,'):
+                      'call5(56,-100,','(long)"sysfs",15,0)','call5(101,'):
             self.assertIn(token,s)
         for token in ("/dev/mem","/bin/sh","execve","mmap(","smc #","call5(221,"):
             self.assertNotIn(token,s)

@@ -61,7 +61,7 @@ fail:
 void m085_init(void)
 {
     SAY("M085_RESEARCH_INIT\n");
-    if(call5(40,(long)"sysfs",(long)"/sys",(long)"sysfs",14,0))
+    if(call5(40,(long)"sysfs",(long)"/sys",(long)"sysfs",15,0))
         SAY("M085_SYSFS_MOUNT_FAILED\n");
     else if(capture_once())
         SAY("M085_CAPTURE_UNAVAILABLE\n");
