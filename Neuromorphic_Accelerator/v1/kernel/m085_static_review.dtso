@@ -1,0 +1,52 @@
+// SPDX-License-Identifier: GPL-2.0-only
+// Apply OFFLINE to exact AMD KV260 revB merged DTB, never on the board.
+/dts-v1/;
+/plugin/;
+/ {
+    fragment@0 {
+        target-path = "/reserved-memory";
+        __overlay__ {
+            #address-cells = <2>;
+            #size-cells = <2>;
+            ranges;
+            m085_pool: m085-ddr-pool@7fef0000 {
+                compatible = "shared-dma-pool";
+                reg = <0 0x7fef0000 0 0x10000>;
+                no-map;
+            };
+            m085_bl31: m085-bl31@0 {
+                reg = <0 0 0 0x200000>;
+                no-map;
+            };
+        };
+    };
+    fragment@1 {
+        target-path = "/axi";
+        __overlay__ {
+            #address-cells = <2>;
+            #size-cells = <2>;
+            m085@a4000000 {
+                compatible = "thesis,m08-m085-powered-owner";
+                reg = <0 0xa4000000 0 0x1000>;
+                memory-region = <&m085_pool>;
+                status = "disabled";
+            };
+        };
+    };
+    fragment@2 {
+        target-path = "/cpus/cpu@1";
+        __overlay__ { status = "disabled"; };
+    };
+    fragment@3 {
+        target-path = "/cpus/cpu@2";
+        __overlay__ { status = "disabled"; };
+    };
+    fragment@4 {
+        target-path = "/cpus/cpu@3";
+        __overlay__ { status = "disabled"; };
+    };
+    fragment@5 {
+        target-path = "/firmware/zynqmp-firmware";
+        __overlay__ { status = "disabled"; };
+    };
+};
