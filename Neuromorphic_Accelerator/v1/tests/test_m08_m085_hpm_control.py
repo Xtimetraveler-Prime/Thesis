@@ -50,7 +50,11 @@ class HpmControlTests(unittest.TestCase):
     def test_direct_pspl_full_width_inference_and_id_faults(self):
         self.run_hpm_fixture(True)
 
-    def run_hpm_fixture(self, direct):
+    @unittest.skipUnless(REAL_RTL, "real RTL required")
+    def test_actual_native_route_top_apu_class_inference(self):
+        self.run_hpm_fixture(True,route=True)
+
+    def run_hpm_fixture(self, direct,route=False):
         tb = (RTL / "tb_m08_m085_fixed_managed_neural.sv").read_text()
         tb = tb.replace("m08_m085_fixed_managed_neural_candidate #(\n"
                         "        .GUARD_WAIT_CYCLES(4096),.AXI_STALL_CYCLES(48),\n"
@@ -333,6 +337,17 @@ class HpmControlTests(unittest.TestCase):
             self.assertIn("6'h20", tb)
             self.assertIn("6'h10", tb)
             self.assertIn("M085_DIRECT_HP0_UPPER_ID_FAULT_PASS", tb)
+        route_sources=[]
+        if route:
+            start=tb.index("m08_m085_direct_pspl_candidate #(")
+            end=tb.index(") dut(",start)+len(") dut(")
+            tb=tb[:start]+"m08_m085_native_pspl_route_top dut("+tb[end:]
+            tb=tb.replace(".resetn(resetn)",".operational_ok(resetn)")
+            tb=tb.replace("dut.core.accel.","dut.core.core.accel.")
+            for old,new in (("16'hbeef","16'h0081"),("16'hbeee","16'h0041"),
+                            ("16'hcafe","16'h00bf"),("16'hcaff","16'h00c0")):
+                tb=tb.replace(old,new)
+            route_sources=[RTL/"m08_m085_native_pspl_route_top.v"]
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
             path = d / "tb.sv"
@@ -349,12 +364,14 @@ class HpmControlTests(unittest.TestCase):
                                        (50, "M085_AUTHORIZED_PREGRANT_RESET_PASS"),
                                        (51, "M085_FW_PREPUBLICATION_REVOKE_PASS"),
                                        (52, "M085_FW_POSTPUBLICATION_RETAIN_PASS")])):
+                if route and not enable:
+                    continue
                 if direct and enable:
                     cases += [(53, "M085_DIRECT_HP0_UPPER_ID_FAULT_PASS case=53"),
                               (54, "M085_DIRECT_HP0_UPPER_ID_FAULT_PASS case=54")]
                 run(["iverilog", "-g2012", "-s", "tb_m08_m085_fixed_managed_neural",
                      f"-Ptb_m08_m085_fixed_managed_neural.ENABLE={enable}", "-o", exe,
-                     *SOURCES, AUTH, BRIDGE, HPM, DIRECT, path])
+                     *SOURCES, AUTH, BRIDGE, HPM, DIRECT, *route_sources, path])
                 for case, marker in cases:
                     with self.subTest(enable=enable, case=case):
                         result = run(["vvp", exe, f"+CASE={case}", *plus], timeout=120)
