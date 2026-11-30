@@ -6,6 +6,7 @@ from test_m08_m085_secure_authority import SOURCES, fixture, previous, AUTH, RTL
 
 BRIDGE = RTL / "m08_m085_normal_control_bridge.v"
 HPM = RTL / "m08_m085_hpm_control_candidate.v"
+DIRECT = RTL / "m08_m085_direct_pspl_candidate.v"
 
 class HpmControlTests(unittest.TestCase):
     def test_source_retained_and_default_deny(self):
@@ -16,6 +17,19 @@ class HpmControlTests(unittest.TestCase):
             self.assertIn(term,top)
         self.assertNotIn("input wire csr_trusted",top)
         self.assertNotIn("input wire interconnect_drain_ack",top)
+
+    def test_direct_pspl_source_contract(self):
+        top = DIRECT.read_text()
+        for term in ("ENABLE_REVIEWED_MASTER=0", "ENABLE_NORMAL_MASTER=0",
+                     "AWUSER_WIDTH 16, ARUSER_WIDTH 16", "ADDR_WIDTH 49, ID_WIDTH 6",
+                     "ADDR_WIDTH 40, ID_WIDTH 16", "ASSOCIATED_RESET retention_resetn",
+                     "assign m_axi_awid={5'b0,engine_awid}",
+                     ".m_axi_bid((|m_axi_bid))", ".m_axi_rid((|m_axi_rid))",
+                     ".hp_b_payload({|m_axi_bid,m_axi_bresp})",
+                     ".hp_r_payload({|m_axi_rid,m_axi_rdata,m_axi_rresp,m_axi_rlast})"):
+            self.assertIn(term, top)
+        self.assertNotIn("input wire hp_",top)
+        self.assertNotIn("input wire csr_trusted",top)
 
     @unittest.skipUnless(REAL_RTL, "real RTL required")
     def test_normal_full_axi_lanes_denials_and_debt(self):
@@ -30,6 +44,13 @@ class HpmControlTests(unittest.TestCase):
 
     @unittest.skipUnless(REAL_RTL, "real RTL required")
     def test_single_hpm_full_inference(self):
+        self.run_hpm_fixture(False)
+
+    @unittest.skipUnless(REAL_RTL, "real RTL required")
+    def test_direct_pspl_full_width_inference_and_id_faults(self):
+        self.run_hpm_fixture(True)
+
+    def run_hpm_fixture(self, direct):
         tb = (RTL / "tb_m08_m085_fixed_managed_neural.sv").read_text()
         tb = tb.replace("m08_m085_fixed_managed_neural_candidate #(\n"
                         "        .GUARD_WAIT_CYCLES(4096),.AXI_STALL_CYCLES(48),\n"
@@ -281,6 +302,37 @@ class HpmControlTests(unittest.TestCase):
         self.assertIn(".ENABLE_NORMAL_MASTER(ENABLE)", tb)
 
         self.assertIn("M085_AUTHORIZED_ROUTE_FULL_PASS", tb)
+        if direct:
+            tb = tb.replace("m08_m085_hpm_control_candidate #(",
+                            "m08_m085_direct_pspl_candidate #(")
+            start = tb.index("        // In this synthetic fixture only")
+            end = tb.index("        .s_axi_awid(16'h1111)", start)
+            tb = tb[:start] + tb[end:]
+            tb = tb.replace("dut.accel.", "dut.core.accel.")
+            for name in ("awid", "arid", "bid", "rid"):
+                tb = tb.replace("[0:0] m_axi_"+name, "[5:0] m_axi_"+name)
+            tb = tb.replace("m_axi_rid=1'b0;", "m_axi_rid=case_id==53 ? 6'h20 : 6'h00;")
+            tb = tb.replace("m_axi_bid=1'b0;", "m_axi_bid=case_id==54 ? 6'h10 : 6'h00;")
+            tb = tb.replace("        if(case_id>=20)begin", r"""
+        if(case_id==53 || case_id==54)begin
+            start_page_request(0,6,0);
+            if(case_id==54)begin
+                wait_bank_transfer(0,6);
+                start_neural_dispatch(6);
+                start_page_request(1,6,0);
+            end
+            for(i=0;i<4000 && !authority_fault;i=i+1)begin @(posedge clk);#1;end
+            repeat(3)begin @(posedge clk);#1;end
+            if(!authority_fault || authority_live || !hp_fault ||
+               !source_observer_fault || initial_ack || lease_sealed ||
+               work_completed_commands!==(case_id==53?0:2))
+                $fatal(1,"upper HP0 response ID bits escaped rejection case=%0d",case_id);
+            $display("M085_DIRECT_HP0_UPPER_ID_FAULT_PASS case=%0d",case_id);$finish;
+        end
+        if(case_id>=20)begin""")
+            self.assertIn("6'h20", tb)
+            self.assertIn("6'h10", tb)
+            self.assertIn("M085_DIRECT_HP0_UPPER_ID_FAULT_PASS", tb)
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
             path = d / "tb.sv"
@@ -297,9 +349,12 @@ class HpmControlTests(unittest.TestCase):
                                        (50, "M085_AUTHORIZED_PREGRANT_RESET_PASS"),
                                        (51, "M085_FW_PREPUBLICATION_REVOKE_PASS"),
                                        (52, "M085_FW_POSTPUBLICATION_RETAIN_PASS")])):
+                if direct and enable:
+                    cases += [(53, "M085_DIRECT_HP0_UPPER_ID_FAULT_PASS case=53"),
+                              (54, "M085_DIRECT_HP0_UPPER_ID_FAULT_PASS case=54")]
                 run(["iverilog", "-g2012", "-s", "tb_m08_m085_fixed_managed_neural",
                      f"-Ptb_m08_m085_fixed_managed_neural.ENABLE={enable}", "-o", exe,
-                     *SOURCES, AUTH, BRIDGE, HPM, path])
+                     *SOURCES, AUTH, BRIDGE, HPM, DIRECT, path])
                 for case, marker in cases:
                     with self.subTest(enable=enable, case=case):
                         result = run(["vvp", exe, f"+CASE={case}", *plus], timeout=120)
