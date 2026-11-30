@@ -1,5 +1,7 @@
 # M08.5 — v4 complete diagnostic, local-capture transport refinement (2026-11-29 local)
 
+> **Superseded next-step instructions:** v5 full native diagnostic completed but timing failed. See [v5 result and v6 staged admission](M08_5_STAGED_ADMISSION_TIMING_REFINEMENT_2026_11_29.md); do not repeat v5.
+
 ## Original v4 result — preserve, do not rerun
 Owner evidence path ~/Thesis_Evidence/M08/m08_m085_pipelined_integrated_v4_20261130T021249Z_fC3jFrPE, exact code ea7425d7d8dc998997bc383c316f2babf457fe97. Uploaded archive original_pipelined_integrated_v4_route.tar.gz SHA-256 e95cc0cba8efa8378a57d820908bc81d1e60e468039fcde189d77b83149a3fd9, original ledger b3455ba35d2d3690b5fb83a0a3a34bfaf9f024a0d481bc37860a154df89a8d71. Independently verified safe unique archive paths, exact file set and all 46/46 file hashes including actual 11,639,470-byte routed DCP SHA 6debb0d182d195f437fe894d79d58d3982ef5348764814e23efdc71e60f89dae; all 17/17 archived source/script Git blobs match exact owner revision. Vivado exit 0, actual implementation status route_design Complete, Failed Timing!, wait return 0, progress 100%, completion marker present. Full native diagnostic now collected; NOT timing pass or physical release.
 
