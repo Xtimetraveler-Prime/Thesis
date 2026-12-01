@@ -28,11 +28,18 @@ static uint32_t probe_read(void *p,uint32_t a)
 }
 static void probe_barrier(void *p){(void)p;dsbsy();}
 static const struct m085_probe_ops probe_ops={probe_read,probe_barrier};
+#ifdef M085_STARTUP_QUALIFY
+#include "m085_startup_qualify_platform.h"
+#endif
 static void probe_once(const char *phase)
 {
     uint32_t status=0xffffffffU;
     NOTICE("M085_CSR_PROBE %s BEGIN; ARM disabled\n",phase);
-    if(!m085_probe_sample(&probe_ops,0,&status)){
+    if(!m085_probe_sample(&probe_ops,0,&status)
+#ifdef M085_STARTUP_QUALIFY
+       || probe_read(0,M085_STARTUP_GATE)!=M085_STARTUP_GATE_QUALIFIED
+#endif
+       ){
         ERROR("M085_CSR_PROBE %s FAILED status=%08x\n",phase,status);
         panic();
     }
@@ -72,7 +79,11 @@ void custom_early_setup(void){}
 void custom_mmap_add(void)
 {
 #ifdef M085_CSR_PROBE
+#ifdef M085_STARTUP_QUALIFY
+    mmap_add_region(0xa4001000U,0xa4001000U,0x1000U,MT_DEVICE|MT_RW|MT_SECURE);
+#else
     mmap_add_region(0xa4001000U,0xa4001000U,0x1000U,MT_DEVICE|MT_RO|MT_SECURE);
+#endif
     /* Stock CRF mapping covers AFI and HPM width registers, not XMPU3. */
     mmap_add_region(0xfd030000U,0xfd030000U,0x1000U,MT_DEVICE|MT_RO|MT_SECURE);
 #endif
@@ -81,6 +92,9 @@ void custom_runtime_setup(void)
 {
     NOTICE("M08.5 BL31 BUILD ONLY: lifecycle dispatch restricted; ARM disabled\n");
 #ifdef M085_CSR_PROBE
+#ifdef M085_STARTUP_QUALIFY
+    qualify_once();
+#endif
     probe_once("EL3_BOOT");
 #endif
 }

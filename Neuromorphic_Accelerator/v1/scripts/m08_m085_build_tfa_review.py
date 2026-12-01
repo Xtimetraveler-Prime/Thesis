@@ -41,6 +41,8 @@ INPUTS = [
     "firmware/tfa2025_2/m085_hp0_xmpu.h",
     "firmware/tfa2025_2/m085_csr_probe.h",
     "firmware/tfa2025_2/m085_csr_probe_svc.c",
+    "firmware/tfa2025_2/m085_startup_qualify.h",
+    "firmware/tfa2025_2/m085_startup_qualify_platform.h",
     "firmware/tfa2025_2/m085_hp0_xmpu.c",
     "firmware/boot/m085_volatile_handoff.h",
     "firmware/tfa2025_2/custom_pkg.mk",
@@ -173,7 +175,9 @@ def capture_ps_reference(receipt, path):
         shutil.copyfile(p,target)
     (receipt/"v6_reference_origin.txt").write_text(str(path)+"\n")
 
-def build(out, cross, ps_reference=None, volatile_deny=False, csr_probe=False):
+def build(out, cross, ps_reference=None, volatile_deny=False, csr_probe=False, startup_qualify=False):
+    if startup_qualify and not (volatile_deny and csr_probe):
+        raise ValueError("startup qualification requires volatile CSR probe profile")
     if csr_probe and not volatile_deny:
         raise ValueError("CSR probe requires volatile JTAG profile")
     receipt = out / "receipt"
@@ -181,7 +185,8 @@ def build(out, cross, ps_reference=None, volatile_deny=False, csr_probe=False):
     src = out / "tfa"
     outcome = {"status": "FAILED_OR_INCOMPLETE", "tfa_revision": REV,
                "physical_release": False, "arm_enabled": False,
-               "profile": ("VOLATILE_JTAG_CSR_PROBE" if csr_probe else
+               "profile": ("VOLATILE_JTAG_STARTUP_QUALIFY" if startup_qualify else
+                           "VOLATILE_JTAG_CSR_PROBE" if csr_probe else
                            "VOLATILE_JTAG_DENY_ONLY" if volatile_deny else "FIXED_NON_JTAG")}
     try:
         tools={name:shutil.which(name) for name in
@@ -234,7 +239,9 @@ def build(out, cross, ps_reference=None, volatile_deny=False, csr_probe=False):
             dest=receipt/"patched"/platform
             dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(modified)
             f=pkg/"m085_custom_svc.c"
-            f.write_text("#define M085_CSR_PROBE 1\n"+(pkg/"m085_csr_probe_svc.c").read_text())
+            defines="#define M085_CSR_PROBE 1\n"
+            if startup_qualify:defines+="#define M085_STARTUP_QUALIFY 1\n"
+            f.write_text(defines+(pkg/"m085_csr_probe_svc.c").read_text())
             (receipt/"probe_custom_svc.c").write_bytes(f.read_bytes())
         for path, patch in ((SIP,patch_sip),(STD,patch_std),(SETUP,lambda s:patch_setup(s,volatile_deny))):
             p = src/path
@@ -282,13 +289,15 @@ def main():
     ap.add_argument("--ps-reference",type=Path)
     ap.add_argument("--volatile-deny",action="store_true")
     ap.add_argument("--csr-probe",action="store_true")
+    ap.add_argument("--startup-qualify",action="store_true")
     args=ap.parse_args()
     if args.csr_probe and not args.volatile_deny:ap.error("--csr-probe requires --volatile-deny")
+    if args.startup_qualify and not (args.csr_probe and args.volatile_deny):ap.error("--startup-qualify requires --volatile-deny --csr-probe")
     out=args.out.resolve(strict=True)
     expected=(Path.home()/"Thesis_Evidence/M08").resolve()
     if out.parent!=expected or not out.name.startswith("m08_m085_tfa_review_") or not out.is_dir() or any(out.iterdir()):
         ap.error("use fresh mktemp directory under ~/Thesis_Evidence/M08/m08_m085_tfa_review_*")
-    return build(out,args.cross,args.ps_reference,args.volatile_deny,args.csr_probe)
+    return build(out,args.cross,args.ps_reference,args.volatile_deny,args.csr_probe,args.startup_qualify)
 
 if __name__=="__main__":
     sys.exit(main())
