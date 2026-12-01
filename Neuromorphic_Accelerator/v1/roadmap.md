@@ -1,8 +1,14 @@
 # Neuromorphic Accelerator v1 — authoritative research roadmap
 
-**Updated:** 2026-11-29 America/Denver (2026-11-29 UTC CPU-only allocation accepted) | **Current milestone:** **M08.5 — matched real memory and execution experiments (ACTIVE)** | **M08.4:** PHYSICALLY ACCEPTED | **Next:** combined M08.6–M08.7 | **M09:** PLANNED.
+**Updated:** 2026-11-30 America/Denver (console native build accepted; physical boot not yet authorized) | **Current milestone:** **M08.5 — matched real memory and execution experiments (ACTIVE)** | **M08.4:** PHYSICALLY ACCEPTED | **Next:** combined M08.6–M08.7 | **M09:** PLANNED.
 
 > **Read this current roadmap first.** The former 171 KB dated run-by-run status journal has been preserved **verbatim** (apart from an archive heading) at [the full historical roadmap](docs/archive/M08_ROADMAP_CHRONICLE_THROUGH_2026_11_20.md). Its historical `OPEN`, `NOT PROGRAMMED`, and `PENDING` statements describe past observations and **do not override** current accepted evidence. No historical source, original Vivado report, bitstream, or owner evidence was changed by the roadmap cleanup.
+
+## Current M08.5 status — 2026-11-30 (supersedes historical status below)
+
+**Authoritative next-instance handoff:** [boot integration](docs/M08_5_NEXT_CHAT_HANDOFF_BOOT_INTEGRATION_2026_11_30.md). [Console native build acceptance and exact hashes](docs/M08_5_CONSOLE_BUILD_ACCEPTED_2026_11_30.md). Last functional revision `678c972badac01b5a7594089406aa473e64627be`, CI18/18 and both real Icarus full suites 773/773. Original console archive 130/130 ledger, 28/28 source blobs; UART1 MIO36/37, PL0/UART/pclk 99,999,001 Hz; actual deny-only XSA and matching FSBL, kernel UART/ELF, static DT, minimal initramfs all native BUILD ONLY accepted. No repeat unchanged accepted builds. Previous active route baseline WNS +0.406ns/WHS +0.013ns, DRC0 (old PS config). Native baseline/modified PMU, BL31, static owner/capture accepted for build only.
+
+**Next:** actual boot-chain and provider integration. Compare new FSBL config/PMU BSP and initial config request, implement safe single-owner boot handoff, independent thermal/fan/watchdog/fault management, actual protection/AFI/secure provider/cold-reset lifecycle; final console-enabled active timing review, explicitly authorized deny-first boot, bounded real DDR commissioning then full physical inference after distinct cold recovery. New PM config differs; generated protection locks still empty; UART pinctrl dependency and disabled thermal/watchdog/PWM support need review. All ARM/physical release flags remain false. No physical boot, bitstream, flash or DDR experiment performed. M08.5 remains ACTIVE; M08.6–7 and M09 remain planned. Historical statements below do not override this current state.
 
 ## Research question and test boundaries
 
