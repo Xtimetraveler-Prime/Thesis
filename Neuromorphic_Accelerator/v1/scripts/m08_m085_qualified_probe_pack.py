@@ -31,6 +31,14 @@ TFA = ("m08_m085_tfa_review_VabABVHs/original_tfa_build_receipt.tar.gz",
        "af8809d539a78605904a10aff9555d71f047bc3d7ce3bd225de08d67fad12101", 308103)
 PRIOR = ("m08_m085_startup_probe_pack_GNkJZFFH/original_startup_probe_pack.tar.gz",
          "5cd3c6cf92b5fbf66ef908f26ad4f5fdc70e06387d606a1fbb23a73a206328c2", None)
+# The one independently reviewed owner export; never substitute a new export.
+RECOVERY = ("m08_m085_qualified_probe_pack_oE4txwoz/original_qualified_probe_pack.tar.gz",
+            "72ab786d2ad047422c94077baf4706b136af16d179eb8e53e5958e170ee8b01e", 642944)
+RECOVERY_REV = "9bcac3f29119815caddab4d3f5c6fc43039b6258"
+RECOVERY_BIT_SHA = "53c3a274f24d41c0ea613d7a8afd360fc160bb3c91aad36d05f081156b1c6478"
+RECOVERY_BIT_BYTES = 7797837
+RECOVERY_CHANGED = frozenset(("scripts/m08_m085_qualified_probe_pack.py",
+                              "tests/test_m08_m085_qualified_probe_pack.py"))
 DCP_REL = "project/m085_native_route.runs/impl_1/m085_native_route_wrapper_routed.dcp"
 DCP_BYTES = 8767630
 DCP_SHA = "7ab3b30ce015aec820f4f3fd4f81eb1ab3a45ec6f03ff63984c107f62fcf26d7"
@@ -339,8 +347,38 @@ def export_bit(out, receipt, dcp):
             write(receipt, "checkpoint_after.json", (json.dumps(identities, indent=2)+"\n").encode())
             for p in (copy, dcp):
                 check(p.read_bytes(), DCP_BYTES, DCP_SHA, "DCP after export")
-    if rc or (receipt/"vivado_stdout.txt").read_text(errors="replace").count("M085_OFFLINE_DIAGNOSTIC_BITSTREAM_EXPORTED") != 1:
+    if rc:
         raise ValueError("native export incomplete")
+    return verify_export(receipt)
+
+
+EXPORT_MARKER = "M085_OFFLINE_DIAGNOSTIC_BITSTREAM_EXPORTED"
+EXPORT_FILES = ("checkpoint_before.json", "checkpoint_after.json", "qualified_export.tcl",
+                "export_checks.txt", "export_drc.rpt", "export_methodology.rpt",
+                "export_route_status.rpt", "export_timing.rpt", "export_io.rpt",
+                "vivado_stdout.txt", "vivado.log", "vivado.jou", BIT)
+
+
+def verify_export_stdout(text):
+    # Vivado echoes '# puts "MARKER"' before emitting the actual marker.
+    # The subprocess exit record is appended by our Python host, not Tcl.
+    lines = text.splitlines()
+    exits = [line for line in lines if line.startswith("exit=")]
+    if (lines.count(EXPORT_MARKER) != 1 or exits != ["exit=0"] or
+            not lines or lines[-1] != "exit=0" or
+            lines.index(EXPORT_MARKER) >= len(lines)-1):
+        raise ValueError("native export incomplete")
+
+
+def verify_export(receipt):
+    verify_export_stdout((receipt/"vivado_stdout.txt").read_text(errors="strict"))
+    identity = {"bytes": DCP_BYTES, "sha256": DCP_SHA}
+    for when in ("before", "after"):
+        expected = {label+"_"+when: identity for label in ("original", "copy")}
+        if json.loads((receipt/("checkpoint_"+when+".json")).read_bytes()) != expected:
+            raise ValueError("checkpoint identity changed during export")
+    if (receipt/"qualified_export.tcl").read_bytes() != export_tcl((receipt/"inputs"/TCL).read_text()).encode():
+        raise ValueError("export source changed")
     checks = dict(x.split("=", 1) for x in (receipt/"export_checks.txt").read_text().splitlines())
     if (checks.get("fan") != "GND_OBUF_A12" or checks.get("physical_release") != "NO" or
         checks.get("arm_enabled") != "NO" or checks.get("part", "").lower() != "xck26-sfvc784-2lv-c" or
@@ -359,6 +397,56 @@ def export_bit(out, receipt, dcp):
     if sha(bit) in (OLD_BIT, OLDER_BIT):
         raise ValueError("historical bit refused")
     return bit
+
+
+def recover_export(base, receipt, rev):
+    """Recover ONLY the exact reviewed archive. No Vivado invocation.
+
+    All current route/BL31/prior-pack checks have already run. Compare their
+    regenerated evidence, the old source snapshots and the native export
+    receipt before reusing bytes, then preserve the original archive itself.
+    """
+    path, records = archive(base, RECOVERY)
+    result = json.loads(records["receipt/result.json"])
+    expected = {"status": "INCOMPLETE", "profile": PROFILE,
+                "arm_enabled": False, "physical_release": False,
+                "boot_authorized": False, "bitstream_created": True,
+                "stage": "OFFLINE_EXPORT", "error": "native export incomplete"}
+    if result != expected or len(records) != 76:
+        raise ValueError("wrong reviewed recovery stage or receipt")
+    if records["receipt/owner_revision.txt"].decode().strip() != RECOVERY_REV:
+        raise ValueError("wrong reviewed export revision")
+    actual = {k[len("receipt/inputs/"):] for k in records if k.startswith("receipt/inputs/")}
+    if actual != set(INPUTS) or len(actual) != 56:
+        raise ValueError("reviewed export input set mismatch")
+    for name in INPUTS:
+        old = records["receipt/inputs/"+name]
+        current = (receipt/"inputs"/name).read_bytes()
+        if old != git_bytes(RECOVERY_REV, name) or current != git_bytes(rev, name):
+            raise ValueError("reviewed export source identity mismatch: "+name)
+        if name not in RECOVERY_CHANGED and old != current:
+            raise ValueError("reviewed export native source changed: "+name)
+    for name in ("native_route_realized_bd.tcl", "native_route_result.json",
+                 "native_route_startup_nets.json", "original_"+RUNNER, "prior_manifest.json"):
+        if records["receipt/"+name] != (receipt/name).read_bytes():
+            raise ValueError("reviewed export evidence changed: "+name)
+    # Preserve the reviewed original archive as a single nested evidence
+    # file. Recheck these bytes to prevent a second-read substitution.
+    original = path.read_bytes()
+    check(original, RECOVERY[2], RECOVERY[1], "reviewed original export archive")
+    write(receipt, "reviewed_original_export.tar.gz", original)
+    bit = records["receipt/"+BIT]
+    check(bit, RECOVERY_BIT_BYTES, RECOVERY_BIT_SHA, "reviewed bitstream")
+    native = records["receipt/vivado.log"].decode("ascii")
+    if (native.splitlines().count(EXPORT_MARKER) != 1 or
+            "Bitgen Completed Successfully." not in native or
+            "write_bitstream completed successfully" not in native):
+        raise ValueError("reviewed native log incomplete")
+    for name in EXPORT_FILES:
+        write(receipt, name, records["receipt/"+name])
+    verified = verify_export(receipt)
+    check(verified, RECOVERY_BIT_BYTES, RECOVERY_BIT_SHA, "verified recovered bitstream")
+    return verified
 
 
 def update_runner(raw, old, old_addresses, old_bit_bytes, new, addresses, bit, gate):
@@ -415,7 +503,7 @@ def payload_rows(payloads, addresses):
     return rows
 
 
-def pack(base, out):
+def pack(base, out, recover=False):
     receipt = out/"receipt"
     receipt.mkdir()
     result = {"status": "INCOMPLETE", "profile": PROFILE, "arm_enabled": False,
@@ -442,8 +530,12 @@ def pack(base, out):
         # bytes never leave memory, are not exported, and cannot form a pack.
         result["stage"] = "RUNNER_PREFLIGHT"
         update_runner(raw, old, old_addresses, old_bit_bytes, payloads, addresses, b"anchor preflight", gate)
-        result["stage"] = "OFFLINE_EXPORT"
-        bit = export_bit(out, receipt, dcp)
+        if recover:
+            result["stage"] = "RECOVER_REVIEWED_EXPORT"
+            bit = recover_export(base, receipt, rev)
+        else:
+            result["stage"] = "OFFLINE_EXPORT"
+            bit = export_bit(out, receipt, dcp)
         result["stage"] = "FINAL_PACKAGE"
         runner = update_runner(raw, old, old_addresses, old_bit_bytes, payloads, addresses, bit, gate)
         write(receipt, RUNNER, runner)
@@ -459,6 +551,10 @@ def pack(base, out):
                     "bitstream_header": parse_bit(bit), "payloads": rows,
                     "debugger_staging_bytes": DDR_BYTES,
                     "arm_enabled": False, "physical_release": False, "boot_authorized": False}
+        if recover:
+            manifest["reviewed_export_sha256"] = RECOVERY[1]
+            manifest["reviewed_export_revision"] = RECOVERY_REV
+            result["recovered_export"] = True
         write(receipt, "manifest.json", (json.dumps(manifest, indent=2)+"\n").encode())
         result.update(status=PASS, stage="COMPLETE", payloads=8, bitstream_sha256=sha(bit),
                       bl31_sha256=ELF_SHA, debugger_staging_bytes=DDR_BYTES)
@@ -484,11 +580,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--evidence-root", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--recover-reviewed-export", action="store_true",
+                    help="reuse only the exact reviewed owner bitstream; never invoke Vivado")
     a = ap.parse_args()
     base, out = a.evidence_root.resolve(strict=True), a.out.resolve(strict=True)
     if out.parent != base or not out.is_dir() or any(out.iterdir()) or not out.name.startswith("m08_m085_qualified_probe_pack_"):
         ap.error("fresh qualified pack evidence directory required")
-    return pack(base, out)
+    return pack(base, out, recover=a.recover_reviewed_export)
 
 
 if __name__ == "__main__":

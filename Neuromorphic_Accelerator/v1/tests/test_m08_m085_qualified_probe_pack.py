@@ -405,3 +405,90 @@ class QualifiedTests(unittest.TestCase):
             self.assertEqual((root/"native_route_realized_bd.tcl").read_bytes(),bd)
             self.assertEqual((root/"native_route_result.json").read_bytes(),rows["receipt/result.json"])
             self.assertFalse((root/"native_route_startup_nets.json").exists())
+
+
+    def test_export_marker_echo_is_not_a_second_completion(self):
+        marker = pack.EXPORT_MARKER
+        log = '# puts "'+marker+'"\n'+marker+'\nINFO: Exiting Vivado\nexit=0\n'
+        pack.verify_export_stdout(log)
+        for bad in (log.replace(marker+"\n", "", 1),
+                    log.replace("exit=0","exit=1"), log.replace("exit=0\n",""),
+                    log.replace("INFO: Exiting Vivado",marker),
+                    log+"exit=0\n", log+"unexpected trailer\n",
+                    log.replace(marker+"\n", " "+marker+"\n", 1),
+                    '# puts "'+marker+'"\nexit=0\n'):
+            with self.subTest(log=bad):
+                with self.assertRaises(ValueError):
+                    pack.verify_export_stdout(bad)
+
+    def test_recover_exact_export_without_vivado(self):
+        # Native archive / Git access mocked; literal echo, report and
+        # checkpoint verification, byte reuse and provenance are real.
+        bit = make_bit()
+        source = (ROOT/pack.TCL).read_bytes()
+        marker = pack.EXPORT_MARKER
+        log = ('# puts "'+marker+'"\n'+marker+'\n'
+               'Bitgen Completed Successfully.\nwrite_bitstream completed successfully\n')
+        result = {"status":"INCOMPLETE","profile":pack.PROFILE,"arm_enabled":False,
+                  "physical_release":False,"boot_authorized":False,"bitstream_created":True,
+                  "stage":"OFFLINE_EXPORT","error":"native export incomplete"}
+        evidence = {"receipt/result.json":json.dumps(result).encode(),
+                    "receipt/owner_revision.txt":pack.RECOVERY_REV.encode()}
+        for name in pack.INPUTS:
+            evidence["receipt/inputs/"+name] = (ROOT/name).read_bytes()
+        for name in ("native_route_realized_bd.tcl","native_route_result.json",
+                     "native_route_startup_nets.json","original_"+pack.RUNNER,"prior_manifest.json"):
+            evidence["receipt/"+name] = name.encode()
+        identity = {"bytes":pack.DCP_BYTES,"sha256":pack.DCP_SHA}
+        export = {name:b"fixture" for name in pack.EXPORT_FILES}
+        for when in ("before","after"):
+            export["checkpoint_"+when+".json"] = json.dumps(
+                {label+"_"+when:identity for label in ("original","copy")}).encode()
+        export.update({"qualified_export.tcl":pack.export_tcl(source.decode()).encode(),
+                       "export_checks.txt":b"fan=GND_OBUF_A12\nphysical_release=NO\narm_enabled=NO\npart=xck26-sfvc784-2LV-c\npl0_period_ns=10\nmax_slack_ns=0.643\nmin_slack_ns=0.010\n",
+                       "export_drc.rpt":b"Checks found: 0\n","export_methodology.rpt":b"Checks found: 0\n",
+                       "export_route_status.rpt":b"# of routable nets : 19626 :\n# of fully routed nets : 19626 :\n# of nets with routing errors : 0 :\n",
+                       "vivado_stdout.txt":(log+"exit=0\n").encode(),"vivado.log":log.encode(),
+                       pack.BIT:bit})
+        evidence.update({"receipt/"+k:v for k,v in export.items()})
+        self.assertEqual(len(evidence),76)
+        for mutation in (None,"bit","stdout","checkpoint","native","source","evidence","stage"):
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as tmp:
+                base=Path(tmp)
+                receipt=base/"receipt"
+                receipt.mkdir()
+                for key,data in evidence.items():
+                    if key.startswith("receipt/inputs/") or key.removeprefix("receipt/") in (
+                        "native_route_realized_bd.tcl","native_route_result.json","native_route_startup_nets.json","original_"+pack.RUNNER,"prior_manifest.json"):
+                        pack.write(receipt,key.removeprefix("receipt/"),data)
+                records=dict(evidence)
+                if mutation=="bit":
+                    records["receipt/"+pack.BIT]=bit+b"x"
+                elif mutation=="stdout":
+                    records["receipt/vivado_stdout.txt"]=b"exit=1\n"
+                elif mutation=="checkpoint":
+                    records["receipt/checkpoint_after.json"]=b"{}"
+                elif mutation=="native":
+                    records["receipt/vivado.log"]=b""
+                elif mutation=="source":
+                    records["receipt/inputs/"+pack.TCL]=b"changed"
+                elif mutation=="evidence":
+                    records["receipt/native_route_realized_bd.tcl"]=b"changed"
+                elif mutation=="stage":
+                    records["receipt/result.json"]=b"{}"
+                original=b"pinned archive fixture"
+                ar=base/"original.tar.gz"
+                ar.write_bytes(original)
+                with patch.object(pack,"archive",return_value=(ar,records)), \
+                     patch.object(pack,"RECOVERY",(ar.name,sha(original),len(original))), \
+                     patch.object(pack,"RECOVERY_BIT_BYTES",len(bit)), \
+                     patch.object(pack,"RECOVERY_BIT_SHA",sha(bit)), \
+                     patch.object(pack,"git_bytes",side_effect=lambda rev,name:(ROOT/name).read_bytes()), \
+                     patch.object(pack.subprocess,"run",side_effect=AssertionError("Vivado must not run")):
+                    if mutation is None:
+                        self.assertEqual(pack.recover_export(base,receipt,"current"),bit)
+                        self.assertEqual((receipt/"reviewed_original_export.tar.gz").read_bytes(),original)
+                        self.assertEqual((receipt/pack.BIT).read_bytes(),bit)
+                    else:
+                        with self.assertRaises(ValueError):
+                            pack.recover_export(base,receipt,"current")
