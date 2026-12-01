@@ -1,5 +1,7 @@
 # M08.5 — AUTHORITATIVE next-chat handoff: boot integration (2026-11-30)
 
+**Latest accepted builds and new work (supersedes earlier commands):** [HP0 protection and fixed fan](M08_5_HP0_PROTECTION_AND_COOLING_2026_11_30.md). PMU and fixed-handoff BL31 native accepted. Do not repeat original builds. Next changed BL31 HP0 XMPU3, guard DT, active-console/fixed-fan route native reviews. No physical access. Stock QSPI untouched; JTAG default refused, explicit volatile deny-first path still needed.
+
 **Latest (supersedes earlier owner commands):** [changed FSBL accepted, PMU recovery and fixed EL3 handoff](M08_5_FIRMWARE_RESUME_AND_BL31_2026_11_30.md). Do not rerun FSBL or old firmware runner. Next owner run PMU-only exact-state resume and changed TF-A native build, separate fresh receipts. No physical boot or ARM.
 
 **Latest accepted increment:** [boot integration receipt and native changed firmware review](M08_5_BOOT_FIRMWARE_HARDENING_2026_11_30.md). The linked PMU config/BSP comparison and offline BL33/DT placement are accepted; do not repeat them. Next exact owner run is the changed FSBL/PMU native firmware review in that report. All physical gates remain closed.

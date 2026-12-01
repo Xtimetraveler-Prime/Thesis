@@ -29,3 +29,17 @@ class NativeRouteReviewTests(unittest.TestCase):
             self.assertIn(term,t)
         for term in ("write_bitstream","program_hw_devices","write_hw_platform","set_false_path","set_multicycle_path"):
             self.assertNotIn(term,t)
+
+
+    def test_active_console_fixed_fan_candidate(self):
+        t=(ROOT/"scripts/m08_m085_active_console_route.tcl").read_text()
+        for token in ("m08_m085_native_pspl_route_top accel",
+                      "CONFIG.PSU__UART1__PERIPHERAL__IO {MIO 36 .. 37}",
+                      "CONFIG.CONST_WIDTH 1 CONFIG.CONST_VAL 0",
+                      "connect_bd_net [pin fan_always_on/dout] $fp",
+                      "PACKAGE_PIN A12","profile=CONSOLE_FIXED_FAN","fan_routed.txt",
+                      "launch_runs impl_1 -to_step route_design -jobs 1"):
+            self.assertIn(token,t)
+        for token in ("connect_bd_net [pin ps/emio_ttc0_wave_o]",
+                      "write_bitstream","program_hw_devices","write_hw_platform","set_false_path"):
+            self.assertNotIn(token,t)

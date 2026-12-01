@@ -38,6 +38,8 @@ INPUTS = [
     "firmware/tfa2025_2/m085_custom_svc.c",
     "firmware/tfa2025_2/m085_boot_handoff.h",
     "firmware/tfa2025_2/m085_ps_route_readback.h",
+    "firmware/tfa2025_2/m085_hp0_xmpu.h",
+    "firmware/tfa2025_2/m085_hp0_xmpu.c",
     "firmware/tfa2025_2/custom_pkg.mk",
     "firmware/m08_m085_fw_service.h",
     "scripts/m08_m085_build_tfa_review.py",
@@ -110,6 +112,11 @@ def patch_setup(s):
 			panic();
 	}
 	NOTICE("M085: fixed PS route values matched; ARM still disabled\n");
+	/* Partial platform containment only. The custom SMC still refuses. */
+	extern int m085_hp0_boot_lock(void);
+	if (!m085_hp0_boot_lock())
+		panic();
+	NOTICE("M085: HP0 XMPU3 locked; ARM still disabled\n");
 """+s[end:]
     return s
 

@@ -104,3 +104,13 @@ int main(void) {
             subprocess.run(["cc","-std=c11","-Wall","-Wextra","-Werror",
                             "-I",str(ROOT/"firmware/tfa2025_2"),str(p/"test.c"),"-o",str(p/"test")],check=True)
             subprocess.run([str(p/"test")],check=True)
+
+
+    @unittest.skipUnless(shutil.which("cc"),"host compiler required")
+    def test_hp0_xmpu_sequence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            exe=Path(tmp)/"xmpu"
+            subprocess.run(["cc","-std=c11","-Wall","-Wextra","-Werror",
+                            "-I",str(ROOT/"firmware/tfa2025_2"),
+                            str(ROOT/"tests/m08_m085_hp0_xmpu_test.c"),"-o",str(exe)],check=True)
+            subprocess.run([str(exe)],check=True)
