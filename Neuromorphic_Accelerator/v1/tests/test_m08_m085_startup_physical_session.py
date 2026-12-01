@@ -4,6 +4,7 @@ import pty
 import shutil
 import subprocess
 import sys
+import time
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -13,6 +14,41 @@ sys.path.insert(0,str(ROOT/"scripts"))
 import m08_m085_startup_physical_session as host
 
 class PhysicalSessionTests(unittest.TestCase):
+    @unittest.skipUnless(sys.platform.startswith("linux"),"Linux controlling PTY required")
+    def test_detached_failure_reproduced_and_controlling_pty_preserves_exit(self):
+        code=("import os,sys; fd=os.open('/dev/tty',os.O_RDWR); "
+              "assert all(os.isatty(n) for n in (0,1,2)); os.close(fd); "
+              "print('CONTROLLING_TTY_OK',flush=True); sys.exit(7)")
+        command=[sys.executable,"-c",code]
+        old=subprocess.run(command,start_new_session=True,capture_output=True)
+        self.assertNotEqual(old.returncode,7)
+        self.assertIn(b"/dev/tty",old.stderr)
+        with tempfile.TemporaryFile() as log:
+            proc,master=host.launch_terminal(command,dict(os.environ))
+            try:
+                deadline=time.monotonic()+5
+                while proc.poll() is None and time.monotonic()<deadline:
+                    host.drain_terminal(master,log,.05)
+                self.assertEqual(proc.wait(timeout=1),7)
+                host.finish_terminal(master,log)
+                log.seek(0);self.assertIn(b"CONTROLLING_TTY_OK",log.read())
+            finally:
+                host.stop_child(proc)
+                os.close(master)
+
+    @unittest.skipUnless(sys.platform.startswith("linux"),"Linux controlling PTY required")
+    def test_offline_smoke_uses_same_terminal_and_no_board_commands(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shim=Path(tmp)/"xsdb"
+            shim.write_text("#!"+sys.executable+"\\nimport os,sys,pathlib\\n"
+                "fd=os.open('/dev/tty',os.O_RDWR);os.close(fd)\\n"
+                "s=pathlib.Path(sys.argv[1]).read_text()\\n"
+                "assert s.splitlines()==['puts \\"M085_XSDB_TERMINAL_SMOKE_PASS\\"','flush stdout','exit 0']\\n"
+                "print('M085_XSDB_TERMINAL_SMOKE_PASS')\\n")
+            shim.chmod(0o700)
+            with patch.object(host.shutil,"which",return_value=str(shim)):
+                self.assertEqual(host.check_xsdb(),0)
+
     def test_exact_patch_and_unchanged_release(self):
         src=("proc m085_run {} {\n"+host.OLD_WAIT+"\n"
              "    mwr -bypass-cache-sync 0xfffe9e80 0x4d303835\n}\n").encode()

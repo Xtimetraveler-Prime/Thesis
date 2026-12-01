@@ -4,17 +4,21 @@ Owns the UART and XSDB subprocess; no background cat, no retries, no ARM.
 The operator remains responsible for cooling and disconnecting board power.
 """
 import argparse
+import errno
 from contextlib import contextmanager
 import fcntl
 import hashlib
 import json
 import os
 from pathlib import Path
+import pty
 import select
 import shutil
 import signal
 import stat
 import subprocess
+import sys
+import tempfile
 import termios
 import time
 import tty
@@ -124,10 +128,77 @@ def stop_child(proc):
         except ProcessLookupError:pass
         proc.wait()
 
+# XSDB's rlwrap needs a controlling terminal even for a Tcl batch file.
+# Give the isolated child session its own PTY; the UART fd is never passed.
+# No Python preexec_fn: the tiny exec helper runs after Popen's setsid.
+TTY_EXEC = """import fcntl, os, sys, termios
+fcntl.ioctl(0, termios.TIOCSCTTY, 0)
+os.execv(sys.argv[1], sys.argv[1:])
+"""
+
+def launch_terminal(command,env):
+    master,slave=pty.openpty()
+    try:
+        os.set_blocking(master,False)
+        proc=subprocess.Popen([sys.executable,"-c",TTY_EXEC,*command],
+            stdin=slave,stdout=slave,stderr=slave,env=env,
+            start_new_session=True,close_fds=True)
+    except BaseException:
+        os.close(master)
+        raise
+    finally:os.close(slave)
+    return proc,master
+
+def drain_terminal(master,log,timeout=0):
+    if not select.select([master],[],[],timeout)[0]:return True
+    try:data=os.read(master,65536)
+    except BlockingIOError:return True
+    except OSError as exc:
+        if exc.errno==errno.EIO:return False  # Linux PTY slave closed
+        raise
+    if not data:return False
+    log.write(data);log.flush()
+    return True
+
+def finish_terminal(master,log):
+    # Drain buffered output on process exit; don't wait indefinitely for
+    # a vendor descendant that kept the PTY open.
+    deadline=time.monotonic()+.5
+    while time.monotonic()<deadline:
+        if not drain_terminal(master,log,.05):break
+
+SMOKE_MARKER="M085_XSDB_TERMINAL_SMOKE_PASS"
+
+def check_xsdb():
+    xsdb=shutil.which("xsdb")
+    if not xsdb:raise RuntimeError("source Vivado 2025.2 settings first")
+    proc=None;master=None
+    try:
+        with tempfile.TemporaryDirectory(prefix="m085_xsdb_smoke_") as tmp:
+            script=Path(tmp)/"terminal_smoke.tcl"
+            # Absolutely no connect, target, programming or register commands.
+            script.write_text('puts "'+SMOKE_MARKER+'"\\nflush stdout\\nexit 0\\n')
+            with tempfile.TemporaryFile() as log:
+                proc,master=launch_terminal([xsdb,str(script)],dict(os.environ))
+                deadline=time.monotonic()+30
+                while proc.poll() is None:
+                    if time.monotonic()>=deadline:raise RuntimeError("XSDB offline terminal smoke timed out")
+                    drain_terminal(master,log,.1)
+                finish_terminal(master,log)
+                log.seek(0);data=log.read()
+                print(data.decode(errors="replace"),end="",flush=True)
+                if proc.returncode!=0 or data.count(SMOKE_MARKER.encode())!=1:
+                    raise RuntimeError("XSDB offline terminal smoke failed")
+        print("Offline XSDB terminal smoke PASS; no board connection attempted.",flush=True)
+        return 0
+    finally:
+        stop_child(proc)
+        if master is not None:os.close(master)
+
 def run(bundle,session,uart):
     result={"status":"INCOMPLETE_OR_FAILED","xsdb_started":False,
             "xsdb_exit_code":None,"arm_enabled":False,"physical_release":False}
-    proc=None
+    proc=None;master=None
     try:
         result.update(prepare(bundle,session))
         xsdb=shutil.which("xsdb")
@@ -141,12 +212,15 @@ def run(bundle,session,uart):
             require_users(uart.resolve(),{os.getpid()})
             env=dict(os.environ,BUNDLE=str(bundle),SESSION=str(session))
             print("Launching XSDB once. Monitor xsdb.log and uart.log in another terminal.",flush=True)
-            proc=subprocess.Popen([xsdb,str(session/RUNNER)],env=env,
-                stdout=host,stderr=subprocess.STDOUT,start_new_session=True,close_fds=True)
+            proc,master=launch_terminal([xsdb,str(session/RUNNER)],env)
             result["xsdb_started"]=True
+            result["xsdb_terminal"]="dedicated_controlling_pty"
+            terminal_open=True
             while proc.poll() is None:
-                capture(fd,serial,.1)
+                capture(fd,serial,.05)
+                if terminal_open:terminal_open=drain_terminal(master,host,0)
             result["xsdb_exit_code"]=proc.returncode
+            finish_terminal(master,host)
             deadline=time.monotonic()+.3
             while time.monotonic()<deadline:
                 capture(fd,serial,max(0,min(.1,deadline-time.monotonic())))
@@ -156,6 +230,7 @@ def run(bundle,session,uart):
         result["error"]=str(exc) or type(exc).__name__
     finally:
         stop_child(proc)
+        if master is not None:os.close(master)
         if proc is not None:
             result["xsdb_exit_code"]=proc.returncode
             (session/"xsdb_exit_code.txt").write_text(str(proc.returncode)+"\n")
@@ -167,8 +242,16 @@ def run(bundle,session,uart):
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
-    for name in ("bundle","out","uart"):ap.add_argument("--"+name,type=Path,required=True)
+    ap.add_argument("--check-xsdb",action="store_true",help="offline vendor-wrapper smoke; no board access")
+    for name in ("bundle","out","uart"):ap.add_argument("--"+name,type=Path)
     a=ap.parse_args()
+    if a.check_xsdb:
+        if any((a.bundle,a.out,a.uart)):ap.error("--check-xsdb is standalone")
+        try:return check_xsdb()
+        except (Exception,KeyboardInterrupt) as exc:
+            print("Offline XSDB terminal smoke FAILED:",exc,file=sys.stderr)
+            return 1
+    if not all((a.bundle,a.out,a.uart)):ap.error("--bundle, --out, --uart required")
     base=(Path.home()/"Thesis_Evidence/M08").resolve(strict=True)
     bundle=a.bundle.resolve(strict=True);session=a.out.resolve(strict=True)
     if (bundle.parent.parent!=base or bundle.name!="receipt" or
