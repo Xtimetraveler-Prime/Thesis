@@ -19,7 +19,12 @@ URL = "https://github.com/Xilinx/arm-trusted-firmware.git"
 PKG = "plat/xilinx/zynqmp/m085_research"
 SIP = "plat/xilinx/zynqmp/sip_svc_setup.c"
 STD = "services/std_svc/std_svc_setup.c"
+SETUP = "plat/xilinx/zynqmp/bl31_zynqmp_setup.c"
 PINS = {
+    SETUP: "65616e59927f6b83d409157a42ac93403be35fab",
+    "plat/xilinx/common/plat_startup.c": "5246a55158a1b0bd52652a3f6e2416b9fff30ab2",
+    "plat/xilinx/common/include/plat_startup.h": "5270e13016dca7a349dce2db2e0bb61255669721",
+    "plat/xilinx/zynqmp/include/zynqmp_def.h": "cd3bbbc64660ab363af75672681eab79cf8e5172",
     SIP: "534eb33cc5f716201efd6c43ecafcfd0d0076c9f",
     STD: "deca1c044f4cd47b1b3d905c24a078ed9d7cc73f",
     "plat/xilinx/zynqmp/platform.mk": "f45cf7914b3d2a6daad0d3e26049bd80cc6ed6cd",
@@ -31,6 +36,8 @@ PINS = {
 INPUTS = [
     "firmware/tfa2025_2/m085_lifecycle_policy.h",
     "firmware/tfa2025_2/m085_custom_svc.c",
+    "firmware/tfa2025_2/m085_boot_handoff.h",
+    "firmware/tfa2025_2/m085_ps_route_readback.h",
     "firmware/tfa2025_2/custom_pkg.mk",
     "firmware/m08_m085_fw_service.h",
     "scripts/m08_m085_build_tfa_review.py",
@@ -67,6 +74,45 @@ def patch_std(s):
                 "\t\t\tSMC_RET1(handle, (uint64_t)(int64_t)PSCI_E_DENIED);\n"
                 "\t\tif (smc_fid == PSCI_FEATURES && !m085_psci_feature_allowed(x1))\n"
                 "\t\t\tSMC_RET1(handle, (uint64_t)(int64_t)PSCI_E_NOT_SUPPORTED);")
+
+def patch_setup(s):
+    s=once(s,"#include <custom_svc.h>",'#include <custom_svc.h>\n#include "m085_boot_handoff.h"\n#include "m085_ps_route_readback.h"')
+    # No default JTAG boot. The original parser silently skips unsuitable
+    # entries and chooses the last applicable image; use only fixed entry.
+    start=s.index("static inline void bl31_set_default_config(void)")
+    end=s.index("static inline uint64_t read_cntvct_el0(void)",start)
+    s=s[:start]+s[end:]
+    start=s.index("\tif (zynqmp_get_bootmode() == ZYNQMP_BOOTMODE_JTAG) {")
+    end=s.index("\tif (bl32_image_ep_info.pc != 0U) {",start)
+    s=s[:start]+r"""	/* M08.5: only the exact accepted FSBL OCM handoff. */
+	if (zynqmp_get_bootmode() == ZYNQMP_BOOTMODE_JTAG ||
+	    tfa_handoff_addr != M085_HANDOFF_ADDRESS ||
+	    !m085_handoff_valid(tfa_handoff_addr,
+	        (const struct m085_xbl_params *)(uintptr_t)tfa_handoff_addr))
+		panic();
+	/* Set the fixed nonsecure AArch64 EL2 entry, not a caller pointer.
+	 * Parameter headers and security state are initialized above.
+	 */
+	bl33_image_ep_info.pc = M085_BL33_ENTRY;
+	bl33_image_ep_info.spsr = (uint32_t)SPSR_64(MODE_EL2, MODE_SP_ELX,
+	                                           DISABLE_ALL_EXCEPTIONS);
+	EP_SET_EE(bl33_image_ep_info.h.attr, EP_EE_LITTLE);
+	/* Fixed PS-side readbacks only after FSBL handoff. No PL MMIO,
+	 * no runtime mutation and no ARM authority from matching values.
+	 * Native compile is not proof of physical register accessibility.
+	 */
+	for (unsigned int i=0; i<M085_PS_ROUTE_COUNT; i++) {
+		const struct m085_ps_check *c=&m085_ps_route_checks[i];
+		uint32_t observed=mmio_read_32(c->address);
+		NOTICE("M085_PS %08x %08x mask=%08x expected=%08x\n",
+		       c->address, observed, c->mask, c->expected);
+		if ((observed & c->mask) != c->expected)
+			panic();
+	}
+	NOTICE("M085: fixed PS route values matched; ARM still disabled\n");
+"""+s[end:]
+    return s
+
 
 def command(args, cwd, log, env=None):
     with log.open("xb") as f:
@@ -145,18 +191,19 @@ def build(out, cross, ps_reference=None):
             dest.write_bytes(data)
             if path.startswith("firmware/"):
                 (pkg/Path(path).name).write_bytes(data)
-        for path, patch in ((SIP,patch_sip),(STD,patch_std)):
+        for path, patch in ((SIP,patch_sip),(STD,patch_std),(SETUP,patch_setup)):
             p = src/path
             p.write_text(patch(p.read_text()))
             dest = receipt/"patched"/path
             dest.parent.mkdir(parents=True,exist_ok=True)
             dest.write_bytes(p.read_bytes())
-        command(["git","diff","--",SIP,STD],src,receipt/"dispatcher.diff")
+        command(["git","diff","--",SIP,STD,SETUP],src,receipt/"dispatcher.diff")
         env = dict(os.environ)
         # Avoid inherited make flags and caller overrides of the fixed build.
         for key in ("MAKEFLAGS","MFLAGS","MAKEOVERRIDES"):
             env.pop(key,None)
         command(["make","-j2","PLAT=zynqmp","DEBUG=1","SPD=none","ZYNQMP_WDT_RESTART=0",
+                 "ZYNQMP_CONSOLE=cadence1","CONSOLE_RUNTIME=cadence1",
                  "CUSTOM_PKG_PATH="+PKG,"CROSS_COMPILE="+cross,"bl31"],
                 src,receipt/"build.txt",env)
         built = src/"build/zynqmp/debug/bl31"
@@ -165,7 +212,7 @@ def build(out, cross, ps_reference=None):
             if not f.is_file() or f.stat().st_size == 0:
                 raise RuntimeError("missing BL31 output: "+str(f))
             shutil.copyfile(f,receipt/name)
-        command([cross+"readelf","-h","-sW",receipt/"bl31.elf"],out,receipt/"readelf.txt")
+        command([cross+"readelf","-h","-lW","-sW",receipt/"bl31.elf"],out,receipt/"readelf.txt")
         # Even a successful compile is a non-deployable artifact.
         outcome["status"] = "BUILD_ONLY_PASS"
     except Exception as e:

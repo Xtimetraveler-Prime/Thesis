@@ -79,8 +79,8 @@ def config_header(data):
 
 def patch_core(data):
     s = pinned("pm_core.c", data)
-    s = once(s, '#include "xpfw_mod_wdt.h"\n',
-        '#include "xpfw_mod_wdt.h"\n#include "m085_pm_config_match.h"\n'
+    s = once(s, '#include "xpfw_mod_wdt.h"\n#endif\n',
+        '#include "xpfw_mod_wdt.h"\n#endif\n#include "m085_pm_config_match.h"\n'
         '#include "m085_reviewed_config.h"\n'
         'extern u32 M085EmReady;\nextern u32 M085OvertempReady(void);\n'
         'static uint32_t m085ReadConfigWord(uint32_t a) { return XPfw_Read32(a); }\n')

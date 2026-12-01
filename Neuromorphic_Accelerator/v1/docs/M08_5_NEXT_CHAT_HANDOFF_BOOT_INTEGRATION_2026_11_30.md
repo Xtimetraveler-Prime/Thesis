@@ -1,5 +1,7 @@
 # M08.5 — AUTHORITATIVE next-chat handoff: boot integration (2026-11-30)
 
+**Latest (supersedes earlier owner commands):** [changed FSBL accepted, PMU recovery and fixed EL3 handoff](M08_5_FIRMWARE_RESUME_AND_BL31_2026_11_30.md). Do not rerun FSBL or old firmware runner. Next owner run PMU-only exact-state resume and changed TF-A native build, separate fresh receipts. No physical boot or ARM.
+
 **Latest accepted increment:** [boot integration receipt and native changed firmware review](M08_5_BOOT_FIRMWARE_HARDENING_2026_11_30.md). The linked PMU config/BSP comparison and offline BL33/DT placement are accepted; do not repeat them. Next exact owner run is the changed FSBL/PMU native firmware review in that report. All physical gates remain closed.
 
 **Start here.** This is the current task queue. It supersedes all earlier next-chat handoffs; dated reports are historical evidence, not unfinished tasks. Read [roadmap](../roadmap.md), [latest console receipt](M08_5_CONSOLE_BUILD_ACCEPTED_2026_11_30.md), [accepted active route](M08_5_ROUTE_ACCEPT_CONSOLE_2026_11_30.md), and use the exact current Git sources. Continue development, not another summary. The user wants to reach physical DDR inference as efficiently as is defensible. Keep physical gates closed until evidence warrants release.

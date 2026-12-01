@@ -62,6 +62,45 @@ class TfaLifecycleTests(unittest.TestCase):
         for token in ("mmio_write_32(", "mmio_read_32(", "mmap_add_region("):
             self.assertNotIn(token,source)
         self.assertEqual(builder.REV,"894ecd0737173617c91748dfbcfa1deca7971439")
-        self.assertEqual(len(builder.PINS),7)
+        self.assertEqual(len(builder.PINS),11)
         self.assertIn("physical_release",SCRIPT.read_text())
         self.assertIn('"arm_enabled": False',SCRIPT.read_text())
+
+
+    @unittest.skipUnless(shutil.which("cc"),"host compiler required")
+    def test_fixed_handoff_abi(self):
+        source=r'''
+#include <assert.h>
+#include "m085_boot_handoff.h"
+#include "m085_ps_route_readback.h"
+int main(void) {
+    struct m085_xbl_params p={{'X','L','N','X'},1,{{M085_BL33_ENTRY,0x10}}};
+    assert(m085_handoff_valid(M085_HANDOFF_ADDRESS,&p));
+    assert(!m085_handoff_valid(0,(void *)1));
+    p.count=2; p.entry[1]=(struct m085_xbl_entry){M085_BL31_ENTRY,0x1c};
+    assert(m085_handoff_valid(M085_HANDOFF_ADDRESS,&p));
+    p.entry[1]=p.entry[0]; assert(!m085_handoff_valid(M085_HANDOFF_ADDRESS,&p));
+    p.count=1;
+    for (unsigned i=0;i<128;i++) {
+        p.entry[0].flags=i;
+        assert(m085_handoff_valid(M085_HANDOFF_ADDRESS,&p)==(i==0x10));
+    }
+    p.entry[0].flags=0x10; p.entry[0].pc++;
+    assert(!m085_handoff_valid(M085_HANDOFF_ADDRESS,&p));
+    p.entry[0].pc=M085_BL33_ENTRY; p.count=9;
+    assert(!m085_handoff_valid(M085_HANDOFF_ADDRESS,&p));
+    p.count=1; p.magic[0]=0;
+    assert(!m085_handoff_valid(M085_HANDOFF_ADDRESS,&p));
+    for(unsigned i=0;i<M085_PS_ROUTE_COUNT;i++){
+        assert(m085_ps_route_checks[i].address>=0xfd000000U);
+        assert((m085_ps_route_checks[i].expected & ~m085_ps_route_checks[i].mask)==0);
+    }
+    return 0;
+}
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)
+            (p/"test.c").write_text(source)
+            subprocess.run(["cc","-std=c11","-Wall","-Wextra","-Werror",
+                            "-I",str(ROOT/"firmware/tfa2025_2"),str(p/"test.c"),"-o",str(p/"test")],check=True)
+            subprocess.run([str(p/"test")],check=True)

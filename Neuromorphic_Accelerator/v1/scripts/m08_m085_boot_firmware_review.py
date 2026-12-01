@@ -127,7 +127,8 @@ def native(base, out, cross):
         rc = run([vitis, "-s", receipt/"inputs/scripts/m08_m085_vitis_boot_firmware.py"],
                  out, receipt/"native_firmware_build.txt", env)
         log = (receipt/"native_firmware_build.txt").read_text(errors="replace")
-        if rc or "Vitis v2025.2" not in log:
+        if (rc or "Vitis v2025.2" not in log or "Build Finished successfully" not in log or
+                re.search(r"(?im)^\s*(?:FAILED:|ninja: build stopped|\[ERROR\]:|m085_pmu_app build failed)|\berror:", log)):
             raise RuntimeError("native Vitis build failed")
         for target, body in plans:
             if target.read_bytes() != body:
