@@ -3,6 +3,7 @@
 // Source only; defaults disabled, native topology and lifecycle not proven.
 module m08_m085_direct_pspl_candidate #(
     parameter integer ENABLE_REVIEWED_MASTER=0,
+    parameter integer EXPLICIT_STARTUP_QUALIFY=0,
         parameter [15:0] MASTER_MASK=0,
     parameter [15:0] MASTER_VALUE=0,
     parameter integer ENABLE_NORMAL_MASTER=0,
@@ -12,6 +13,8 @@ module m08_m085_direct_pspl_candidate #(
     input wire clk,
     // Operational fault, NOT an AXI interface reset. Actual source TBD.
     input wire resetn,
+    input wire startup_ready,
+    output wire startup_qualify,
     (* X_INTERFACE_INFO = "xilinx.com:signal:reset:1.0 retention_resetn RST", X_INTERFACE_PARAMETER = "XIL_INTERFACENAME retention_resetn, POLARITY ACTIVE_LOW" *)
     input wire retention_resetn,
     output wire retained_busy, retained_closed, retained_fault,
@@ -202,6 +205,7 @@ module m08_m085_direct_pspl_candidate #(
     // This removes PL conversion queues; it does NOT prove PS AFI empty.
     m08_m085_hpm_control_candidate #(
         .ENABLE_REVIEWED_MASTER(ENABLE_REVIEWED_MASTER),
+        .EXPLICIT_STARTUP_QUALIFY(EXPLICIT_STARTUP_QUALIFY),
         .ENABLE_NORMAL_MASTER(ENABLE_NORMAL_MASTER),
         .USER_WIDTH(16),.ID_WIDTH(16),
         .MASTER_MASK(MASTER_MASK),.MASTER_VALUE(MASTER_VALUE),
@@ -209,6 +213,7 @@ module m08_m085_direct_pspl_candidate #(
     ) core (
         .clk(clk),
         .resetn(resetn),
+        .startup_ready(startup_ready),.startup_qualify(startup_qualify),
         .retention_resetn(retention_resetn),
         .retained_busy(retained_busy),
         .retained_closed(retained_closed),

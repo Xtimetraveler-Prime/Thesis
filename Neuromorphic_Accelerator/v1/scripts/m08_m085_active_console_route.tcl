@@ -46,6 +46,10 @@ set_property -dict [list CONFIG.PSU__UART1__PERIPHERAL__ENABLE 1 \
 create_bd_cell -type module -reference m08_m085_native_pspl_route_top accel
 create_bd_cell -type module -reference m08_d3c_fabric_por fabric_por
 create_bd_cell -type module -reference m08_m085_ps_reset_observe reset_observer
+foreach cell {accel reset_observer} {
+    set_property CONFIG.EXPLICIT_STARTUP_QUALIFY 1 [get_bd_cells $cell]
+    if {[get_property CONFIG.EXPLICIT_STARTUP_QUALIFY [get_bd_cells $cell]] ne "1"} {error "startup qualification parameter not set: $cell"}
+}
 set hpm [intf ps/M_AXI_HPM0_FPD]
 set hp [intf ps/S_AXI_HP0_FPD]
 set ctrl [intf accel/S_AXI]
@@ -65,6 +69,8 @@ connect_bd_net $clk [pin ps/maxihpm0_fpd_aclk] [pin ps/saxihp0_fpd_aclk] \
 connect_bd_net [pin fabric_por/aresetn] [pin accel/retention_resetn] [pin reset_observer/retention_resetn]
 connect_bd_net [pin ps/pl_resetn0] [pin reset_observer/ps_resetn]
 connect_bd_net [pin reset_observer/operational_resetn] [pin accel/operational_ok]
+connect_bd_net [pin reset_observer/startup_ready] [pin accel/startup_ready]
+connect_bd_net [pin accel/startup_qualify] [pin reset_observer/startup_qualify]
 # No trust/ACK ports. AMD PYNQ KV260 reference drives fan_en_b low
 # (cv_dfx_4_pr.tcl blob d9ab840713ed3b3a77d1852233b145eb6776b0d9).
 # Keep PS TTC preset unchanged for FSBL compatibility but do not route its
@@ -141,7 +147,7 @@ if {$assoc_reset ne "retention_resetn" || $assoc_bus ne {M_AXI S_AXI}} {
 foreach n {accel/clk fabric_por/clk reset_observer/clk ps/maxihpm0_fpd_aclk ps/saxihp0_fpd_aclk} {
     if {[get_bd_nets -of_objects [pin $n]] ne [get_bd_nets -of_objects $clk]} {error "clock mismatch $n"}
 }
-foreach pair {{fabric_por/aresetn accel/retention_resetn} {fabric_por/aresetn reset_observer/retention_resetn} {ps/pl_resetn0 reset_observer/ps_resetn} {reset_observer/operational_resetn accel/operational_ok}} {
+foreach pair {{fabric_por/aresetn accel/retention_resetn} {fabric_por/aresetn reset_observer/retention_resetn} {ps/pl_resetn0 reset_observer/ps_resetn} {reset_observer/operational_resetn accel/operational_ok} {reset_observer/startup_ready accel/startup_ready} {accel/startup_qualify reset_observer/startup_qualify}} {
     lassign $pair a b
     set an [get_bd_nets -of_objects [pin $a]]
     if {[llength $an]!=1 || $an ne [get_bd_nets -of_objects [pin $b]]} {error "reset net mismatch $a $b"}

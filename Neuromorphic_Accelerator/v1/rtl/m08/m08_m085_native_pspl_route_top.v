@@ -1,11 +1,17 @@
 `timescale 1ns/1ps
 // OFFLINE ROUTE ONLY: APU MID hypothesis, never a deployable top.
-module m08_m085_native_pspl_route_top (
+module m08_m085_native_pspl_route_top #(
+    parameter integer EXPLICIT_STARTUP_QUALIFY=0
+)(
     (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 clk CLK", X_INTERFACE_PARAMETER = "XIL_INTERFACENAME clk, ASSOCIATED_BUSIF S_AXI:M_AXI, ASSOCIATED_RESET retention_resetn, FREQ_HZ 99999001" *)
     input wire clk,
     // Operational fault, NOT an AXI interface reset. Actual source TBD.
     (* X_INTERFACE_IGNORE = "TRUE" *)
     input wire operational_ok,
+    (* X_INTERFACE_IGNORE = "TRUE" *)
+    input wire startup_ready,
+    (* X_INTERFACE_IGNORE = "TRUE" *)
+    output wire startup_qualify,
     (* X_INTERFACE_INFO = "xilinx.com:signal:reset:1.0 retention_resetn RST", X_INTERFACE_PARAMETER = "XIL_INTERFACENAME retention_resetn, POLARITY ACTIVE_LOW" *)
     input wire retention_resetn,
     output wire retained_busy, retained_closed, retained_fault,
@@ -207,11 +213,13 @@ module m08_m085_native_pspl_route_top (
     // [9:6]=0010, [5:0]=AXI ID; no physical origin evidence yet.
     m08_m085_direct_pspl_candidate #(
         .ENABLE_REVIEWED_MASTER(1),.ENABLE_NORMAL_MASTER(1),
+        .EXPLICIT_STARTUP_QUALIFY(EXPLICIT_STARTUP_QUALIFY),
         .MASTER_MASK(16'h03c0),.MASTER_VALUE(16'h0080),
         .NORMAL_MASK(16'h03c0),.NORMAL_VALUE(16'h0080)
     ) core (
         .clk(clk),
         .resetn(operational_ok),
+        .startup_ready(startup_ready),.startup_qualify(startup_qualify),
         .retention_resetn(retention_resetn),
         .retained_busy(retained_busy),
         .retained_closed(retained_closed),

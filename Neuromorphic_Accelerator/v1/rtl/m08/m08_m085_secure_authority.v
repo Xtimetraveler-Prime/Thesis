@@ -17,10 +17,13 @@ module m08_m085_secure_authority #(
     parameter [USER_WIDTH-1:0] MASTER_MASK=0,
     parameter [USER_WIDTH-1:0] MASTER_VALUE=0,
     // Only the unified HPM bridge can supply retained publication history.
-    parameter integer EXPOSURE_STATUS=0
+    parameter integer EXPOSURE_STATUS=0,
+    parameter integer EXPLICIT_STARTUP_QUALIFY=0
 )(
     input wire clk, retention_resetn, operational_resetn,
     input wire publication_seen,
+    input wire startup_ready,
+    output wire startup_qualify,
     input wire source_quiet, downstream_quiet, source_fault, downstream_fault,
     input wire [159:0] source_counts, downstream_counts,
     input wire [31:0] active_generation,
@@ -63,6 +66,10 @@ module m08_m085_secure_authority #(
     // Read-only diagnosis on the unified HPM secure page. It cannot clear
     // faults, acknowledge a drain, or participate in ARM/revoke admission.
     localparam [39:0] STARTUP_DIAG=40'h00a40010f0;
+    // Separate address and exact word, never an ARM/revoke command.
+    localparam [39:0] STARTUP_GATE=40'h00a40010e0;
+    localparam [31:0] QUALIFY_WORD=32'h4d085101;
+    reg startup_committed, write_qualification;
     reg armed, operational_seen;
     reg first_cause_valid;
     reg [12:0] first_cause;
@@ -102,11 +109,17 @@ module m08_m085_secure_authority #(
         unexpected_generation,downstream_fault,source_fault};
     wire [31:0] startup_diag_word={16'h4d08,operational_resetn,
                                   operational_seen,first_cause_valid,first_cause};
-    assign authority_live=retention_resetn && operational_resetn && armed &&
+    wire startup_ok=EXPLICIT_STARTUP_QUALIFY==0 || startup_committed;
+    wire [31:0] startup_gate_word={16'h4d09,14'd0,startup_committed,startup_ready};
+    assign authority_live=retention_resetn && operational_resetn && startup_ok && armed &&
                           !fault && !unsafe_now;
     assign initial_ack=authority_live && !generation_seen &&
                        active_generation==0 && zero_cuts;
-    wire arm_possible=retention_resetn && operational_resetn && !consumed &&
+    wire qualify_possible=EXPLICIT_STARTUP_QUALIFY==1 && retention_resetn &&
+        startup_ready && !startup_committed && !operational_resetn && !operational_seen &&
+        !consumed && !armed && !fault && !unsafe_now && zero_cuts &&
+        active_generation==0 && !generation_seen && !publication_seen;
+    wire arm_possible=retention_resetn && operational_resetn && startup_ok && !consumed &&
                       !armed && !fault && !unsafe_now && zero_cuts &&
                       active_generation==0 && !generation_seen &&
                       !(EXPOSURE_STATUS==1 && publication_seen);
@@ -122,11 +135,19 @@ module m08_m085_secure_authority #(
     wire aw_allowed=master_ok(s_axi_awuser) && s_axi_awprot==3'b001 &&
                     s_axi_awaddr==COMMAND &&
                     shape_ok(s_axi_awlen,s_axi_awsize,s_axi_awburst,s_axi_awlock);
+    wire aw_qualify_allowed=EXPLICIT_STARTUP_QUALIFY==1 &&
+                    master_ok(s_axi_awuser) && s_axi_awprot==3'b001 &&
+                    s_axi_awaddr==STARTUP_GATE &&
+                    shape_ok(s_axi_awlen,s_axi_awsize,s_axi_awburst,s_axi_awlock);
     wire ar_allowed=master_ok(s_axi_aruser) && s_axi_arprot==3'b001 &&
                     (s_axi_araddr==STATUS ||
-                     (EXPOSURE_STATUS==1 && s_axi_araddr==STARTUP_DIAG)) &&
+                     (EXPOSURE_STATUS==1 && s_axi_araddr==STARTUP_DIAG) ||
+                     (EXPLICIT_STARTUP_QUALIFY==1 && s_axi_araddr==STARTUP_GATE)) &&
                     shape_ok(s_axi_arlen,s_axi_arsize,s_axi_arburst,s_axi_arlock);
     wire exact_word=s_axi_wstrb==16'h000f && s_axi_wlast && write_left==1;
+    wire qualify_commit=w_take && write_qualification && exact_word &&
+                        s_axi_wdata[31:0]==QUALIFY_WORD && qualify_possible;
+    assign startup_qualify=qualify_commit;
     wire arm_commit=w_take && write_authorized && exact_word &&
                     s_axi_wdata[31:0]==32'd1 && arm_possible;
     wire revoke_commit=w_take && write_authorized && exact_word &&
@@ -137,10 +158,12 @@ module m08_m085_secure_authority #(
         if(!retention_resetn)begin
             armed<=0;consumed<=0;fault<=0;generation_seen<=0;operational_seen<=0;
             first_cause_valid<=0;first_cause<=0;
+            startup_committed<=0;write_qualification<=0;
             write_open<=0;write_authorized<=0;write_left<=0;read_left<=0;
             s_axi_bid<=0;s_axi_bvalid<=0;s_axi_bresp<=0;
             s_axi_rid<=0;s_axi_rvalid<=0;s_axi_rresp<=0;s_axi_rdata<=0;
         end else begin
+            if(qualify_commit)startup_committed<=1;
             if(operational_resetn)operational_seen<=1;
             if(armed && active_generation==1)generation_seen<=1;
             if(arm_commit)begin armed<=1;consumed<=1;end
@@ -155,17 +178,20 @@ module m08_m085_secure_authority #(
             end
             if(aw_take)begin
                 write_open<=1;
-                write_authorized<=aw_allowed && operational_resetn && !unsafe_now;
+                write_authorized<=aw_allowed && operational_resetn && startup_ok && !unsafe_now;
+                write_qualification<=aw_qualify_allowed && qualify_possible;
                 write_left<={1'b0,s_axi_awlen}+9'd1;
                 s_axi_bid<=s_axi_awid;
             end
             // No delayed address captured before reset/fault can authorize.
             if(!operational_resetn || unsafe_now)write_authorized<=0;
+            // A qualifier AW cannot survive a raw reset loss or a dirty cut.
+            if(!qualify_possible)write_qualification<=0;
             if(w_take)begin
                 write_left<=write_left-1'b1;
                 if(write_left==1)begin
-                    write_open<=0;write_authorized<=0;s_axi_bvalid<=1;
-                    s_axi_bresp<=(arm_commit || revoke_commit)?2'b00:2'b11;
+                    write_open<=0;write_authorized<=0;write_qualification<=0;s_axi_bvalid<=1;
+                    s_axi_bresp<=(arm_commit || revoke_commit || qualify_commit)?2'b00:2'b11;
                 end
             end
             if(s_axi_bvalid && s_axi_bready)s_axi_bvalid<=0;
@@ -174,7 +200,8 @@ module m08_m085_secure_authority #(
                 s_axi_rvalid<=1;read_left<={1'b0,s_axi_arlen}+9'd1;
                 s_axi_rresp<=ar_allowed?2'b00:2'b11;
                 s_axi_rdata<=ar_allowed?
-                    (s_axi_araddr==STARTUP_DIAG ? {96'd0,startup_diag_word} :
+                    (s_axi_araddr==STARTUP_GATE ? {96'd0,startup_gate_word} :
+                     s_axi_araddr==STARTUP_DIAG ? {96'd0,startup_diag_word} :
                     {121'd0,(EXPOSURE_STATUS==1),(EXPOSURE_STATUS==1 && publication_seen),
                      generation_seen,initial_ack,fault,consumed,authority_live}):128'd0;
             end else if(s_axi_rvalid && s_axi_rready)begin

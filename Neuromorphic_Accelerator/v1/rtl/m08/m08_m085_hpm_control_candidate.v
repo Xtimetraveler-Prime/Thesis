@@ -2,6 +2,7 @@
 // Single HPM full-AXI source candidate. No native route or boot authority.
 module m08_m085_hpm_control_candidate #(
     parameter integer ENABLE_REVIEWED_MASTER=0,
+    parameter integer EXPLICIT_STARTUP_QUALIFY=0,
     parameter integer USER_WIDTH=16,
     parameter integer ID_WIDTH=16,
     parameter [USER_WIDTH-1:0] MASTER_MASK=0,
@@ -11,6 +12,8 @@ module m08_m085_hpm_control_candidate #(
 )(
     input wire clk,
     input wire resetn,
+    input wire startup_ready,
+    output wire startup_qualify,
     input wire retention_resetn,
     output wire retained_busy, retained_closed, retained_fault,
     output wire source_observer_quiet, source_observer_fault,
@@ -327,9 +330,10 @@ module m08_m085_hpm_control_candidate #(
     m08_m085_secure_authority #(
         .ENABLE_REVIEWED_MASTER(ENABLE_REVIEWED_MASTER),.USER_WIDTH(USER_WIDTH),
         .ID_WIDTH(ID_WIDTH),.MASTER_MASK(MASTER_MASK),.MASTER_VALUE(MASTER_VALUE),
-        .EXPOSURE_STATUS(1)
+        .EXPOSURE_STATUS(1),.EXPLICIT_STARTUP_QUALIFY(EXPLICIT_STARTUP_QUALIFY)
     ) authority(
         .clk(clk),.retention_resetn(retention_resetn),.operational_resetn(resetn),.publication_seen(publication_seen),
+        .startup_ready(startup_ready),.startup_qualify(startup_qualify),
         .source_quiet(source_observer_quiet),.source_fault(source_observer_fault),
         .source_counts(source_observer_counts),.downstream_quiet(hp_quiet),
         .downstream_fault(hp_fault),.downstream_counts(hp_counts),

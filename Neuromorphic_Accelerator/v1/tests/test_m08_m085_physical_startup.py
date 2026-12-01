@@ -22,3 +22,16 @@ class PhysicalStartupTests(unittest.TestCase):
                 with self.subTest(case=case):
                     output=run(["vvp",exe,f"+CASE={case}"])
                     self.assertIn(f"M085_PHYSICAL_STARTUP_PASS case={case} ",output)
+
+    @unittest.skipUnless(REAL_RTL,"real RTL required")
+    def test_explicit_secure_startup_qualification(self):
+        with tempfile.TemporaryDirectory() as td:
+            exe=Path(td)/"explicit"
+            run(["iverilog","-g2012","-s","tb_m08_m085_physical_startup",
+                 "-Ptb_m08_m085_physical_startup.EXPLICIT=1",
+                 "-o",exe,*[ROOT/p for p in SOURCES],
+                 ROOT/"rtl/m08/tb_m08_m085_physical_startup.sv"])
+            for case in range(9,15):
+                with self.subTest(case=case):
+                    output=run(["vvp",exe,f"+CASE={case}"])
+                    self.assertIn(f"M085_PHYSICAL_STARTUP_PASS case={case} ",output)

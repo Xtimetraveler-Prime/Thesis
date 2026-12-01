@@ -1,14 +1,15 @@
 `timescale 1ns/1ps
 // Actual active native top, same POR + PS reset observer wiring as the
 // console BD. PS hard-block pins are stimulated, not a silicon waveform.
-module tb_m08_m085_physical_startup;
+module tb_m08_m085_physical_startup #(parameter integer EXPLICIT=0);
     reg clk=0, clock_run=1, ps_resetn=0;
     always #5 if(clock_run) clk=~clk;
-    wire retention_resetn,operational_resetn,seen,reset_fault;
+    wire retention_resetn,operational_resetn,seen,reset_fault,startup_ready,startup_qualify;
     m08_d3c_fabric_por por(.clk(clk),.aresetn(retention_resetn));
-    m08_m085_ps_reset_observe observer(
+    m08_m085_ps_reset_observe #(.EXPLICIT_STARTUP_QUALIFY(EXPLICIT)) observer(
         .clk(clk),.retention_resetn(retention_resetn),.ps_resetn(ps_resetn),
-        .operational_resetn(operational_resetn),.seen(seen),.fault(reset_fault));
+        .operational_resetn(operational_resetn),.seen(seen),.fault(reset_fault),
+        .startup_ready(startup_ready),.startup_qualify(startup_qualify));
     reg hp_bvalid=0,hp_rvalid=0;
     reg [39:0] araddr=40'h00a4001010;
     reg [15:0] aruser=16'h0081;
@@ -23,8 +24,17 @@ module tb_m08_m085_physical_startup;
     wire [31:0] active_generation;
     wire hp_fault,source_observer_fault;
     wire [159:0] hp_counts,source_observer_counts;
-    m08_m085_native_pspl_route_top dut(
+    reg [39:0] awaddr=40'h00a40010e0;
+    reg [15:0] awuser=16'h0081,wstrb=16'h000f;
+    reg [2:0] awprot=3'b001;
+    reg [127:0] wdata=0;
+    reg sawvalid=0,swvalid=0,sbready=0;
+    wire sawready,swready,sbvalid;
+    wire [15:0] sbid;
+    wire [1:0] sbresp;
+    m08_m085_native_pspl_route_top #(.EXPLICIT_STARTUP_QUALIFY(EXPLICIT)) dut(
         .clk(clk),.retention_resetn(retention_resetn),.operational_ok(operational_resetn),
+        .startup_ready(startup_ready),.startup_qualify(startup_qualify),
         .m_axi_awvalid(awvalid),.m_axi_awready(1'b1),
         .m_axi_wvalid(wvalid),.m_axi_wready(1'b1),
         .m_axi_bid(6'd0),.m_axi_bresp(2'd0),.m_axi_bvalid(hp_bvalid),
@@ -36,12 +46,14 @@ module tb_m08_m085_physical_startup;
         .generation_seen(generation_seen),.active_generation(active_generation),
         .hp_fault(hp_fault),.source_observer_fault(source_observer_fault),
         .hp_counts(hp_counts),.source_observer_counts(source_observer_counts),
-        .s_axi_awid(16'd0),.s_axi_awaddr(40'd0),.s_axi_awuser(16'd0),
-        .s_axi_awprot(3'd0),.s_axi_awcache(4'd0),.s_axi_awqos(4'd0),
+
+        .s_axi_awid(16'h5678),.s_axi_awaddr(awaddr),.s_axi_awuser(awuser),
+        .s_axi_awprot(awprot),.s_axi_awcache(4'd0),.s_axi_awqos(4'd0),
         .s_axi_awlen(8'd0),.s_axi_awsize(3'd2),.s_axi_awburst(2'd1),
-        .s_axi_awlock(1'b0),.s_axi_awvalid(1'b0),
-        .s_axi_wdata(128'd0),.s_axi_wstrb(16'd0),.s_axi_wlast(1'b1),
-        .s_axi_wvalid(1'b0),.s_axi_bready(1'b1),
+        .s_axi_awlock(1'b0),.s_axi_awvalid(sawvalid),.s_axi_awready(sawready),
+        .s_axi_wdata(wdata),.s_axi_wstrb(wstrb),.s_axi_wlast(1'b1),
+        .s_axi_wvalid(swvalid),.s_axi_wready(swready),.s_axi_bready(sbready),
+        .s_axi_bvalid(sbvalid),.s_axi_bid(sbid),.s_axi_bresp(sbresp),
         .s_axi_arid(16'h1234),.s_axi_araddr(araddr),.s_axi_aruser(aruser),
         .s_axi_arprot(arprot),.s_axi_arcache(4'd0),.s_axi_arqos(4'd0),
         .s_axi_arlen(8'd0),.s_axi_arsize(3'd2),.s_axi_arburst(2'd1),
@@ -62,6 +74,42 @@ module tb_m08_m085_physical_startup;
                 $fatal(1,"HPM R mismatch resp=%h data=%h",rresp,rdata);
             word=rdata[31:0];
             rready=1;@(negedge clk);rready=0;
+        end
+    endtask
+    task address_word;
+        input [39:0] addr;
+        begin
+            @(negedge clk);awaddr=addr;sawvalid=1;
+            #1;if(sawready!==1'b1)$fatal(1,"HPM AW not accepted");
+            @(negedge clk);sawvalid=0;
+        end
+    endtask
+    task data_word;
+        input [31:0] value;
+        input [1:0] response;
+        begin
+            @(negedge clk);wdata={96'd0,value};swvalid=1;
+            #1;if(swready!==1'b1)$fatal(1,"HPM W not accepted");
+            @(negedge clk);swvalid=0;
+            repeat(2)@(negedge clk);
+            if(sbvalid!==1'b1 || sbid!==16'h5678 || sbresp!==response)
+                $fatal(1,"HPM B mismatch resp=%h expected=%h",sbresp,response);
+            sbready=1;@(negedge clk);sbready=0;
+        end
+    endtask
+    task write_word;
+        input [39:0] addr;
+        input [31:0] value;
+        input [1:0] response;
+        begin address_word(addr);data_word(value,response);end
+    endtask
+    task qualify;
+        begin
+            write_word(40'h00a40010e0,32'h4d085101,0);
+            repeat(8)@(negedge clk);
+            if(!operational_resetn || !seen || reset_fault)$fatal(1,"qualify failed");
+            read_word(40'h00a40010e0,0,again);
+            if(again!==32'h4d090003)$fatal(1,"qualified gate mismatch %h",again);
         end
     endtask
     integer scenario=0;
@@ -87,6 +135,11 @@ module tb_m08_m085_physical_startup;
         if(retention_resetn!==1)$fatal(1,"POR did not release on edge 256");
         repeat(8)@(negedge clk);
         expect_fault=0;must_have=0;
+        if(EXPLICIT)begin
+            if(operational_resetn || seen || reset_fault)$fatal(1,"prequal operational exposure");
+            read_word(40'h00a40010f0,0,diag);
+            if(diag!==32'h4d080000)$fatal(1,"prequal diag=%h",diag);
+        end
         case(scenario)
         0,7: begin end
         1: begin
@@ -131,6 +184,60 @@ module tb_m08_m085_physical_startup;
             // catches the low while clock is stopped in this ideal RTL.
             clock_run=0;#10;ps_resetn=0;#100;ps_resetn=1;#10;
             if(retention_resetn!==1)$fatal(1,"retention lost on clock stop");
+            clock_run=1;repeat(8)@(negedge clk);
+            expect_fault=1;must_have=13'h408;
+        end
+        9: begin
+            // Physical failure waveform: high before vendor reset, low pulse,
+            // final high, then the explicit secure post-handoff command.
+            if(!EXPLICIT)$fatal(1,"explicit case");
+            read_word(40'h00a40010e0,0,again);
+            if(again!==32'h4d090001)$fatal(1,"prequal gate=%h",again);
+            write_word(40'h00a4001000,1,3); // no ARM before qualification
+            awuser=16'h0041;write_word(40'h00a40010e0,32'h4d085101,3);awuser=16'h0081;
+            awprot=3'b011;write_word(40'h00a40010e0,32'h4d085101,3);awprot=3'b001;
+            wstrb=16'h0007;write_word(40'h00a40010e0,32'h4d085101,3);wstrb=16'h000f;
+            write_word(40'h00a40010e0,1,3);
+            aruser=16'h0041;read_word(40'h00a40010e0,3,again);aruser=16'h0081;
+            arprot=3'b011;read_word(40'h00a40010e0,3,again);arprot=3'b001;
+            ps_resetn=0;repeat(100)@(negedge clk);
+            read_word(40'h00a40010e0,0,again);
+            if(again!==32'h4d090000)$fatal(1,"raw low gate=%h",again);
+            write_word(40'h00a40010e0,32'h4d085101,3);
+            ps_resetn=1;repeat(8)@(negedge clk);
+            if(operational_resetn || seen || reset_fault || authority_fault)$fatal(1,"initial pulse qualified/faulted");
+            qualify();
+            write_word(40'h00a40010e0,32'h4d085101,3); // no replay
+        end
+        10: begin
+            qualify();
+            ps_resetn=0;repeat(100)@(negedge clk);ps_resetn=1;repeat(8)@(negedge clk);
+            expect_fault=1;must_have=13'h408;
+            write_word(40'h00a40010e0,32'h4d085101,3);
+            if(!reset_fault || operational_resetn)$fatal(1,"postqual loss escaped");
+        end
+        11: begin
+            hp_bvalid=1;repeat(2)@(negedge clk);hp_bvalid=0;repeat(4)@(negedge clk);
+            write_word(40'h00a40010e0,32'h4d085101,3);
+            expect_fault=1;must_have=13'h070;
+        end
+        12: begin
+            address_word(40'h00a40010e0);
+            ps_resetn=0;repeat(8)@(negedge clk);ps_resetn=1;repeat(8)@(negedge clk);
+            data_word(32'h4d085101,3); // stale AW across raw loss
+            if(operational_resetn || seen)$fatal(1,"stale qualifier committed");
+            qualify();
+        end
+        13: begin
+            force dut.core.core.authority.source_counts=160'd1;
+            repeat(2)@(negedge clk);
+            release dut.core.core.authority.source_counts;
+            write_word(40'h00a40010e0,32'h4d085101,3);
+            expect_fault=1;must_have=13'h090;
+        end
+        14: begin
+            qualify();
+            clock_run=0;#10;ps_resetn=0;#100;ps_resetn=1;#10;
             clock_run=1;repeat(8)@(negedge clk);
             expect_fault=1;must_have=13'h408;
         end
