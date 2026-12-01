@@ -54,7 +54,11 @@ class HpmControlTests(unittest.TestCase):
     def test_actual_native_route_top_apu_class_inference(self):
         self.run_hpm_fixture(True,route=True)
 
-    def run_hpm_fixture(self, direct,route=False):
+    @unittest.skipUnless(REAL_RTL, "real RTL required")
+    def test_native_explicit_qualified_route_full_oracle(self):
+        self.run_hpm_fixture(True,route=True,explicit=True)
+
+    def run_hpm_fixture(self, direct,route=False,explicit=False):
         tb = (RTL / "tb_m08_m085_fixed_managed_neural.sv").read_text()
         tb = tb.replace("m08_m085_fixed_managed_neural_candidate #(\n"
                         "        .GUARD_WAIT_CYCLES(4096),.AXI_STALL_CYCLES(48),\n"
@@ -348,6 +352,35 @@ class HpmControlTests(unittest.TestCase):
                             ("16'hcafe","16'h00bf"),("16'hcaff","16'h00c0")):
                 tb=tb.replace(old,new)
             route_sources=[RTL/"m08_m085_native_pspl_route_top.v"]
+            if explicit:
+                tb=tb.replace("m08_m085_native_pspl_route_top dut(",
+                    "m08_m085_native_pspl_route_top #(.EXPLICIT_STARTUP_QUALIFY(1)) dut(")
+                tb=tb.replace(".operational_ok(resetn)",
+                    ".operational_ok(qualified_resetn),.startup_ready(startup_ready),.startup_qualify(startup_qualify)")
+                tb=tb.replace("    reg secure_mode=0;",r"""
+    wire qualified_resetn,startup_ready,startup_qualify;
+    m08_m085_ps_reset_observe #(.EXPLICIT_STARTUP_QUALIFY(1)) observer(
+        .clk(clk),.retention_resetn(retention_resetn),.ps_resetn(resetn),
+        .operational_resetn(qualified_resetn),.seen(),.fault(),
+        .startup_ready(startup_ready),.startup_qualify(startup_qualify));
+    reg [39:0] secure_addr=40'h00a4001000;
+    reg secure_mode=0;""")
+                tb=tb.replace("secure_mode ? 40'h00a4001000 :", "secure_mode ? secure_addr :")
+                anchor="        secure_cmd(1,16'h0081,0);"
+                self.assertEqual(tb.count(anchor),1)
+                tb=tb.replace(anchor,r"""
+        secure_cmd(1,16'h0081,3);denied_descriptor();
+        // Expected FSBL reset pulse while unqualified, then separate secure qualifier.
+        @(negedge clk);resetn=0;repeat(100)@(negedge clk);
+        resetn=1;repeat(8)@(negedge clk);
+        secure_addr=40'h00a40010e0;secure_cmd(32'h4d085101,16'h0081,0);
+        secure_addr=40'h00a4001000;repeat(8)@(negedge clk);
+        if(!qualified_resetn || authority_live || authority_consumed || authority_fault || initial_ack)
+            $fatal(1,"qualification improperly armed/faulted");
+        denied_descriptor();
+        $display("M085_EXPLICIT_QUALIFICATION_BEFORE_ORACLE_PASS");
+        secure_cmd(1,16'h0081,0);""")
+                route_sources.append(RTL/"m08_m085_ps_reset_observe.v")
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
             path = d / "tb.sv"
@@ -366,7 +399,9 @@ class HpmControlTests(unittest.TestCase):
                                        (52, "M085_FW_POSTPUBLICATION_RETAIN_PASS")])):
                 if route and not enable:
                     continue
-                if direct and enable:
+                if explicit:
+                    cases=[(0,"M085_AUTHORIZED_ROUTE_FULL_PASS")]
+                if direct and enable and not explicit:
                     cases += [(53, "M085_DIRECT_HP0_UPPER_ID_FAULT_PASS case=53"),
                               (54, "M085_DIRECT_HP0_UPPER_ID_FAULT_PASS case=54")]
                 run(["iverilog", "-g2012", "-s", "tb_m08_m085_fixed_managed_neural",
@@ -378,3 +413,4 @@ class HpmControlTests(unittest.TestCase):
                         self.assertIn(marker, result)
                         if enable and case == 0:
                             self.assertIn(previous.PASS, result)
+                            if explicit:self.assertIn("M085_EXPLICIT_QUALIFICATION_BEFORE_ORACLE_PASS",result)
