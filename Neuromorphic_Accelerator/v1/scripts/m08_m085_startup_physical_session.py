@@ -213,12 +213,16 @@ def check_xsdb():
         stop_child(proc)
         if master is not None:os.close(master)
 
-def run(bundle,session,uart):
+def run(bundle,session,uart,*,prepare_session=None,execution_bundle=None):
+    # Default is the historical exact startup profile. Only a separate
+    # explicitly bound profile may supply its own preparation and staging.
+    if prepare_session is None:prepare_session=prepare
+    if execution_bundle is None:execution_bundle=bundle
     result={"status":"INCOMPLETE_OR_FAILED","xsdb_started":False,
             "xsdb_exit_code":None,"arm_enabled":False,"physical_release":False}
     proc=None;master=None
     try:
-        result.update(prepare(bundle,session))
+        result.update(prepare_session(bundle,session))
         xsdb=shutil.which("xsdb")
         if not xsdb:raise RuntimeError("source Vivado 2025.2 settings first")
         with exclusive_uart(uart) as fd, (session/"uart.log").open("xb") as serial, (session/"xsdb.log").open("xb") as host:
@@ -228,7 +232,7 @@ def run(bundle,session,uart):
             quiet_preflight(fd,serial)
             # The capture fd is close-on-exec; no other process inherits it.
             require_users(uart.resolve(),{os.getpid()})
-            env=dict(os.environ,BUNDLE=str(bundle),SESSION=str(session))
+            env=dict(os.environ,BUNDLE=str(execution_bundle),SESSION=str(session))
             print("Launching XSDB once. Monitor xsdb.log and uart.log in another terminal.",flush=True)
             proc,master=launch_terminal([xsdb,str(session/RUNNER)],env)
             result["xsdb_started"]=True
