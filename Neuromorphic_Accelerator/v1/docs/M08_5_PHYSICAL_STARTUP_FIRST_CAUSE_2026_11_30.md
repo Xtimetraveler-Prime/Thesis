@@ -1,0 +1,30 @@
+# M08.5 — source-grounded startup fault discrimination (2026-11-30 local)
+
+Baseline f8a5851a (functional 8be6ae2e). Original Test 2 archives unchanged. This is a source candidate, not a physical root-cause finding or release. PR95 remains draft.
+
+## Exact linked FSBL, not a guessed vendor function
+
+The uploaded pack contains fsbl.elf SHA256 351dc18d8421e053a1ca5672f82d8e8886a4d284a56e4feaf1a03b028124f2ab. Disassembled the actual AArch64 ELF with llvm-objdump. The post-staging main path checks PCAP status bit3 at fffcb490–fffcb49c, sets/waits PCAP reset, calls psu_ps_pl_isolation_removal_data at fffcb4b8 and psu_ps_pl_reset_config_data at fffcb4c4, then writes final M085. At fffc2218 the linked reset function uses PSU_Mask_Write (fffc0c90, actual read-modify-write):
+- ff0a002c mask ffff0000 value 80000000;
+- ff0a0344 and ff0a0348 mask ffffffff value 80000000;
+- ff0a0054 mask ffffffff value 80000000, usleep(1);
+- ff0a0054 mask ffffffff value 0, usleep(1);
+- ff0a0054 mask ffffffff value 80000000.
+
+AMD UG1137 GPIO Reset to PL (2025.1) identifies fabric reset outputs as PS GPIOs and documents isolation-related reset transitions; AMD answer 68962 identifies DATA_5 ff0a0054. The GPIO data write sequence is established; actual pin level, initial GPIO state, clock continuity and HP0 B/R before release are NOT observed. The three uploaded archives contain no native generated psu_init source or PL pin trace. Preserve vendor isolation/reset sequence for now, rather than disabling it or suppressing reset faults speculatively. The owner accepted native route receipt contains generated psu_init.c/.tcl for comparison if needed.
+
+The active BD connects pl_clk0 to both fabric POR and observer, POR to retained interface reset, pl_resetn0 to observer and its operational output to native accelerator. POR releases at clock edge 256 (about 2.56 us at nominal 100 MHz). If the observer sees high before the vendor pulse and sees the low later, it permanently denies operation; authority latches consumed/fault. The GPIO writes occur after the ~17-second staging transfer, not during the POR delay if PL clock runs continuously. Other plausible paths: early orphan B/R, nonquiet/nonnull cut counts, source/downstream observer fault, unexpected generation. Do not conclude the physical first cause from this alone.
+
+## Targeted change
+
+No change to unsafe predicates, ARM, revoke, status 0x40 requirement, retained reset, observers, PS reset observer or datapath. New secure read-only lane-0 CSR a40010f0 only for exposure-enabled unified HPM, same reviewed MID/PROT/shape filter. Upper 16 bits 4d08; bit15 live operational resetn, bit14 operational_seen; bit13 first-cause valid. Bits 12:0 freeze on first unsafe edge: 12 publication seen, 11 generation nonzero, 10 operational_seen, 9 operational_resetn, 8 downstream counts nonzero, 7 source counts nonzero, 6 downstream nonquiet, 5 source nonquiet, 4 dirty initial cut, 3 operational reset loss, 2 unexpected generation, 1 downstream fault, 0 source fault. Simultaneous causes retained together. No write/clear/ack path and no security-policy claim. Firmware logs both status and diagnostic even on mismatch, requires 0x40 AND 0x4d08c000 (qualified live, no cause) before continuing. Existing pre/post checks unchanged. New firmware MUST NOT be paired with old accepted bit; historical pack refuses until a new reviewed exact route/export is bound.
+
+New actual native-top Icarus fixture includes fabric POR, real reset observer, direct HPM+HP0, both retained observers and actual managed neural shell. Nine fresh synthetic scenarios: stable high, low-first, final high-low-high pulse, early orphan B, early orphan R, injected nonzero source counts, injected unexpected generation, stopped clock before POR, stopped clock during later reset. Reads actual secure status/diagnostic with APU class, checks wrong MID/nonsecure denial, no DDR issuance or publication, first cause immutability. Existing 512 oracle remains separate and unchanged. Exact CI/owner results pending; no simulator installed in assistant container. The fixture compresses seconds of staging and does not model the hard PS block or analog clock/CDC.
+
+Actual failed UART log was replayed with Tcl: previous [A-Z_]+ regex returns 0 because EL3 contains digit 3; explicit PANIC in EL3 returns 1. New emitted regex includes digits, standalone EL3 panic and SError. No old runner or original log modified. Offline Tcl regression included.
+
+## Next physical boundary
+
+Source tests first. Then one changed active console native route (timing/DRC/CDC/PS source and exact DCP) for read-only first-cause diagnostic; no old route rerun or old bundle repetition. Compare generated PS init and existing FSBL source before authorizing any physical run. New TF-A probe only after route acceptance; preserve existing PMU, FSBL, BL33, Linux and DT whenever unchanged; bind exact reviewed new bit/ELF/payloads in a fresh pack. No automatic programming/ARM. If real first cause is reset, implement an explicit reviewed cold-start qualification or a corrected FSBL sequence with a verifiable final reset boundary, not clear the fault or ignore postactivation resets. If early HP0 traffic is first cause, investigate actual cut and debt rather than change reset policy. Full Test2 PASS requires both phases 0x40 and ready diagnostic plus pre/post checks and Linux deny idle. Test3/4 remain blocked. No physical lifecycle/isolation claim.
+
+Commands from v1: python3 -m unittest discover -s tests -p 'test_m08_m085_physical_startup.py' -v; python3 -m unittest discover -s tests -p 'test_m08_m085_csr_probe.py' -v; python3 -m unittest discover -s tests -p 'test_m08_m085_hpm_control.py' -v; python3 -m unittest discover -s tests -v. Native commands after source review: source "$HOME/Vivado/2025.2/settings64.sh"; OUT=$(mktemp -d "$HOME/Thesis_Evidence/M08/m08_m085_native_route_review_XXXXXXXX"); python3 scripts/m08_m085_native_route_review.py --out "$OUT" --console-fixed-fan. Preserve and return original_native_route_review.tar.gz even on failure; do not export/program yet.

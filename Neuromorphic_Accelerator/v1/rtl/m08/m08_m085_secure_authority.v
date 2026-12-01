@@ -60,7 +60,12 @@ module m08_m085_secure_authority #(
     input wire s_axi_rready
 );
     localparam [39:0] COMMAND=40'h00a4001000, STATUS=40'h00a4001010;
+    // Read-only diagnosis on the unified HPM secure page. It cannot clear
+    // faults, acknowledge a drain, or participate in ARM/revoke admission.
+    localparam [39:0] STARTUP_DIAG=40'h00a40010f0;
     reg armed, operational_seen;
+    reg first_cause_valid;
+    reg [12:0] first_cause;
     reg write_open, write_authorized;
     reg [8:0] write_left, read_left;
     wire master_configured=ENABLE_REVIEWED_MASTER==1 && MASTER_MASK!=0 &&
@@ -83,9 +88,20 @@ module m08_m085_secure_authority #(
     wire unexpected_generation=active_generation>1 ||
         (active_generation!=0 && !armed && !generation_seen) ||
         (generation_seen && active_generation!=1);
+    wire reset_loss=operational_seen && !operational_resetn;
+    wire dirty_initial_cut=!generation_seen && active_generation==0 && !zero_cuts;
     wire unsafe_now=source_fault || downstream_fault || unexpected_generation ||
-        (operational_seen && !operational_resetn) ||
-        (!generation_seen && active_generation==0 && !zero_cuts);
+        reset_loss || dirty_initial_cut;
+    // Capture all predicates present on the FIRST fault edge, including
+    // the combinational nonquiet witness before observer sticky faults.
+    // Current operational state occupies bits 15:14; first cause is 12:0.
+    wire [12:0] fault_context={
+        publication_seen,active_generation!=0,operational_seen,operational_resetn,
+        downstream_counts!=160'd0,source_counts!=160'd0,
+        !downstream_quiet,!source_quiet,dirty_initial_cut,reset_loss,
+        unexpected_generation,downstream_fault,source_fault};
+    wire [31:0] startup_diag_word={16'h4d08,operational_resetn,
+                                  operational_seen,first_cause_valid,first_cause};
     assign authority_live=retention_resetn && operational_resetn && armed &&
                           !fault && !unsafe_now;
     assign initial_ack=authority_live && !generation_seen &&
@@ -107,7 +123,8 @@ module m08_m085_secure_authority #(
                     s_axi_awaddr==COMMAND &&
                     shape_ok(s_axi_awlen,s_axi_awsize,s_axi_awburst,s_axi_awlock);
     wire ar_allowed=master_ok(s_axi_aruser) && s_axi_arprot==3'b001 &&
-                    s_axi_araddr==STATUS &&
+                    (s_axi_araddr==STATUS ||
+                     (EXPOSURE_STATUS==1 && s_axi_araddr==STARTUP_DIAG)) &&
                     shape_ok(s_axi_arlen,s_axi_arsize,s_axi_arburst,s_axi_arlock);
     wire exact_word=s_axi_wstrb==16'h000f && s_axi_wlast && write_left==1;
     wire arm_commit=w_take && write_authorized && exact_word &&
@@ -119,6 +136,7 @@ module m08_m085_secure_authority #(
     always @(posedge clk) begin
         if(!retention_resetn)begin
             armed<=0;consumed<=0;fault<=0;generation_seen<=0;operational_seen<=0;
+            first_cause_valid<=0;first_cause<=0;
             write_open<=0;write_authorized<=0;write_left<=0;read_left<=0;
             s_axi_bid<=0;s_axi_bvalid<=0;s_axi_bresp<=0;
             s_axi_rid<=0;s_axi_rvalid<=0;s_axi_rresp<=0;s_axi_rdata<=0;
@@ -129,7 +147,12 @@ module m08_m085_secure_authority #(
             if(revoke_commit)begin armed<=0;consumed<=1;end
             // Reset/observation fault wins over every command. Retain
             // AXI channel debt/response, but never reopen authority.
-            if(unsafe_now)begin armed<=0;consumed<=1;fault<=1;end
+            if(unsafe_now)begin
+                armed<=0;consumed<=1;fault<=1;
+                if(!first_cause_valid)begin
+                    first_cause_valid<=1;first_cause<=fault_context;
+                end
+            end
             if(aw_take)begin
                 write_open<=1;
                 write_authorized<=aw_allowed && operational_resetn && !unsafe_now;
@@ -151,8 +174,9 @@ module m08_m085_secure_authority #(
                 s_axi_rvalid<=1;read_left<={1'b0,s_axi_arlen}+9'd1;
                 s_axi_rresp<=ar_allowed?2'b00:2'b11;
                 s_axi_rdata<=ar_allowed?
+                    (s_axi_araddr==STARTUP_DIAG ? {96'd0,startup_diag_word} :
                     {121'd0,(EXPOSURE_STATUS==1),(EXPOSURE_STATUS==1 && publication_seen),
-                     generation_seen,initial_ack,fault,consumed,authority_live}:128'd0;
+                     generation_seen,initial_ack,fault,consumed,authority_live}):128'd0;
             end else if(s_axi_rvalid && s_axi_rready)begin
                 read_left<=read_left-1'b1;
                 if(read_left==1)s_axi_rvalid<=0;

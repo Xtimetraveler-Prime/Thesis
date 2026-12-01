@@ -63,7 +63,7 @@ def patch_runner(s,payloads,addresses):
                 if {[string first $marker $text] < 0} {error "Missing physical CSR probe: $marker"}
             }''')
     s=exact(s,"kernel panic|unhandled exception|M085_CAPTURE_BEGIN|M085_SYSFS_MOUNT_FAILED",
-            "kernel panic|unhandled exception|M085_CAPTURE_BEGIN|M085_SYSFS_MOUNT_FAILED|M085_CSR_PROBE [A-Z_]+ FAILED")
+            "kernel panic|unhandled exception|M085_CAPTURE_BEGIN|M085_SYSFS_MOUNT_FAILED|M085_CSR_PROBE [A-Z0-9_]+ FAILED|PANIC in EL3|Unhandled SError")
     return s
 
 def probe_dtb(original,path):
@@ -85,6 +85,11 @@ def pack(base,out,tfa_path,physical_path):
         rev=snapshot_inputs(receipt,INPUTS)
         old=read_archive(find_archive(base,*EXPORT),EXPORT[1])
         bit=old["receipt/m085_deny_diagnostic.bit"]
+        # This accepted historical bit predates STARTUP_DIAG. Never
+        # pair the new probe firmware with it or repeat the failed test.
+        # A reviewed new route/export must replace the old artifact binding.
+        if BIT_SHA=="74305e6965a49ecfa35b133144290eca570f06ff20d8b5be5a0208f2b22d00d1":
+            raise ValueError("historical bit lacks startup diagnostic; new reviewed route/export required")
         if sha(bit)!=BIT_SHA or len(bit)!=7797837:raise ValueError("bitstream identity")
         parse_bit(bit)
         payloads={}
