@@ -1,0 +1,396 @@
+#!/usr/bin/env python3
+"""Exact accepted corrected route -> offline qualified commissioning pack.
+No board access, synthesis, routing, firmware compilation or physical release.
+"""
+import argparse
+import json
+import math
+from pathlib import Path
+import re
+import shutil
+import struct
+import subprocess
+import tarfile
+
+from m08_m085_boot_integration_review import ROOT, read_archive, sha
+from m08_m085_boot_firmware_review import write
+from m08_m085_volatile_fsbl_review import snapshot_inputs
+from m08_m085_volatile_boot_pack import load_segments
+from m08_m085_diagnostic_export import EXPECTED, parse_bit
+from m08_m085_csr_probe_pack import exact
+from m08_m085_native_route_review import INPUTS as ROUTE_INPUTS
+import m08_m085_build_tfa_review as tfa
+
+OWNER_REV = "21e37d0cd8a3fb8d49a32f6878c110352eac8f5d"
+PROFILE = "VOLATILE_JTAG_QUALIFIED_DIAGNOSTIC"
+PASS = "OFFLINE_QUALIFIED_PROBE_PACK_PASS"
+ROUTE = ("m08_m085_native_route_review_VQKofVAo/original_native_route_review.tar.gz",
+         "2bd9aeb3c7e75e95237007921752054fae56ff390529ab197d7605da2bae0416", 582435)
+TFA = ("m08_m085_tfa_review_VabABVHs/original_tfa_build_receipt.tar.gz",
+       "af8809d539a78605904a10aff9555d71f047bc3d7ce3bd225de08d67fad12101", 308103)
+PRIOR = ("m08_m085_startup_probe_pack_GNkJZFFH/original_startup_probe_pack.tar.gz",
+         "5cd3c6cf92b5fbf66ef908f26ad4f5fdc70e06387d606a1fbb23a73a206328c2", None)
+DCP_REL = "project/m085_native_route.runs/impl_1/m085_native_route_wrapper_routed.dcp"
+DCP_BYTES = 8767630
+DCP_SHA = "7ab3b30ce015aec820f4f3fd4f81eb1ab3a45ec6f03ff63984c107f62fcf26d7"
+PS = {"psu_init.c": (727380, "81271586bfe2ac139b4160f7c9f9c706b62ac1ccb7f627a2d30a783ddbbbba5a"),
+      "psu_init.h": (1381546, "f4f546b1c971a06443518c0d131524f1ddc528b42b6a1ac94eaa5793ccb3a281"),
+      "psu_init.tcl": (708450, "71935b6863ab26358a56fe98d54591e43c00d723ba7fc0906f49ca15b99a54dd")}
+OLD_MANIFEST = "c05a43cba3c6aa60bc15e94f85fd404c52f395e32a61bb00c0044ac1f2be2c61"
+OLD_RUNNER = "254fd3330ab842f0dfc575348471e1eb9ec5db2548298a760125087c91b2b304"
+OLD_BIT = "9ef5fcd38a3f467c1876bc8e05b48f4b70be0f75e3fe8136a49f88f4de328dd5"
+OLDER_BIT = "74305e6965a49ecfa35b133144290eca570f06ff20d8b5be5a0208f2b22d00d1"
+OLD_ELF = "92860c34cea18ab68a8a564f57f842ccf86058baf14781adb5e7212dad490160"
+ELF_SHA = "3544b88faab866d60a255da16d2156107b3f9cf9d1c55eebbcf3ea534e646757"
+LOADS = ((0x1000, 53248, 5, 53248, "dd0e999c70a12f67d13b74a4336c6e1a99fbdb7328f12f316dfa5f0823c40874"),
+         (0xe000, 77824, 6, 13595, "a1e2a45671823b5e41ae35f9e6d756ecd1058c6d47cdeb921693717c095636ec"))
+OLD_LAYOUT = ((0x1000, 49152, 5), (0xd000, 77824, 6))
+DDR_BYTES = 5423868
+BIT = "m085_deny_diagnostic.bit"
+RUNNER = "m085_physical_csr_probe.tcl"
+TCL = "scripts/m08_m085_export_diagnostic_bitstream.tcl"
+GATE = "scripts/m08_m085_qualified_uart_gate.tcl"
+ACTIVE = "scripts/m08_m085_active_console_route.tcl"
+ROUTE_SOURCES = tuple(x for x in ROUTE_INPUTS if x != "scripts/m08_m085_native_pspl_route.tcl") + (ACTIVE,)
+UNCHANGED = {k: v for k, v in EXPECTED.items() if not k.startswith("bl31_")}
+UNCHANGED["linux.dtb"] = (0x06000000, 46472, "30f10b361fc5c5dba435fdeccad55e62f41cead38ea6ce2ce4c1fbfe97280fc3")
+INPUTS = tuple(sorted(set(ROUTE_SOURCES + tuple(tfa.INPUTS) + (
+    "scripts/m08_m085_qualified_probe_pack.py", TCL, GATE,
+    "scripts/m08_m085_qualified_uart_review.py", "scripts/m08_m085_startup_uart_review.py",
+    "scripts/m08_m085_deny_uart_review.py", "scripts/m08_m085_startup_physical_session.py",
+    "scripts/m08_m085_startup_stage_wait.tcl", "scripts/m08_m085_boot_integration_review.py",
+    "scripts/m08_m085_boot_firmware_review.py", "scripts/m08_m085_boot_firmware_patch.py",
+    "scripts/m08_m085_volatile_fsbl_review.py", "scripts/m08_m085_volatile_fsbl_patch.py",
+    "scripts/m08_m085_volatile_boot_pack.py", "scripts/m08_m085_diagnostic_export.py",
+    "scripts/m08_m085_csr_probe_pack.py", "scripts/m08_m085_protected_dtb_review.py",
+    "tests/test_m08_m085_qualified_probe_pack.py"))))
+
+
+def check(data, size, digest, label):
+    if (size is not None and len(data) != size) or sha(data) != digest:
+        raise ValueError("identity mismatch: " + label)
+
+
+def archive(base, spec):
+    rel, digest, size = spec
+    path = base / rel
+    if path.resolve(strict=True) != path or not path.is_file():
+        raise ValueError("unsafe or missing original archive: " + rel)
+    check(path.read_bytes(), size, digest, rel)
+    return path, read_archive(path, digest)
+
+
+def git_bytes(rev, name):
+    return subprocess.check_output(["git", "show", rev + ":Neuromorphic_Accelerator/v1/" + name], cwd=ROOT)
+
+
+def verify_sources(records, names, rev, count):
+    if len(names) != count or len(set(names)) != count:
+        raise ValueError("native input contract changed")
+    if records["receipt/owner_revision.txt"].decode().strip() != OWNER_REV:
+        raise ValueError("native owner revision changed")
+    actual = {k[len("receipt/inputs/"):] for k in records if k.startswith("receipt/inputs/")}
+    if actual != set(names):
+        raise ValueError("native input set mismatch")
+    for name in names:
+        data = records["receipt/inputs/" + name]
+        if data != git_bytes(OWNER_REV, name) or data != git_bytes(rev, name) or data != (ROOT/name).read_bytes():
+            raise ValueError("native source mismatch: " + name)
+
+
+def one_member(records, name):
+    matches = [v for k, v in records.items() if k.rsplit("/", 1)[-1] == name]
+    if len(matches) != 1:
+        raise ValueError("expected one native member: " + name)
+    return matches[0]
+
+
+def deny_flags(m, *keys):
+    if any(m.get(k) is not False for k in keys):
+        raise ValueError("authorization flags missing or enabled")
+
+
+def route_checkpoint(base, rev):
+    path, records = archive(base, ROUTE)
+    verify_sources(records, ROUTE_SOURCES, rev, 24)
+    r = json.loads(records["receipt/result.json"])
+    deny_flags(r, "physical_release", "arm_authorized", "bitstream_created")
+    if r.get("status") != "DIRECT_ROUTE_DIAGNOSTIC_COMPLETE" or r.get("profile") != "CONSOLE_FIXED_FAN" or r.get("route_observed") is not True:
+        raise ValueError("wrong route result/profile")
+    if json.loads(records["receipt/routed_checkpoints.json"]) != [
+            {"path": DCP_REL, "bytes": DCP_BYTES, "sha256": DCP_SHA}]:
+        raise ValueError("route checkpoint ledger mismatch")
+    for name, (size, digest) in PS.items():
+        check(one_member(records, name), size, digest, name)
+    bd = one_member(records, "realized_bd.tcl").decode()
+    if len(re.findall(r"CONFIG\.EXPLICIT_STARTUP_QUALIFY\s+\{1\}", bd)) != 2:
+        raise ValueError("realized qualification parameters missing")
+    for a, z in (("accel/startup_qualify", "reset_observer/startup_qualify"),
+                 ("reset_observer/startup_ready", "accel/startup_ready"),
+                 ("reset_observer/operational_resetn", "accel/operational_ok"),
+                 ("ps/pl_resetn0", "reset_observer/ps_resetn")):
+        if not any("connect_bd_net" in line and a in line and z in line for line in bd.splitlines()):
+            raise ValueError("realized startup binding absent: " + a)
+    dcp = path.parent / DCP_REL
+    if dcp.resolve(strict=True) != dcp or not dcp.is_file():
+        raise ValueError("unsafe or missing retained DCP")
+    check(dcp.read_bytes(), DCP_BYTES, DCP_SHA, "retained DCP")
+    return dcp
+
+
+def validated_loads(elf):
+    check(elf, 633496, ELF_SHA, "qualified BL31 ELF")
+    segments = load_segments(elf, 0x1000, 0x1000, 0x200000)
+    if len(segments) != len(LOADS):
+        raise ValueError("wrong qualified LOAD count")
+    ph = struct.unpack_from("<Q", elf, 32)[0]
+    count = struct.unpack_from("<H", elf, 56)[0]
+    headers = sorted((row[4], row[2], row[5], row[6], row[1])
+                     for row in (struct.unpack_from("<II6Q", elf, ph+i*56) for i in range(count))
+                     if row[0] == 1)
+    if headers != [(a, a, fs, size, flags) for a, size, flags, fs, _ in LOADS]:
+        raise ValueError("qualified file/memory LOAD boundary mismatch")
+    for (a, data, f), (addr, size, flags, fs, digest) in zip(segments, LOADS):
+        if (a, f) != (addr, flags) or any(data[fs:]):
+            raise ValueError("qualified LOAD address/flags/zero-fill mismatch")
+        check(data, size, digest, "qualified LOAD")
+    return segments
+
+
+def new_bl31(base, rev):
+    _, records = archive(base, TFA)
+    verify_sources(records, tfa.INPUTS, rev, 14)
+    r = json.loads(records["receipt/result.json"])
+    deny_flags(r, "arm_enabled", "physical_release")
+    if r.get("status") != "BUILD_ONLY_PASS" or r.get("profile") != "VOLATILE_JTAG_STARTUP_QUALIFY" or not records["receipt/build.txt"].endswith(b"exit=0\n"):
+        raise ValueError("wrong TF-A result/profile")
+    for name, digest in dict(tfa.PINS, **{"plat/xilinx/zynqmp/include/platform_def.h":
+                                        "bf6ed58bba5115b3e9544bba90314276c7f6034f"}).items():
+        if tfa.blob(records["receipt/upstream/" + name]) != digest:
+            raise ValueError("upstream source mismatch: " + name)
+    expected = (b"#define M085_CSR_PROBE 1\n#define M085_STARTUP_QUALIFY 1\n" +
+                records["receipt/inputs/firmware/tfa2025_2/m085_csr_probe_svc.c"])
+    if records["receipt/probe_custom_svc.c"] != expected:
+        raise ValueError("qualified generated service mismatch")
+    elf = records["receipt/bl31.elf"]
+    segments = validated_loads(elf)
+    for token in (b"M085_STARTUP_QUALIFY BEGIN", b"M085_STARTUP_QUALIFY WRITE",
+                  b"M085_STARTUP_QUALIFY PASS", b"M085_CSR_PROBE %s PASS", b"EL3_BOOT", b"LINUX_CLAIM"):
+        if token not in elf:
+            raise ValueError("qualified linked marker absent")
+    return elf, segments
+
+
+def prior_payloads(records):
+    manifest = records["receipt/manifest.json"]
+    check(manifest, None, OLD_MANIFEST, "historical manifest")
+    m, r = json.loads(manifest), json.loads(records["receipt/result.json"])
+    deny_flags(m, "arm_enabled", "physical_release", "boot_authorized")
+    deny_flags(r, "arm_enabled", "physical_release", "boot_authorized")
+    if (m.get("profile") != "VOLATILE_JTAG_STARTUP_DIAGNOSTIC" or
+        r.get("status") != "OFFLINE_STARTUP_PROBE_PACK_PASS" or
+        m.get("bitstream_sha256") != OLD_BIT or m.get("runner_sha256") != OLD_RUNNER):
+        raise ValueError("wrong historical pack profile")
+    bit = records["receipt/" + BIT]
+    check(bit, m["bitstream_bytes"], OLD_BIT, "historical bit")
+    if parse_bit(bit) != m["bitstream_header"]:
+        raise ValueError("historical bit header mismatch")
+    check(records["receipt/" + RUNNER], None, OLD_RUNNER, "historical runner")
+    elf = records["receipt/bl31.elf"]
+    check(elf, None, OLD_ELF, "historical ELF")
+    segments = load_segments(elf, 0x1000, 0x1000, 0x200000)
+    if tuple((a, len(d), f) for a, d, f in segments) != OLD_LAYOUT:
+        raise ValueError("historical LOAD layout mismatch")
+    expected = dict(UNCHANGED)
+    for i, (a, d, _) in enumerate(segments):
+        expected["bl31_load%d.bin" % i] = (a, len(d), sha(d))
+    rows = m["payloads"]
+    if len(rows) != 8 or {x["name"] for x in rows} != set(expected):
+        raise ValueError("historical payload set mismatch")
+    payloads, addresses = {}, {}
+    for row in rows:
+        name = row["name"]
+        addr, size, digest = expected[name]
+        data = records["receipt/payloads/" + name]
+        check(data, size, digest, name)
+        if (row.get("address"), row["bytes"], row["sha256"]) != (addr, size, digest):
+            raise ValueError("historical payload manifest mismatch: " + name)
+        payloads[name], addresses[name] = data, addr
+    if {k for k in records if k.startswith("receipt/payloads/")} != {
+            "receipt/payloads/" + name for name in expected}:
+        raise ValueError("extra historical payload")
+    return payloads, addresses, len(bit)
+
+
+def export_tcl(source):
+    return exact(source, "{# of routable nets} 19583 {# of fully routed nets} 19583",
+                 "{# of routable nets} 19626 {# of fully routed nets} 19626")
+
+
+def export_bit(out, receipt, dcp):
+    copy = out / "accepted_routed.dcp"
+    check(dcp.read_bytes(), DCP_BYTES, DCP_SHA, "original DCP before export")
+    shutil.copyfile(dcp, copy)
+    check(copy.read_bytes(), DCP_BYTES, DCP_SHA, "copied DCP before export")
+    write(receipt, "qualified_export.tcl", export_tcl((receipt/"inputs"/TCL).read_text()).encode())
+    vivado = shutil.which("vivado")
+    if not vivado:
+        raise ValueError("source Vivado 2025.2 settings")
+    cmd = [vivado, "-mode", "batch", "-source", str(receipt/"qualified_export.tcl"),
+           "-log", str(out/"vivado.log"), "-journal", str(out/"vivado.jou"),
+           "-tclargs", str(copy), str(receipt)]
+    with (receipt/"vivado_stdout.txt").open("xb") as log:
+        log.write((json.dumps(cmd)+"\n").encode())
+        log.flush()
+        try:
+            rc = subprocess.run(cmd, cwd=out, stdout=log, stderr=subprocess.STDOUT, check=False).returncode
+            log.write(("exit=%d\n" % rc).encode())
+        finally:
+            identities = {label: {"bytes": p.stat().st_size, "sha256": sha(p.read_bytes())}
+                          for label, p in (("original_after", dcp), ("copy_after", copy))}
+            write(receipt, "checkpoint_after.json", (json.dumps(identities, indent=2)+"\n").encode())
+            for p in (copy, dcp):
+                check(p.read_bytes(), DCP_BYTES, DCP_SHA, "DCP after export")
+    if rc or (receipt/"vivado_stdout.txt").read_text(errors="replace").count("M085_OFFLINE_DIAGNOSTIC_BITSTREAM_EXPORTED") != 1:
+        raise ValueError("native export incomplete")
+    checks = dict(x.split("=", 1) for x in (receipt/"export_checks.txt").read_text().splitlines())
+    if (checks.get("fan") != "GND_OBUF_A12" or checks.get("physical_release") != "NO" or
+        checks.get("arm_enabled") != "NO" or checks.get("part", "").lower() != "xck26-sfvc784-2lv-c" or
+        float(checks["pl0_period_ns"]) != 10 or
+        any(not math.isfinite(float(checks[k])) or float(checks[k]) < 0 for k in ("max_slack_ns", "min_slack_ns"))):
+        raise ValueError("export part/clock/timing/fan mismatch")
+    for name in ("export_drc.rpt", "export_methodology.rpt"):
+        if not re.search(r"Checks found:\s*0\s*$", (receipt/name).read_text(), re.M):
+            raise ValueError("unclean native report")
+    route = (receipt/"export_route_status.rpt").read_text()
+    for label, value in (("# of routable nets", 19626), ("# of fully routed nets", 19626), ("# of nets with routing errors", 0)):
+        if not re.search(re.escape(label) + r"\.*\s*:\s*" + str(value) + r"\s*:", route):
+            raise ValueError("export route mismatch: " + label)
+    bit = (receipt/BIT).read_bytes()
+    parse_bit(bit)
+    if sha(bit) in (OLD_BIT, OLDER_BIT):
+        raise ValueError("historical bit refused")
+    return bit
+
+
+def update_runner(raw, old, old_addresses, old_bit_bytes, new, addresses, bit, gate):
+    check(raw, None, OLD_RUNNER, "original runner")
+    if sha(bit) in (OLD_BIT, OLDER_BIT):
+        raise ValueError("historical bit refused")
+    source = raw.decode("ascii")
+    source = exact(source, "m085_check_file $bit %d %s" % (old_bit_bytes, OLD_BIT),
+                   "m085_check_file $bit %d %s" % (len(bit), sha(bit)))
+    for name in ("bl31_load0.bin", "bl31_load1.bin"):
+        source = exact(source, "%s %d %s" % (name, len(old[name]), sha(old[name])),
+                       "%s %d %s" % (name, len(new[name]), sha(new[name])))
+        source = exact(source, "%s 0x%08x" % (name, old_addresses[name]),
+                       "%s 0x%08x" % (name, addresses[name]))
+    if "5419772" in source:
+        source = exact(source, "5419772", str(DDR_BYTES))
+    # Accept only the exact pinned original; preserve every existing failure
+    # alternative, adding the new explicit failure marker once.
+    anchor = "M085_CSR_PROBE [A-Z0-9_]+ FAILED"
+    source = exact(source, anchor, anchor + "|M085_STARTUP_QUALIFY FAILED")
+    anchor = "            foreach marker {{M085_CSR_PROBE EL3_BOOT PASS"
+    source = exact(source, anchor, "            m085_qualified_accept $text\n" + anchor)
+    anchor = "proc m085_run {} {"
+    source = exact(source, anchor, gate.rstrip() + "\n\n" + anchor)
+    return source.encode("ascii")
+
+
+def payload_rows(payloads, addresses):
+    expected = dict(UNCHANGED)
+    expected.update({"bl31_load%d.bin" % i: (a, n, h) for i, (a, n, _, _, h) in enumerate(LOADS)})
+    if set(payloads) != set(expected) or set(addresses) != set(expected):
+        raise ValueError("qualified payload set mismatch")
+    rows = []
+    ranges = []
+    for name, (addr, n, digest) in expected.items():
+        if addresses[name] != addr:
+            raise ValueError("qualified address mismatch: " + name)
+        check(payloads[name], n, digest, name)
+        row = {"name": name, "bytes": n, "sha256": digest}
+        if addr is not None:
+            row["address"] = addr
+            ranges.append((addr, addr+n))
+        rows.append(row)
+    if len(ranges) != 6 or sum(z-a for a, z in ranges) != DDR_BYTES:
+        raise ValueError("qualified debugger byte count mismatch")
+    ranges.sort()
+    if any(a < z for (_, z), (a, _) in zip(ranges, ranges[1:])):
+        raise ValueError("qualified payload overlap")
+    return rows
+
+
+def pack(base, out):
+    receipt = out/"receipt"
+    receipt.mkdir()
+    result = {"status": "INCOMPLETE", "profile": PROFILE, "arm_enabled": False,
+              "physical_release": False, "boot_authorized": False, "bitstream_created": False}
+    try:
+        rev = snapshot_inputs(receipt, INPUTS)
+        dcp = route_checkpoint(base, rev)
+        _, prior = archive(base, PRIOR)
+        old, old_addresses, old_bit_bytes = prior_payloads(prior)
+        elf, segments = new_bl31(base, rev)
+        payloads, addresses = dict(old), dict(old_addresses)
+        for i, (a, data, _) in enumerate(segments):
+            name = "bl31_load%d.bin" % i
+            payloads[name], addresses[name] = data, a
+        rows = payload_rows(payloads, addresses)
+        raw = prior["receipt/" + RUNNER]
+        gate = (receipt/"inputs"/GATE).read_text()
+        # Preflight all exact substitutions before using Vivado. The dummy
+        # bytes never leave memory, are not exported, and cannot form a pack.
+        update_runner(raw, old, old_addresses, old_bit_bytes, payloads, addresses, b"anchor preflight", gate)
+        write(receipt, "original_" + RUNNER, raw)
+        write(receipt, "prior_manifest.json", prior["receipt/manifest.json"])
+        bit = export_bit(out, receipt, dcp)
+        runner = update_runner(raw, old, old_addresses, old_bit_bytes, payloads, addresses, bit, gate)
+        write(receipt, RUNNER, runner)
+        write(receipt, "bl31.elf", elf)
+        for name, data in payloads.items():
+            write(receipt, "payloads/" + name, data)
+        manifest = {"profile": PROFILE, "owner_revision": rev, "native_owner_revision": OWNER_REV,
+                    "route_receipt_sha256": ROUTE[1], "tfa_receipt_sha256": TFA[1],
+                    "checkpoint_path": DCP_REL, "checkpoint_bytes": DCP_BYTES, "checkpoint_sha256": DCP_SHA,
+                    "prior_probe_pack_sha256": PRIOR[1], "prior_manifest_sha256": OLD_MANIFEST,
+                    "original_runner_sha256": OLD_RUNNER, "runner_sha256": sha(runner),
+                    "bl31_sha256": ELF_SHA, "bitstream_sha256": sha(bit), "bitstream_bytes": len(bit),
+                    "bitstream_header": parse_bit(bit), "payloads": rows,
+                    "debugger_staging_bytes": DDR_BYTES,
+                    "arm_enabled": False, "physical_release": False, "boot_authorized": False}
+        write(receipt, "manifest.json", (json.dumps(manifest, indent=2)+"\n").encode())
+        result.update(status=PASS, payloads=8, bitstream_sha256=sha(bit),
+                      bl31_sha256=ELF_SHA, debugger_staging_bytes=DDR_BYTES)
+    except Exception as exc:
+        result["error"] = str(exc)
+    finally:
+        for name in ("vivado.log", "vivado.jou"):
+            if (out/name).is_file():
+                shutil.copyfile(out/name, receipt/name)
+        result["bitstream_created"] = (receipt/BIT).is_file()
+        write(receipt, "result.json", (json.dumps(result, indent=2)+"\n").encode())
+        rows = [sha(p.read_bytes())+"  "+p.relative_to(receipt).as_posix()
+                for p in sorted(receipt.rglob("*")) if p.is_file()]
+        write(receipt, "SHA256SUMS", ("\n".join(rows)+"\n").encode())
+        with tarfile.open(out/"original_qualified_probe_pack.tar.gz", "x:gz") as ar:
+            ar.add(receipt, arcname="receipt")
+    print(json.dumps(result, indent=2))
+    print(out/"original_qualified_probe_pack.tar.gz")
+    return 0 if result["status"] == PASS else 1
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--evidence-root", required=True, type=Path)
+    ap.add_argument("--out", required=True, type=Path)
+    a = ap.parse_args()
+    base, out = a.evidence_root.resolve(strict=True), a.out.resolve(strict=True)
+    if out.parent != base or not out.is_dir() or any(out.iterdir()) or not out.name.startswith("m08_m085_qualified_probe_pack_"):
+        ap.error("fresh qualified pack evidence directory required")
+    return pack(base, out)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
