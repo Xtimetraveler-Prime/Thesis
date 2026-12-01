@@ -6,3 +6,6 @@ Correction keeps private child session and exclusive UART but creates separate L
 
 ## Owner steps
 Pull same branch, targeted test_m08_m085_startup_physical_session.py then full regression. Source Vivado settings and run python3 scripts/m08_m085_startup_physical_session.py --check-xsdb with board off. If failure preserve output, do not run physical. If success, use fresh session and exact prior BUNDLE, verify no UART clients and cold JTAG/cooling. Run prior launcher --bundle "$BUNDLE" --out "$SESSION" --uart /dev/ttyUSB1 once. Return complete session after power off even failure. Original physical first cause remains unobserved; no ARM/Test3/Test4.
+
+## Follow-up: native offline smoke identified zero PTY width
+Owner reported actual `rlwrap: error: My terminal reports width=0 (is it emacs?) I can't handle this, sorry!` from --check-xsdb. Controlling terminal now exists but Linux openpty defaults to zero dimensions. Host-only correction initializes TIOCSWINSZ before spawn, using nonzero inherited rows/columns or deterministic 24x80 fallback, verifies TIOCGWINSZ. Added actual PTY regression for zero geometry, fallback, inherited size and child-visible dimensions; wrapper shim now requires both nonzero. Native AMD offline smoke must pass before a new physical session. No board operation, no artifact changes.

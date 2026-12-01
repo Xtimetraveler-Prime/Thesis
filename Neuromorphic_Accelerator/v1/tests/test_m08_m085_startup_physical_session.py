@@ -1,4 +1,7 @@
 import os
+import fcntl
+import struct
+import termios
 from pathlib import Path
 import pty
 import shutil
@@ -17,7 +20,8 @@ class PhysicalSessionTests(unittest.TestCase):
     @unittest.skipUnless(sys.platform.startswith("linux"),"Linux controlling PTY required")
     def test_detached_failure_reproduced_and_controlling_pty_preserves_exit(self):
         code=("import os,sys; fd=os.open('/dev/tty',os.O_RDWR); "
-              "assert all(os.isatty(n) for n in (0,1,2)); os.close(fd); "
+              "assert all(os.isatty(n) for n in (0,1,2)); "
+              "assert os.get_terminal_size(fd).columns>0 and os.get_terminal_size(fd).lines>0; os.close(fd); "
               "print('CONTROLLING_TTY_OK',flush=True); sys.exit(7)")
         command=[sys.executable,"-c",code]
         old=subprocess.run(command,start_new_session=True,capture_output=True)
@@ -41,13 +45,46 @@ class PhysicalSessionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             shim=Path(tmp)/"xsdb"
             shim.write_text("#!"+sys.executable+"\nimport os,sys,pathlib\n"
-                "fd=os.open('/dev/tty',os.O_RDWR);os.close(fd)\n"
+                "fd=os.open('/dev/tty',os.O_RDWR);size=os.get_terminal_size(fd);os.close(fd)\n"
+                "assert size.columns>0 and size.lines>0, 'terminal width/height zero'\n"
                 "s=pathlib.Path(sys.argv[1]).read_text()\n"
                 "assert s.splitlines()==['puts \"M085_XSDB_TERMINAL_SMOKE_PASS\"','flush stdout','exit 0']\n"
                 "print('M085_XSDB_TERMINAL_SMOKE_PASS')\n")
             shim.chmod(0o700)
             with patch.object(host.shutil,"which",return_value=str(shim)):
                 self.assertEqual(host.check_xsdb(),0)
+
+    @unittest.skipUnless(sys.platform.startswith("linux"),"Linux PTY required")
+    def test_new_pty_zero_dimensions_and_fallback(self):
+        master,slave=pty.openpty()
+        try:
+            fcntl.ioctl(slave,termios.TIOCSWINSZ,struct.pack("HHHH",0,0,0,0))
+            self.assertEqual(os.get_terminal_size(slave),(0,0))
+        finally:
+            os.close(slave);os.close(master)
+        with patch.object(host.fcntl,"ioctl",side_effect=OSError("not a terminal")):
+            self.assertEqual(host.terminal_size(),(24,80))
+        with patch.object(host.fcntl,"ioctl",return_value=struct.pack("HHHH",0,0,0,0)):
+            self.assertEqual(host.terminal_size(),(24,80))
+        with patch.object(host.fcntl,"ioctl",return_value=struct.pack("HHHH",35,132,0,0)):
+            self.assertEqual(host.terminal_size(),(35,132))
+
+    @unittest.skipUnless(sys.platform.startswith("linux"),"Linux PTY required")
+    def test_explicit_fallback_geometry_visible_to_child(self):
+        command=[sys.executable,"-c",
+            "import os; fd=os.open('/dev/tty',os.O_RDWR); print(*os.get_terminal_size(fd)); os.close(fd)"]
+        with patch.object(host,"terminal_size",return_value=(24,80)),tempfile.TemporaryFile() as log:
+            proc,master=host.launch_terminal(command,dict(os.environ))
+            try:
+                deadline=time.monotonic()+5
+                while proc.poll() is None and time.monotonic()<deadline:
+                    host.drain_terminal(master,log,.05)
+                self.assertEqual(proc.wait(timeout=1),0)
+                host.finish_terminal(master,log)
+                log.seek(0);self.assertIn(b"80 24",log.read())
+            finally:
+                host.stop_child(proc)
+                os.close(master)
 
     def test_exact_patch_and_unchanged_release(self):
         src=("proc m085_run {} {\n"+host.OLD_WAIT+"\n"

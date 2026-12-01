@@ -16,6 +16,7 @@ import select
 import shutil
 import signal
 import stat
+import struct
 import subprocess
 import sys
 import tempfile
@@ -136,9 +137,26 @@ fcntl.ioctl(0, termios.TIOCSCTTY, 0)
 os.execv(sys.argv[1], sys.argv[1:])
 """
 
+def terminal_size():
+    # A new Linux PTY has zero rows/columns until explicitly configured.
+    # Inherit a usable host terminal size, or use a deterministic fallback
+    # when invoked through a redirected stream or noninteractive shell.
+    for fd in (0,1,2):
+        try:
+            rows,cols,_,_=struct.unpack("HHHH",fcntl.ioctl(fd,termios.TIOCGWINSZ,bytes(8)))
+        except OSError:
+            continue
+        if rows>0 and cols>0:return rows,cols
+    return 24,80
+
 def launch_terminal(command,env):
     master,slave=pty.openpty()
     try:
+        rows,cols=terminal_size()
+        fcntl.ioctl(slave,termios.TIOCSWINSZ,struct.pack("HHHH",rows,cols,0,0))
+        observed=struct.unpack("HHHH",fcntl.ioctl(slave,termios.TIOCGWINSZ,bytes(8)))
+        if observed[:2]!=(rows,cols) or not rows or not cols:
+            raise RuntimeError("cannot establish nonzero XSDB terminal dimensions")
         os.set_blocking(master,False)
         proc=subprocess.Popen([sys.executable,"-c",TTY_EXEC,*command],
             stdin=slave,stdout=slave,stderr=slave,env=env,
