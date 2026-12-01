@@ -109,6 +109,93 @@ def layout(image, dtb, initrd):
             "bl31_reserved": [0, 0x200000], "dma_reserved": [0x7fef0000, 0x7ff00000]}
 
 
+def validate_ranges(used, memory, reserved):
+    for name, (lo, hi) in used.items():
+        if lo >= hi or not any(a <= lo and hi <= b for a, b in memory):
+            raise ValueError("boot region outside realized RAM: " + name)
+        if any(lo < b and hi > a for a, b in reserved):
+            raise ValueError("boot region overlaps reserved memory: " + name)
+        if any(other != name and lo < b and hi > a for other, (a, b) in used.items()):
+            raise ValueError("boot region overlaps another payload: " + name)
+
+
+def prepare_dtb(dtb, initrd, image, receipt):
+    """Edit a new offline DTB only, preserving deny-only nodes and reservations."""
+    path = receipt / "candidate_linux.dtb"
+    path.write_bytes(dtb)
+    def get(node, prop, typ="x"):
+        return subprocess.check_output(["fdtget", "-t", typ, str(path), node, prop], text=True).strip()
+    def children(node):
+        return subprocess.check_output(["fdtget", "-l", str(path), node], text=True).splitlines()
+    def props(node):
+        return subprocess.check_output(["fdtget", "-p", str(path), node], text=True).splitlines()
+    def regions(node):
+        words = [int(w, 16) for w in get(node, "reg").split()]
+        if not words or len(words) % 4:
+            raise ValueError("unexpected memory cells: " + node)
+        pairs = []
+        for a, b, c, d in zip(words[::4], words[1::4], words[2::4], words[3::4]):
+            start, length = (a << 32) | b, (c << 32) | d
+            if not length or start + length > 1 << 64:
+                raise ValueError("invalid memory range: " + node)
+            pairs.append((start, start + length))
+        return pairs
+    for node in ("/", "/reserved-memory"):
+        if get(node, "#address-cells") != "2" or get(node, "#size-cells") != "2":
+            raise ValueError("unexpected address/size cell count")
+    if get("/reserved-memory", "ranges") != "":
+        raise ValueError("unexpected reservation translation")
+    memory = []
+    for name in children("/"):
+        node = "/" + name
+        if name == "memory" or name.startswith("memory@"):
+            if get(node, "device_type", "s") != "memory":
+                raise ValueError("unexpected memory node")
+            if "status" not in props(node) or get(node, "status", "s") in ("okay", "ok"):
+                memory.extend(regions(node))
+    reserved = []
+    for name in children("/reserved-memory"):
+        node = "/reserved-memory/" + name
+        if "reg" not in props(node):
+            raise ValueError("dynamic reservation: " + node)
+        reserved.extend(regions(node))
+    for node, bounds in (("/reserved-memory/m085-bl31@0", [(0, 0x200000)]),
+                         ("/reserved-memory/m085-ddr-pool@7fef0000", [(0x7fef0000, 0x7ff00000)])):
+        if regions(node) != bounds or "no-map" not in props(node):
+            raise ValueError("required fixed reservation changed: " + node)
+    deny = ("/axi/m085@a4000000", "/cpus/cpu@1", "/cpus/cpu@2", "/cpus/cpu@3",
+            "/firmware/zynqmp-firmware")
+    for node in deny:
+        if get(node, "status", "s") != "disabled":
+            raise ValueError("deny-only status changed: " + node)
+    reserve_offset = struct.unpack_from(">I", dtb, 16)[0]
+    while True:
+        if reserve_offset < 40 or reserve_offset + 16 > len(dtb):
+            raise ValueError("invalid FDT memory reservation table")
+        start, length = struct.unpack_from(">QQ", dtb, reserve_offset)
+        reserve_offset += 16
+        if not start and not length:
+            break
+        if not length or start + length > 1 << 64:
+            raise ValueError("invalid FDT memory reservation")
+        reserved.append((start, start + length))
+    for name, value in (("linux,initrd-start", INITRD_ADDR), ("linux,initrd-end", INITRD_ADDR + len(initrd))):
+        subprocess.run(["fdtput", "-t", "x", str(path), "/chosen", name, "0", format(value, "x")], check=True)
+        if [int(x, 16) for x in get("/chosen", name).split()] != [0, value]:
+            raise ValueError("initrd property readback")
+    for node in deny:
+        if get(node, "status", "s") != "disabled":
+            raise ValueError("deny-only status changed after edit")
+    plan = layout(image, path.read_bytes(), initrd)
+    used = {"kernel": (plan["kernel_entry"], plan["kernel_entry"] + plan["image_size"]),
+            "dt": plan["dt"], "initrd": plan["initrd"], "bl33": plan["bl33"]}
+    validate_ranges(used, memory, reserved)
+    plan["realized_memory"] = memory
+    plan["realized_reservations"] = reserved
+    plan["candidate_dtb_sha256"] = sha(path.read_bytes())
+    return plan
+
+
 def run(cmd, log):
     p = subprocess.run([str(x) for x in cmd], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     log.write_bytes(p.stdout)
@@ -155,8 +242,28 @@ def collect(base, out, cross):
                     dst = receipt / "bsp" / key / name
                     dst.parent.mkdir(parents=True, exist_ok=True)
                     dst.write_bytes(data)
-        # Generated source is not necessarily archived. Collect only this exact
-        # call site from the accepted console workspace, without modifying it.
+        # Read only targeted files not necessarily included in original ledgers.
+        # Keep newly observed workspace files separately from archived evidence.
+        targeted = {"xparameters.h", "xipipsu_g.c", "xipipsu_hw.h", "xipipsu.h",
+                    "xpfw_config.h", "ipi.h", "pm_cfg_obj.h", "pm_api_sys.c",
+                    "pm_client.c", "pm_ipi.c", "pm_config.c", "pm_defs.h",
+                    "xfsbl_misc_drivers.c", "xfsbl_handoff.c", "xfsbl_config.h",
+                    "psu_init.c", "compile_commands.json"}
+        observed_bsp = {}
+        for key in ("old", "console", "pmu_base"):
+            work = Path(origins[key]["path"]).parent / "vitis_workspace"
+            observed_bsp[key] = {}
+            for name in sorted(targeted):
+                for p in sorted(work.rglob(name)):
+                    if not p.is_file() or p.is_symlink() or "qemu" in p.parts:
+                        continue
+                    rel = p.relative_to(work).as_posix()
+                    data = p.read_bytes()
+                    dst = receipt / "workspace_observed" / key / rel
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    dst.write_bytes(data)
+                    observed_bsp[key][rel] = sha(data)
+        (receipt / "workspace_observed.json").write_text(json.dumps(observed_bsp, indent=2) + "\n")
         workspace = Path(origins["console"]["path"]).parent / "vitis_workspace"
         candidates = sorted(p for p in workspace.rglob("xfsbl_misc_drivers.c")
                             if p.is_file() and "qemu" not in p.parts)
@@ -176,11 +283,19 @@ def collect(base, out, cross):
         dtb = exact_member(console, "console_review.dtb", "1505eb47ec7b27430e04eccb6e8121102a1e2790898d973d1168dd108bd77502")
         initrd = exact_member(console, "initramfs.cpio", "e0fa7e34b89279a61083b576284461fb71738372f404ab7d72db27963f92af25")
         plan = layout(image, dtb, initrd)
+        (receipt / "proposed_layout.json").write_text(json.dumps(plan, indent=2) + "\n")
+        # Keep the accepted DTB unchanged; modify only an offline copy.
+        plan = prepare_dtb(dtb, initrd, image, receipt)
         (receipt / "candidate_layout.json").write_text(json.dumps(plan, indent=2) + "\n")
-        # Keep the accepted DTB unchanged. No boot partition or image packaging.
+        # No boot partition or image packaging.
         fsbl = exact_member(console, "console_fsbl.elf", "0eae48af892a8032fae0de7097485073c1ca3fcb214638aac3308e099f2063e5")
         pmu = exact_member(archives["pmu"], "patched_pmufw.elf", "be2d4a7c09a86570622198e2e48a92e56bbdba7d5af0c2b7bef3f490786d2001")
-        for name, data in (("console_fsbl.elf", fsbl), ("patched_pmufw.elf", pmu)):
+        old_matches = {b for b in archives["old"].values()
+                       if sha(b) == "b89d227b8d5b3610b95d31e87c10421fd5c0080e9d21d7b4b031eedf659f363f"}
+        if len(old_matches) != 1:
+            raise ValueError("accepted old FSBL ELF absent")
+        old_fsbl = next(iter(old_matches))
+        for name, data in (("old_fsbl.elf", old_fsbl), ("console_fsbl.elf", fsbl), ("patched_pmufw.elf", pmu)):
             f = receipt / name
             f.write_bytes(data)
             run([cross + "readelf", "-h", "-lW", "-sW", f], receipt / (name + ".readelf"))

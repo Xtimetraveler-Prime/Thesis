@@ -73,6 +73,50 @@ class BootIntegrationTests(unittest.TestCase):
         self.assertIn(b"XFSBL_ERROR_PM_INIT", patched)
         self.assertIn(b"#error M085 requires", patched)
 
+    def test_ranges_reject_overlap_and_non_ram(self):
+        used = {"image": (100, 200), "dt": (200, 210)}
+        boot.validate_ranges(used, [(0, 1000)], [(0, 100)])
+        for memory, reserved in (([(0, 199)], []), ([(0, 1000)], [(199, 201)])):
+            with self.assertRaises(ValueError):
+                boot.validate_ranges(used, memory, reserved)
+        with self.assertRaises(ValueError):
+            boot.validate_ranges({"image": (100, 200), "dt": (199, 210)}, [(0, 1000)], [])
+
+    def test_real_dtb_if_available(self):
+        if not all(shutil.which(x) for x in ("dtc", "fdtget", "fdtput")):
+            self.skipTest("no device-tree compiler/tools")
+        dts = """ /dts-v1/;
+        / {
+          #address-cells = <2>; #size-cells = <2>;
+          memory@0 { device_type = "memory"; reg = <0 0 0 0x80000000>; };
+          chosen {};
+          reserved-memory { #address-cells = <2>; #size-cells = <2>; ranges;
+            m085-bl31@0 { reg = <0 0 0 0x200000>; no-map; };
+            m085-ddr-pool@7fef0000 { reg = <0 0x7fef0000 0 0x10000>; no-map; };
+          };
+          axi { m085@a4000000 { status = "disabled"; }; };
+          cpus {
+            cpu@1 { status = "disabled"; };
+            cpu@2 { status = "disabled"; };
+            cpu@3 { status = "disabled"; };
+          };
+          firmware { zynqmp-firmware { status = "disabled"; }; };
+        }; """
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            source, dtb = tmp / "a.dts", tmp / "a.dtb"
+            source.write_text(dts)
+            subprocess.run(["dtc", "-I", "dts", "-O", "dtb", "-o", str(dtb), str(source)], check=True)
+            original = dtb.read_bytes()
+            image, _, init = fixture()
+            plan = boot.prepare_dtb(original, init, image, tmp)
+            self.assertEqual(plan["initrd"], [boot.INITRD_ADDR, boot.INITRD_ADDR + len(init)])
+            self.assertEqual(dtb.read_bytes(), original)
+            source.write_text(dts.replace("0x80000000", "0x04000000"))
+            subprocess.run(["dtc", "-I", "dts", "-O", "dtb", "-o", str(dtb), str(source)], check=True)
+            with self.assertRaises(ValueError):
+                boot.prepare_dtb(dtb.read_bytes(), init, image, tmp)
+
     def test_real_cross_assembly_if_available(self):
         source = boot.ROOT / "firmware/boot"
         with tempfile.TemporaryDirectory() as tmp:
