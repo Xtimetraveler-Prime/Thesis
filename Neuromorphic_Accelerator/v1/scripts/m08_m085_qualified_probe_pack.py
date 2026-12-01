@@ -3,16 +3,17 @@
 No board access, synthesis, routing, firmware compilation or physical release.
 """
 import argparse
+import io
 import json
 import math
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import shutil
 import struct
 import subprocess
 import tarfile
 
-from m08_m085_boot_integration_review import ROOT, read_archive, sha
+from m08_m085_boot_integration_review import ROOT, sha
 from m08_m085_boot_firmware_review import write
 from m08_m085_volatile_fsbl_review import snapshot_inputs
 from m08_m085_volatile_boot_pack import load_segments
@@ -76,8 +77,33 @@ def archive(base, spec):
     path = base / rel
     if path.resolve(strict=True) != path or not path.is_file():
         raise ValueError("unsafe or missing original archive: " + rel)
-    check(path.read_bytes(), size, digest, rel)
-    return path, read_archive(path, digest)
+    raw = path.read_bytes()
+    check(raw, size, digest, rel)
+    # Parse the same immutable bytes that were checked; no extraction and
+    # no second open of the archive after the digest check.
+    records, seen = {}, set()
+    with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as ar:
+        for member in ar:
+            name = member.name
+            posix = PurePosixPath(name)
+            if (posix.is_absolute() or ".." in posix.parts or not posix.parts or
+                posix.parts[0] != "receipt" or posix.as_posix() != name or
+                name in seen or not (member.isfile() or member.isdir())):
+                raise ValueError("unsafe or duplicate archive member: " + name)
+            seen.add(name)
+            if member.isfile():
+                records[name] = ar.extractfile(member).read()
+    ledger = records.pop("receipt/SHA256SUMS")
+    expected = {}
+    for line in ledger.decode("ascii").splitlines():
+        digest, name = line.split("  ", 1)
+        key = "receipt/" + name
+        if key in expected or not re.fullmatch("[0-9a-f]{64}", digest):
+            raise ValueError("malformed archive ledger")
+        expected[key] = digest
+    if expected != {name: sha(data) for name, data in records.items()}:
+        raise ValueError("archive ledger mismatch")
+    return path, records
 
 
 def git_bytes(rev, name):
@@ -112,6 +138,8 @@ def deny_flags(m, *keys):
 
 def route_checkpoint(base, rev):
     path, records = archive(base, ROUTE)
+    if len(records) != 90:
+        raise ValueError("route ledger count mismatch")
     verify_sources(records, ROUTE_SOURCES, rev, 24)
     r = json.loads(records["receipt/result.json"])
     deny_flags(r, "physical_release", "arm_authorized", "bitstream_created")
@@ -159,6 +187,8 @@ def validated_loads(elf):
 
 def new_bl31(base, rev):
     _, records = archive(base, TFA)
+    if len(records) != 42:
+        raise ValueError("TF-A ledger count mismatch")
     verify_sources(records, tfa.INPUTS, rev, 14)
     r = json.loads(records["receipt/result.json"])
     deny_flags(r, "arm_enabled", "physical_release")
@@ -189,7 +219,9 @@ def prior_payloads(records):
     deny_flags(r, "arm_enabled", "physical_release", "boot_authorized")
     if (m.get("profile") != "VOLATILE_JTAG_STARTUP_DIAGNOSTIC" or
         r.get("status") != "OFFLINE_STARTUP_PROBE_PACK_PASS" or
-        m.get("bitstream_sha256") != OLD_BIT or m.get("runner_sha256") != OLD_RUNNER):
+        m.get("bitstream_sha256") != OLD_BIT or m.get("runner_sha256") != OLD_RUNNER or
+        r.get("bitstream_created") is not True or r.get("payloads") != 8 or
+        r.get("bitstream_sha256") != OLD_BIT or r.get("bl31_sha256") != OLD_ELF):
         raise ValueError("wrong historical pack profile")
     bit = records["receipt/" + BIT]
     check(bit, m["bitstream_bytes"], OLD_BIT, "historical bit")
@@ -232,6 +264,9 @@ def export_bit(out, receipt, dcp):
     check(dcp.read_bytes(), DCP_BYTES, DCP_SHA, "original DCP before export")
     shutil.copyfile(dcp, copy)
     check(copy.read_bytes(), DCP_BYTES, DCP_SHA, "copied DCP before export")
+    identities = {label: {"bytes": q.stat().st_size, "sha256": sha(q.read_bytes())}
+                  for label, q in (("original_before", dcp), ("copy_before", copy))}
+    write(receipt, "checkpoint_before.json", (json.dumps(identities, indent=2)+"\n").encode())
     write(receipt, "qualified_export.tcl", export_tcl((receipt/"inputs"/TCL).read_text()).encode())
     vivado = shutil.which("vivado")
     if not vivado:
@@ -285,6 +320,11 @@ def update_runner(raw, old, old_addresses, old_bit_bytes, new, addresses, bit, g
                        "%s %d %s" % (name, len(new[name]), sha(new[name])))
         source = exact(source, "%s 0x%08x" % (name, old_addresses[name]),
                        "%s 0x%08x" % (name, addresses[name]))
+    if re.search(r"(?i)\b0x0*d000\b", source):
+        raise ValueError("stale BL31 LOAD1 address in derived runner")
+    if any(sha(old[name]) != sha(new[name]) and sha(old[name]) in source
+           for name in ("bl31_load0.bin", "bl31_load1.bin")):
+        raise ValueError("stale BL31 payload identity in derived runner")
     if "5419772" in source:
         source = exact(source, "5419772", str(DDR_BYTES))
     # Accept only the exact pinned original; preserve every existing failure

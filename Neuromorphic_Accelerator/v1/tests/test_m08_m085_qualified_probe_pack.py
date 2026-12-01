@@ -59,6 +59,11 @@ def bad_transcripts(log):
         log+b"\r\nPANIC in EL3\r\n",
         log+b"\r\nUnhandled SError\r\n",
         log+b"\r\nM085_CSR_READ_BEGIN a4001000\r\n",
+        log+b"\r\nM085_CSR_WRITE a4001000 00000001\r\n",
+        log.replace(b"M085_CSR_READ_VALUE fd030020 00000001", b"M085_CSR_READ_VALUE fd030020 00000000", 1),
+        log.replace(b"M085_CSR_READ_VALUE fd0301fc 00000000", b"M085_CSR_READ_VALUE fd0301fc 00000001", 1),
+        log.replace(b"M085_CSR_READ_BEGIN ffd80048", b"M085_CSR_READ_BEGIN ffd80049", 1),
+        log.replace(b"M085_CSR_READ_VALUE ff5e0078 01010a00", b"M085_CSR_READ_VALUE ff5e0078 00000000", 1),
         log.replace(b"M085_RESEARCH_INIT", b"M085_RESEARCH_INIT\r\nM085_RESEARCH_INIT"),
     ]
 
@@ -76,13 +81,7 @@ class QualifiedTests(unittest.TestCase):
 
     def test_transcript_adversarial(self):
         log = qualified_transcript()
-        for i, bad in enumerate(bad_transcripts(log) + [
-            log.replace(b"M085_CSR_READ_VALUE fd030020 00000001", b"M085_CSR_READ_VALUE fd030020 00000000", 1),
-            log.replace(b"M085_CSR_READ_VALUE fd0301fc 00000000", b"M085_CSR_READ_VALUE fd0301fc 00000001", 1),
-            log.replace(b"M085_CSR_READ_BEGIN ffd80048", b"M085_CSR_READ_BEGIN ffd80049", 1),
-            log.replace(b"M085_CSR_READ_VALUE ff5e0078 01010a00", b"M085_CSR_READ_VALUE ff5e0078 00000000", 1),
-            log+b"\x00", transcript(),
-        ]):
+        for i, bad in enumerate(bad_transcripts(log) + [log+b"\x00", transcript()]):
             with self.subTest(case=i):
                 self.assertEqual(uart.review(bad)["status"], "INCOMPLETE_OR_FAILED")
 
@@ -137,6 +136,33 @@ class QualifiedTests(unittest.TestCase):
             for bad in (dict(payloads, **{"bl31_load0.bin":b"x"}), dict(payloads, **{"linux.dtb":b"x"*46472}), dict(payloads, extra=b"x")):
                 with self.assertRaises(ValueError):
                     pack.payload_rows(bad,addresses)
+
+    def test_actual_elf_headers_memory_and_zero_fill(self):
+        elf = bytearray(633496)
+        elf[:6] = b"\x7fELF\x02\x01"
+        struct.pack_into("<HHI", elf, 16, 2, 183, 1)
+        struct.pack_into("<QQ", elf, 24, 0x1000, 64)
+        struct.pack_into("<HH", elf, 54, 56, 2)
+        fixture_loads = []
+        for i, (a,n,f,fs,_) in enumerate(pack.LOADS):
+            struct.pack_into("<II6Q", elf, 64+56*i, 1,f,a,a,a,fs,n,0x1000)
+            elf[a:a+fs] = bytes([i+1])*fs
+            data = bytes(elf[a:a+fs])+bytes(n-fs)
+            fixture_loads.append((a,n,f,fs,sha(data)))
+        with patch.object(pack, "ELF_SHA", sha(elf)), patch.object(pack, "LOADS", tuple(fixture_loads)):
+            segments = pack.validated_loads(bytes(elf))
+            self.assertEqual([(a,len(d),f) for a,d,f in segments], [(0x1000,53248,5),(0xe000,77824,6)])
+            self.assertEqual(segments[1][1][13595:], bytes(77824-13595))
+        # Even under a fixture-specific whole-ELF digest, wrong layout or
+        # changed payload bytes may not pass the independent LOAD contract.
+        for offset, form, value in ((64+56+24,"<Q",0xd000), (64+56+40,"<Q",65536),
+                                    (64+56+4,"<I",7), (64+56+32,"<Q",13596),
+                                    (0x1000,"<B",0xff)):
+            bad = bytearray(elf)
+            struct.pack_into(form,bad,offset,value)
+            with patch.object(pack,"ELF_SHA",sha(bad)), patch.object(pack,"LOADS",tuple(fixture_loads)):
+                with self.assertRaises(ValueError):
+                    pack.validated_loads(bytes(bad))
 
     def test_exact_elf_reject_stale(self):
         with self.assertRaises(ValueError):
@@ -220,3 +246,97 @@ class QualifiedTests(unittest.TestCase):
             self.assertFalse(r["boot_authorized"])
             ar=out/"original_qualified_probe_pack.tar.gz"
             self.assertIn("receipt/result.json",pack.archive(out,(ar.name,sha(ar.read_bytes()),ar.stat().st_size))[1])
+
+    def test_archive_unsafe_members_even_with_matching_hash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            ar = base/"archive.tar.gz"
+            for member, kind in (("receipt/../escape",tarfile.REGTYPE),
+                                 ("/receipt/absolute",tarfile.REGTYPE),
+                                 ("receipt/a",tarfile.SYMTYPE),
+                                 ("receipt/a",tarfile.LNKTYPE),
+                                 ("receipt/a",tarfile.REGTYPE)):
+                with self.subTest(member=member,kind=kind):
+                    with tarfile.open(ar,"w:gz") as out:
+                        m=tarfile.TarInfo("receipt/a")
+                        m.size=1
+                        out.addfile(m,io.BytesIO(b"a"))
+                        m=tarfile.TarInfo(member)
+                        m.type=kind
+                        if kind==tarfile.REGTYPE:
+                            m.size=1
+                            out.addfile(m,io.BytesIO(b"x"))
+                        else:
+                            m.linkname="receipt/a"
+                            out.addfile(m)
+                        data=(sha(b"a")+"  a\n").encode()
+                        m=tarfile.TarInfo("receipt/SHA256SUMS")
+                        m.size=len(data)
+                        out.addfile(m,io.BytesIO(data))
+                    with self.assertRaises(ValueError):
+                        pack.archive(base,(ar.name,sha(ar.read_bytes()),ar.stat().st_size))
+
+    def test_pack_orchestration_and_postexport_failure_receipts(self):
+        # Native artifact I/O seams are synthetic. Actual orchestration,
+        # exact substitutions, payload validation, manifest and tar ledger run.
+        old = {name: bytes(n) for name,(a,n,h) in pack.UNCHANGED.items()}
+        old.update({"bl31_load0.bin":b"a"*49152,"bl31_load1.bin":b"b"*77824})
+        old_addr = {name:a for name,(a,n,h) in pack.UNCHANGED.items()}
+        old_addr.update({"bl31_load0.bin":0x1000,"bl31_load1.bin":0xd000})
+        unchanged={name:(a,n,sha(old[name])) for name,(a,n,_) in pack.UNCHANGED.items()}
+        segments = [(0x1000,b"c"*53248,5),(0xe000,b"d"*13595+bytes(77824-13595),6)]
+        loads = tuple((a,len(data),f,pack.LOADS[i][3],sha(data)) for i,(a,data,f) in enumerate(segments))
+        source = "m085_check_file $bit 7797837 "+pack.OLD_BIT+"\n"
+        for name in ("bl31_load0.bin","bl31_load1.bin"):
+            data=old[name]
+            source += "%s %d %s\n%s 0x%08x\n"%(name,len(data),sha(data),name,old_addr[name])
+        source += "M085_CSR_PROBE [A-Z0-9_]+ FAILED|PANIC in EL3|Unhandled SError\n"
+        source += "5419772\n            foreach marker {{M085_CSR_PROBE EL3_BOOT PASS\nproc m085_run {} {\n"
+        raw=source.encode()
+        prior={"receipt/"+pack.RUNNER:raw,"receipt/manifest.json":b"fixture prior manifest"}
+        bit=make_bit()
+        def snapshot(receipt,inputs):
+            pack.write(receipt,"inputs/"+pack.GATE,(ROOT/pack.GATE).read_bytes())
+            return "fixture-rev"
+        def export(out,receipt,dcp):
+            pack.write(receipt,pack.BIT,bit)
+            pack.write(receipt,"vivado_stdout.txt",b"synthetic export seam\n")
+            return bit
+        update=pack.update_runner
+        for fail in (False,True):
+            with self.subTest(fail=fail), tempfile.TemporaryDirectory() as tmp:
+                base=Path(tmp)
+                out=base/"out"
+                out.mkdir()
+                def patch_runner(*args):
+                    if fail and args[-2]==bit:
+                        raise ValueError("synthetic postexport failure")
+                    return update(*args)
+                with patch.object(pack,"snapshot_inputs",side_effect=snapshot), \
+                     patch.object(pack,"route_checkpoint",return_value=base/"dcp"), \
+                     patch.object(pack,"archive",return_value=(base/"prior",prior)), \
+                     patch.object(pack,"prior_payloads",return_value=(old,old_addr,7797837)), \
+                     patch.object(pack,"new_bl31",return_value=(b"fixture ELF",segments)), \
+                     patch.object(pack,"export_bit",side_effect=export), \
+                     patch.object(pack,"OLD_RUNNER",sha(raw)), patch.object(pack,"LOADS",loads), \
+                     patch.object(pack,"UNCHANGED",unchanged), patch.object(pack,"update_runner",side_effect=patch_runner):
+                    self.assertEqual(pack.pack(base,out),int(fail))
+                ar=out/"original_qualified_probe_pack.tar.gz"
+                _, records=pack.archive(out,(ar.name,sha(ar.read_bytes()),ar.stat().st_size))
+                result=json.loads(records["receipt/result.json"])
+                self.assertEqual(result["status"],"INCOMPLETE" if fail else pack.PASS)
+                self.assertTrue(result["bitstream_created"])
+                self.assertEqual(records["receipt/"+pack.BIT],bit)
+                self.assertEqual(records["receipt/original_"+pack.RUNNER],raw)
+                for k in ("physical_release","arm_enabled","boot_authorized"):
+                    self.assertIs(result[k],False)
+                if fail:
+                    self.assertNotIn("receipt/manifest.json",records)
+                else:
+                    manifest=json.loads(records["receipt/manifest.json"])
+                    self.assertEqual(manifest["debugger_staging_bytes"],5423868)
+                    self.assertEqual(manifest["runner_sha256"],sha(records["receipt/"+pack.RUNNER]))
+                    self.assertEqual(manifest["bitstream_sha256"],sha(bit))
+                    for name,data in old.items():
+                        if name in unchanged:
+                            self.assertEqual(records["receipt/payloads/"+name],data)
