@@ -40,11 +40,11 @@ class PhysicalSessionTests(unittest.TestCase):
     def test_offline_smoke_uses_same_terminal_and_no_board_commands(self):
         with tempfile.TemporaryDirectory() as tmp:
             shim=Path(tmp)/"xsdb"
-            shim.write_text("#!"+sys.executable+"\\nimport os,sys,pathlib\\n"
-                "fd=os.open('/dev/tty',os.O_RDWR);os.close(fd)\\n"
-                "s=pathlib.Path(sys.argv[1]).read_text()\\n"
-                "assert s.splitlines()==['puts \\"M085_XSDB_TERMINAL_SMOKE_PASS\\"','flush stdout','exit 0']\\n"
-                "print('M085_XSDB_TERMINAL_SMOKE_PASS')\\n")
+            shim.write_text("#!"+sys.executable+"\nimport os,sys,pathlib\n"
+                "fd=os.open('/dev/tty',os.O_RDWR);os.close(fd)\n"
+                "s=pathlib.Path(sys.argv[1]).read_text()\n"
+                "assert s.splitlines()==['puts \"M085_XSDB_TERMINAL_SMOKE_PASS\"','flush stdout','exit 0']\n"
+                "print('M085_XSDB_TERMINAL_SMOKE_PASS')\n")
             shim.chmod(0o700)
             with patch.object(host.shutil,"which",return_value=str(shim)):
                 self.assertEqual(host.check_xsdb(),0)

@@ -177,7 +177,7 @@ def check_xsdb():
         with tempfile.TemporaryDirectory(prefix="m085_xsdb_smoke_") as tmp:
             script=Path(tmp)/"terminal_smoke.tcl"
             # Absolutely no connect, target, programming or register commands.
-            script.write_text('puts "'+SMOKE_MARKER+'"\\nflush stdout\\nexit 0\\n')
+            script.write_text('puts "'+SMOKE_MARKER+'"\nflush stdout\nexit 0\n')
             with tempfile.TemporaryFile() as log:
                 proc,master=launch_terminal([xsdb,str(script)],dict(os.environ))
                 deadline=time.monotonic()+30
