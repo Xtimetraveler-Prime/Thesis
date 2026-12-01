@@ -1,5 +1,7 @@
 # M08.5 — AUTHORITATIVE HANDOFF: qualified native commissioning (2026-12-01, local)
 
+> **SUPERSEDED (2026-12-01):** Use [Test3 first-fault handoff](M08_5_NEXT_CHAT_HANDOFF_TEST3_FIRST_FAULT_2026_12_01.md). Historical record only; do not execute the obsolete task queue below.
+
 **START HERE. This supersedes all earlier handoffs and task queues.** Read [new native acceptance](M08_5_QUALIFIED_NATIVE_ACCEPTANCE_2026_12_01.md), [physical first cause and corrected startup design](M08_5_PHYSICAL_RESET_QUALIFICATION_2026_11_30.md), and [roadmap](../roadmap.md). Earlier [physical CSR handoff](M08_5_NEXT_CHAT_HANDOFF_PHYSICAL_CSR_2026_11_30.md) and [boot integration handoff](M08_5_NEXT_CHAT_HANDOFF_BOOT_INTEGRATION_2026_11_30.md) are historical architecture/evidence references only. Do not execute their obsolete task queues.
 
 ## 1. Repo, scope and research objective
