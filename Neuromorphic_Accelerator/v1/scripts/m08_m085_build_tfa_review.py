@@ -40,6 +40,7 @@ INPUTS = [
     "firmware/tfa2025_2/m085_ps_route_readback.h",
     "firmware/tfa2025_2/m085_hp0_xmpu.h",
     "firmware/tfa2025_2/m085_hp0_xmpu.c",
+    "firmware/boot/m085_volatile_handoff.h",
     "firmware/tfa2025_2/custom_pkg.mk",
     "firmware/m08_m085_fw_service.h",
     "scripts/m08_m085_build_tfa_review.py",
@@ -77,7 +78,7 @@ def patch_std(s):
                 "\t\tif (smc_fid == PSCI_FEATURES && !m085_psci_feature_allowed(x1))\n"
                 "\t\t\tSMC_RET1(handle, (uint64_t)(int64_t)PSCI_E_NOT_SUPPORTED);")
 
-def patch_setup(s):
+def patch_setup(s, volatile_deny=False):
     s=once(s,"#include <custom_svc.h>",'#include <custom_svc.h>\n#include "m085_boot_handoff.h"\n#include "m085_ps_route_readback.h"')
     # No default JTAG boot. The original parser silently skips unsuitable
     # entries and chooses the last applicable image; use only fixed entry.
@@ -118,6 +119,21 @@ def patch_setup(s):
 		panic();
 	NOTICE("M085: HP0 XMPU3 locked; ARM still disabled\n");
 """+s[end:]
+    if volatile_deny:
+        s=once(s,'#include "m085_boot_handoff.h"','#include "m085_boot_handoff.h"\n#include "m085_volatile_handoff.h"')
+        s=once(s,"if (zynqmp_get_bootmode() == ZYNQMP_BOOTMODE_JTAG ||",
+                 "if (zynqmp_get_bootmode() != ZYNQMP_BOOTMODE_JTAG ||")
+        s=once(s,"!m085_handoff_valid(tfa_handoff_addr,","!m085_jtag_handoff_valid(tfa_handoff_addr,")
+        s=once(s,'NOTICE("M085: fixed PS route values matched; ARM still disabled\\n");',
+                 'NOTICE("M085: volatile JTAG deny-only handoff; ARM disabled\\n");')
+        # Consume before any later fallible check. This is only a replay
+        # guard for the controlled diagnostic, not authentication of JTAG.
+        s=once(s,"\t/* Set the fixed nonsecure AArch64 EL2 entry",
+                 "\tmmio_write_32(PMU_GLOBAL_GEN_STORAGE6, 0U);\n"
+                 "\tdsbsy();\n"
+                 "\tif (mmio_read_32(PMU_GLOBAL_GEN_STORAGE6) != 0U)\n\t\tpanic();\n"
+                 "\t/* Set the fixed nonsecure AArch64 EL2 entry")
+        s=once(s,"#include <assert.h>","#include <assert.h>\n#include <arch_helpers.h>")
     return s
 
 
@@ -155,12 +171,13 @@ def capture_ps_reference(receipt, path):
         shutil.copyfile(p,target)
     (receipt/"v6_reference_origin.txt").write_text(str(path)+"\n")
 
-def build(out, cross, ps_reference=None):
+def build(out, cross, ps_reference=None, volatile_deny=False):
     receipt = out / "receipt"
     receipt.mkdir()
     src = out / "tfa"
     outcome = {"status": "FAILED_OR_INCOMPLETE", "tfa_revision": REV,
-               "physical_release": False, "arm_enabled": False}
+               "physical_release": False, "arm_enabled": False,
+               "profile": "VOLATILE_JTAG_DENY_ONLY" if volatile_deny else "FIXED_NON_JTAG"}
     try:
         tools={name:shutil.which(name) for name in
                (cross+"gcc",cross+"readelf","vivado","vitis","xsct","bootgen",
@@ -198,7 +215,7 @@ def build(out, cross, ps_reference=None):
             dest.write_bytes(data)
             if path.startswith("firmware/"):
                 (pkg/Path(path).name).write_bytes(data)
-        for path, patch in ((SIP,patch_sip),(STD,patch_std),(SETUP,patch_setup)):
+        for path, patch in ((SIP,patch_sip),(STD,patch_std),(SETUP,lambda s:patch_setup(s,volatile_deny))):
             p = src/path
             p.write_text(patch(p.read_text()))
             dest = receipt/"patched"/path
@@ -242,12 +259,13 @@ def main():
     ap.add_argument("--out",required=True,type=Path)
     ap.add_argument("--cross",default="aarch64-linux-gnu-")
     ap.add_argument("--ps-reference",type=Path)
+    ap.add_argument("--volatile-deny",action="store_true")
     args=ap.parse_args()
     out=args.out.resolve(strict=True)
     expected=(Path.home()/"Thesis_Evidence/M08").resolve()
     if out.parent!=expected or not out.name.startswith("m08_m085_tfa_review_") or not out.is_dir() or any(out.iterdir()):
         ap.error("use fresh mktemp directory under ~/Thesis_Evidence/M08/m08_m085_tfa_review_*")
-    return build(out,args.cross,args.ps_reference)
+    return build(out,args.cross,args.ps_reference,args.volatile_deny)
 
 if __name__=="__main__":
     sys.exit(main())

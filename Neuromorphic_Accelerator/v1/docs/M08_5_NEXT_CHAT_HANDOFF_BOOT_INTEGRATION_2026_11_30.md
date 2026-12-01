@@ -1,5 +1,7 @@
 # M08.5 — AUTHORITATIVE next-chat handoff: boot integration (2026-11-30)
 
+**Latest (supersedes previous verification commands):** [protected DT/XMPU BL31/active route accepted; explicit volatile diagnostic boot](M08_5_VOLATILE_BOOT_AND_ROUTE_ACCEPTANCE_2026_11_30.md). Do not repeat route, PMU, Linux, DT, BL33 or accepted non-JTAG BL31. Next native JTAG-only FSBL/BL31 compile and offline payload pack; no board/bitstream. DCP exact owner path/hash in report. JTAG handshake is not authority. All physical gates remain closed.
+
 **Latest accepted builds and new work (supersedes earlier commands):** [HP0 protection and fixed fan](M08_5_HP0_PROTECTION_AND_COOLING_2026_11_30.md). PMU and fixed-handoff BL31 native accepted. Do not repeat original builds. Next changed BL31 HP0 XMPU3, guard DT, active-console/fixed-fan route native reviews. No physical access. Stock QSPI untouched; JTAG default refused, explicit volatile deny-first path still needed.
 
 **Latest (supersedes earlier owner commands):** [changed FSBL accepted, PMU recovery and fixed EL3 handoff](M08_5_FIRMWARE_RESUME_AND_BL31_2026_11_30.md). Do not rerun FSBL or old firmware runner. Next owner run PMU-only exact-state resume and changed TF-A native build, separate fresh receipts. No physical boot or ARM.
