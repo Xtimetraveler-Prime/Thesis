@@ -65,7 +65,8 @@ class NativeBootReviewTests(unittest.TestCase):
             tb.write_text("""`timescale 1ns/1ps
 module tb;
     reg clk=0, retention_resetn=0, ps_resetn=0;
-    wire operational_resetn,seen,fault;
+    wire operational_resetn,seen,fault,startup_ready;
+    wire startup_qualify=1'b0;
     always #5 clk=~clk;
     m08_m085_ps_reset_observe dut(.*);
     initial begin
