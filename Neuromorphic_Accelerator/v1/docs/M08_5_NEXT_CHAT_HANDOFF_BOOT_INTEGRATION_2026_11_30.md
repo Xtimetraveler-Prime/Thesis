@@ -1,4 +1,6 @@
-# M08.5 — AUTHORITATIVE next-chat handoff: boot integration (2026-11-30)
+# M08.5 — historical boot integration handoff (superseded)
+
+> **Current task queue:** [Physical CSR fault and commissioning handoff](M08_5_NEXT_CHAT_HANDOFF_PHYSICAL_CSR_2026_11_30.md). Read [latest physical result](M08_5_PHYSICAL_CSR_PROBE_RESULT_2026_11_30.md). The text below is historical; do not rerun accepted builds or unchanged failed probe.
 
 **Latest:** [Physical deny-only boot accepted; CSR probe](M08_5_PHYSICAL_BOOT_ACCEPTANCE_AND_CSR_PROBE_2026_11_30.md). Actual physical archive 64e1ee56947f34b3daeeafd3f6a83f2dbd0d734926aee11ee91b4a6f65c78db6, all six DDR readbacks exact, PS/XMPU checks and Linux idle passed. Owner approved consolidated physical tests. Next only new probe BL31 and DT owner-status pack, generated cold runner; no repeat route/bitstream/PMU/FSBL/BL33/Linux. No ARM until actual control and provider prerequisites. JTAG diagnostic not lifecycle attestation.
 
