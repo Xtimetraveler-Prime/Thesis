@@ -40,7 +40,7 @@ TEST = "tests/test_m08_m085_qualified_physical_session.py"
 SOURCES = (SELF, HOST, STAGE, REVIEW, TEST)
 # Set only in a later commit after independent review of the original owner
 # smoke archive. No command-line override or unreviewed launch is possible.
-REVIEWED_PREFLIGHT_SHA = None
+REVIEWED_PREFLIGHT_SHA = "0ee685080bcef08d3c501e6566e98e6ea0f67a1698bfdab3c1f2a6c9b979d2de"
 PAYLOAD_ADDRESSES = {"pmufw.elf":None, "fsbl.elf":None,
                      "bl31_load0.bin":0x1000, "bl31_load1.bin":0xe000,
                      "bl33_load0.bin":0x08000000, "linux_Image.bin":0x02000000,
