@@ -228,7 +228,7 @@ def build(out, cross, ps_reference=None, volatile_deny=False, csr_probe=False):
             original=receipt/"upstream"/platform
             original.parent.mkdir(parents=True,exist_ok=True)
             original.write_bytes(data)
-            modified=data.decode().replace("#define MAX_MMAP_REGIONS\t\t8","#define MAX_MMAP_REGIONS\t\t10").replace("#define MAX_MMAP_REGIONS\t\t7","#define MAX_MMAP_REGIONS\t\t9").replace("#define MAX_XLAT_TABLES\t\t\t8","#define MAX_XLAT_TABLES\t\t\t10").replace("#define MAX_XLAT_TABLES\t\t\t5","#define MAX_XLAT_TABLES\t\t\t7")
+            modified=data.decode().replace("#define MAX_MMAP_REGIONS\t\t8","#define MAX_MMAP_REGIONS\t\t10").replace("#define MAX_MMAP_REGIONS\t\t7","#define MAX_MMAP_REGIONS\t\t9").replace("#define MAX_XLAT_TABLES\t\t\t8","#define MAX_XLAT_TABLES\t\t\t12").replace("#define MAX_XLAT_TABLES\t\t\t5","#define MAX_XLAT_TABLES\t\t\t9")
             if modified==data.decode():raise ValueError("no map capacity change")
             (src/platform).write_text(modified)
             dest=receipt/"patched"/platform
