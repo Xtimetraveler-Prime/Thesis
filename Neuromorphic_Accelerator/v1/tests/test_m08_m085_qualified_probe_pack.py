@@ -340,3 +340,68 @@ class QualifiedTests(unittest.TestCase):
                     for name,data in old.items():
                         if name in unchanged:
                             self.assertEqual(records["receipt/payloads/"+name],data)
+
+
+    def test_realized_startup_net_multiline_literal_endpoints(self):
+        params = ("set_property -dict [list CONFIG.EXPLICIT_STARTUP_QUALIFY {1}] $accel\n"
+                  "set_property -dict [list CONFIG.EXPLICIT_STARTUP_QUALIFY {1}] $reset_observer\n")
+        # Synthetic representation of generated write_bd_tcl formatting,
+        # not a copy of the owner's original native BD.
+        multiline = (
+            "  connect_bd_net -net accel_startup_qualify \\\n"
+            "    [get_bd_pins accel/startup_qualify] \\\n"
+            "    [get_bd_pins reset_observer/startup_qualify]\n"
+            "  connect_bd_net -net {startup_ready} [get_bd_pins {/reset_observer/startup_ready}] \\\n"
+            "    [get_bd_pins -quiet \"accel/startup_ready\"]\n"
+            "  connect_bd_net -net operational [get_bd_pins {reset_observer/operational_resetn accel/operational_ok}]\n"
+            "  connect_bd_net -net ps_reset [get_bd_pins ps/pl_resetn0] [get_bd_pins reset_observer/ps_resetn]\n"
+            "  connect_bd_net -net retention \\\n"
+            "    [get_bd_pins fabric_por/aresetn] \\\n"
+            "    [get_bd_pins accel/retention_resetn] [get_bd_pins reset_observer/retention_resetn]\n")
+        good = params + multiline
+        self.assertEqual(pack.realized_startup_nets(good), [sorted(net) for net in pack.STARTUP_NETS])
+        self.assertEqual(pack.realized_startup_nets(good.replace("\n","\r\n")),
+                         pack.realized_startup_nets(good))
+        self.assertEqual(pack.realized_startup_nets(good.replace("\\\n","")),
+                         pack.realized_startup_nets(good))
+        for bad in (
+                good.replace("CONFIG.EXPLICIT_STARTUP_QUALIFY {1}", "CONFIG.EXPLICIT_STARTUP_QUALIFY {0}", 1),
+                good.replace("[get_bd_pins reset_observer/startup_qualify]", "[get_bd_pins reset_observer/startup_qualify_extra]"),
+                good.replace("[get_bd_pins reset_observer/startup_qualify]", "[get_bd_pins reset_observer/startup_qualify] [get_bd_pins foreign/pin]"),
+                good.replace("[get_bd_pins reset_observer/startup_qualify]", "[get_bd_ports reset_observer/startup_qualify]"),
+                good.replace("connect_bd_net -net accel_startup_qualify", "# connect_bd_net -net accel_startup_qualify"),
+                good.replace("[get_bd_pins reset_observer/startup_qualify]", "\nconnect_bd_net -net unrelated [get_bd_pins reset_observer/startup_qualify]"),
+                good.replace("[get_bd_pins reset_observer/startup_qualify]", "[get_bd_pins accel/startup_qualify]"),
+                good.replace("[get_bd_pins accel/retention_resetn]", "[get_bd_pins accel/operational_ok]"),
+                good+"connect_bd_net -net extra [get_bd_pins accel/startup_qualify] [get_bd_pins foreign/pin]\n",
+                good.replace("[get_bd_pins reset_observer/startup_qualify]", "[get_bd_pins foreign/pin]")+"# reset_observer/startup_qualify\n",
+        ):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    pack.realized_startup_nets(bad)
+
+    def test_route_parser_failure_preserves_exact_native_bd(self):
+        # Route archive I/O and source identity seams are synthetic; verify
+        # failure retains the native Tcl and result before any export.
+        native = {"status":"DIRECT_ROUTE_DIAGNOSTIC_COMPLETE", "profile":"CONSOLE_FIXED_FAN",
+                  "route_observed":True, "physical_release":False,
+                  "arm_authorized":False, "bitstream_created":False}
+        bd = b"set_property CONFIG.EXPLICIT_STARTUP_QUALIFY {1} $accel\n"
+        rows = {"receipt/result.json":json.dumps(native).encode(),
+                "receipt/routed_checkpoints.json":json.dumps(
+                    [{"path":pack.DCP_REL,"bytes":pack.DCP_BYTES,"sha256":pack.DCP_SHA}]).encode(),
+                "receipt/realized_bd.tcl":bd}
+        for name in pack.PS:
+            rows["receipt/"+name]=name.encode()
+        for i in range(90-len(rows)):
+            rows["receipt/fixture%d"%i]=b""
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            with patch.object(pack,"archive",return_value=(root/"route.tar.gz",rows)), \
+                 patch.object(pack,"verify_sources"), \
+                 patch.object(pack,"PS",{name:(len(name),sha(name.encode())) for name in pack.PS}):
+                with self.assertRaisesRegex(ValueError,"qualification parameters"):
+                    pack.route_checkpoint(root,"fixture",root)
+            self.assertEqual((root/"native_route_realized_bd.tcl").read_bytes(),bd)
+            self.assertEqual((root/"native_route_result.json").read_bytes(),rows["receipt/result.json"])
+            self.assertFalse((root/"native_route_startup_nets.json").exists())

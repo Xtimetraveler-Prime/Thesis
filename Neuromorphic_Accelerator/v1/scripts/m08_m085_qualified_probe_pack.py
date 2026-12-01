@@ -136,7 +136,62 @@ def deny_flags(m, *keys):
         raise ValueError("authorization flags missing or enabled")
 
 
-def route_checkpoint(base, rev):
+STARTUP_NETS = (
+    frozenset(("accel/startup_qualify", "reset_observer/startup_qualify")),
+    frozenset(("reset_observer/startup_ready", "accel/startup_ready")),
+    frozenset(("reset_observer/operational_resetn", "accel/operational_ok")),
+    frozenset(("ps/pl_resetn0", "reset_observer/ps_resetn")),
+    frozenset(("fabric_por/aresetn", "accel/retention_resetn", "reset_observer/retention_resetn")),
+)
+PIN_WORD = re.compile(r"\[get_bd_pins(?:\s+-quiet)?\s+(\{[^{}]*\}|\"[^\"\\]*\"|[^\[\]{}\s\"]+)\s*\]")
+NET_NAME = re.compile(r"^\s*-net\s+(?:\{[^{}]+\}|\"[^\"\\]+\"|[^\s\[\]{}\"]+)\s*")
+
+
+def realized_startup_nets(bd):
+    """Read generated BD Tcl statically, without evaluating any command.
+
+    Vivado can split a connect_bd_net command across continued physical
+    lines. Match complete literal pin arguments, not net names or arbitrary
+    mentions. All five startup/retention nets must be disjoint and exact.
+    """
+    logical = re.sub(r"\\\r?\n[ \t]*", " ", bd)
+    if len(re.findall(r"CONFIG\.EXPLICIT_STARTUP_QUALIFY\s+\{1\}", logical)) != 2:
+        raise ValueError("realized qualification parameters missing")
+    required = set().union(*STARTUP_NETS)
+    observed = []
+    for line in logical.splitlines():
+        command = re.match(r"^\s*connect_bd_net\s+(.+)$", line)
+        if not command:
+            continue
+        args = command[1]
+        pins = []
+        # A generated net may carry an explicit net name and each pin may
+        # be slash-prefixed, braced, quoted or supplied as a literal list.
+        # The net name is never counted as an endpoint.
+        args = NET_NAME.sub("", args, count=1)
+        for match in PIN_WORD.finditer(args):
+            word = match[1]
+            if word.startswith(("{", '"')):
+                word = word[1:-1]
+            pins.extend(pin.removeprefix("/") for pin in word.split())
+        if not required.intersection(pins):
+            continue
+        # Do not infer a complete connection from a partially parsed
+        # relevant command or from an extra port/dynamic expression.
+        if PIN_WORD.sub("", args).strip():
+            raise ValueError("unsupported realized startup net syntax: " + line.strip())
+        if len(pins) != len(set(pins)):
+            raise ValueError("duplicate realized startup endpoint")
+        observed.append(frozenset(pins))
+    for net in STARTUP_NETS:
+        matches = [other for other in observed if other.intersection(net)]
+        if matches != [net]:
+            raise ValueError("realized startup binding absent or nonexclusive: " +
+                             ", ".join(sorted(net)))
+    return [sorted(net) for net in STARTUP_NETS]
+
+
+def route_checkpoint(base, rev, receipt):
     path, records = archive(base, ROUTE)
     if len(records) != 90:
         raise ValueError("route ledger count mismatch")
@@ -150,15 +205,13 @@ def route_checkpoint(base, rev):
         raise ValueError("route checkpoint ledger mismatch")
     for name, (size, digest) in PS.items():
         check(one_member(records, name), size, digest, name)
-    bd = one_member(records, "realized_bd.tcl").decode()
-    if len(re.findall(r"CONFIG\.EXPLICIT_STARTUP_QUALIFY\s+\{1\}", bd)) != 2:
-        raise ValueError("realized qualification parameters missing")
-    for a, z in (("accel/startup_qualify", "reset_observer/startup_qualify"),
-                 ("reset_observer/startup_ready", "accel/startup_ready"),
-                 ("reset_observer/operational_resetn", "accel/operational_ok"),
-                 ("ps/pl_resetn0", "reset_observer/ps_resetn")):
-        if not any("connect_bd_net" in line and a in line and z in line for line in bd.splitlines()):
-            raise ValueError("realized startup binding absent: " + a)
+    # Retain exact native evidence before parsing, including on a parser
+    # failure; the input archive was already pinned and ledger verified.
+    bd = one_member(records, "realized_bd.tcl")
+    write(receipt, "native_route_realized_bd.tcl", bd)
+    write(receipt, "native_route_result.json", records["receipt/result.json"])
+    bindings = realized_startup_nets(bd.decode("ascii"))
+    write(receipt, "native_route_startup_nets.json", (json.dumps(bindings, indent=2)+"\n").encode())
     dcp = path.parent / DCP_REL
     if dcp.resolve(strict=True) != dcp or not dcp.is_file():
         raise ValueError("unsafe or missing retained DCP")
@@ -369,9 +422,14 @@ def pack(base, out):
               "physical_release": False, "boot_authorized": False, "bitstream_created": False}
     try:
         rev = snapshot_inputs(receipt, INPUTS)
-        dcp = route_checkpoint(base, rev)
+        result["stage"] = "VERIFY_ROUTE"
+        dcp = route_checkpoint(base, rev, receipt)
+        result["stage"] = "VERIFY_PRIOR_PACK"
         _, prior = archive(base, PRIOR)
+        write(receipt, "original_" + RUNNER, prior["receipt/" + RUNNER])
+        write(receipt, "prior_manifest.json", prior["receipt/manifest.json"])
         old, old_addresses, old_bit_bytes = prior_payloads(prior)
+        result["stage"] = "VERIFY_QUALIFIED_BL31"
         elf, segments = new_bl31(base, rev)
         payloads, addresses = dict(old), dict(old_addresses)
         for i, (a, data, _) in enumerate(segments):
@@ -382,10 +440,11 @@ def pack(base, out):
         gate = (receipt/"inputs"/GATE).read_text()
         # Preflight all exact substitutions before using Vivado. The dummy
         # bytes never leave memory, are not exported, and cannot form a pack.
+        result["stage"] = "RUNNER_PREFLIGHT"
         update_runner(raw, old, old_addresses, old_bit_bytes, payloads, addresses, b"anchor preflight", gate)
-        write(receipt, "original_" + RUNNER, raw)
-        write(receipt, "prior_manifest.json", prior["receipt/manifest.json"])
+        result["stage"] = "OFFLINE_EXPORT"
         bit = export_bit(out, receipt, dcp)
+        result["stage"] = "FINAL_PACKAGE"
         runner = update_runner(raw, old, old_addresses, old_bit_bytes, payloads, addresses, bit, gate)
         write(receipt, RUNNER, runner)
         write(receipt, "bl31.elf", elf)
@@ -401,7 +460,7 @@ def pack(base, out):
                     "debugger_staging_bytes": DDR_BYTES,
                     "arm_enabled": False, "physical_release": False, "boot_authorized": False}
         write(receipt, "manifest.json", (json.dumps(manifest, indent=2)+"\n").encode())
-        result.update(status=PASS, payloads=8, bitstream_sha256=sha(bit),
+        result.update(status=PASS, stage="COMPLETE", payloads=8, bitstream_sha256=sha(bit),
                       bl31_sha256=ELF_SHA, debugger_staging_bytes=DDR_BYTES)
     except Exception as exc:
         result["error"] = str(exc)
