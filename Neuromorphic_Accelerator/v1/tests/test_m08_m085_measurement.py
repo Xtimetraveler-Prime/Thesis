@@ -70,9 +70,10 @@ class MeasurementTests(unittest.TestCase):
         end
     end
     task setup_edges;""",1)
-            anchor='              $display("M085_RETAINED_MANAGED_75_COMMANDS_512_ORACLE_PASS");'
+            anchor="              write_axil(12'h020,32'd2);"
             self.assertEqual(text.count(anchor),1)
-            text=text.replace(anchor,r"""              if(!mon_started || !mon_finished || mon_invalid ||
+            text=text.replace(anchor,r"""              @(posedge clk);#1;
+              if(!mon_started || !mon_finished || mon_invalid ||
                  terminal_counts!=={32'd25,32'd400,32'd25,32'd50,32'd800} ||
                  terminal_neurons!=128 || terminal_pages!=24 ||
                  window_cycles!=ref_window || busy_cycles!=ref_busy ||
