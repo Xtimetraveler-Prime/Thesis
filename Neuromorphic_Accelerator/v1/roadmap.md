@@ -1,76 +1,112 @@
-# Neuromorphic Accelerator v1 — authoritative research roadmap
+# Neuromorphic Accelerator v1 — research roadmap
 
-**Updated:** 2026-11-20 | **Current milestone:** **M08.5 — matched real memory and execution experiments (ACTIVE)** | **M08.4:** PHYSICALLY ACCEPTED | **Next:** combined M08.6–M08.7 | **M09:** PLANNED.
+**Updated:** 2026-12-03 (America/Denver)  
+**Current gate:** M08.5.2 — workload-specialized neural execution  
+**Next gate:** M08.5.3 — performance-oriented memory hierarchy and scheduler
 
-> **Read this current roadmap first.** The former 171 KB dated run-by-run status journal has been preserved **verbatim** (apart from an archive heading) at [the full historical roadmap](docs/archive/M08_ROADMAP_CHRONICLE_THROUGH_2026_11_20.md). Its historical `OPEN`, `NOT PROGRAMMED`, and `PENDING` statements describe past observations and **do not override** current accepted evidence. No historical source, original Vivado report, bitstream, or owner evidence was changed by the roadmap cleanup.
+This is the authoritative current research plan, not a chronological lab notebook. Read the [architecture and comparison contract](docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) for terminology and design decisions and the [development history and handoff index](history_and_handoff/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md) for implementation details, original evidence, troubleshooting and resumption instructions. Dated records are historical unless the current roadmap explicitly identifies them as active.
 
-## Research question and test boundaries
+## 1. Research direction
 
-**Primary question:** Under identical neuromorphic numerical semantics, synapses, event workload, and physical measurement boundaries, how does virtualizing neural state beyond FPGA on-chip residency interact with sparse event-driven execution? Can fewer active updates compensate for page-transfer and synchronization costs, and under what locality regimes?
+Develop an independent, high-throughput FPGA spiking neural network accelerator on the KV260. Preserve the numerical behavior of selected trained networks while removing unnecessary constraints inherited from the Loihi digital twin. Virtualization extends the capacity of the accelerator; it should not force DDR traffic when state or weights fit in faster memory.
 
-Use **independent M02 dense/event and M03 sparse numerical references** for correctness; preserve signed16 M06 behavior (including 3/4 truncate-toward-zero leak, spike threshold/reset, five positive-delay recurrent edges, 17 original external events). Separate host staging, on-chip state, genuine PS/PL DDR, and physical performance; **a PC model, simulator, JTAG register readback, and DDR transfer are not interchangeable**.
+**Research questions:** How much performance does virtualization cost as working sets exceed on-chip capacity? How much can event sparsity, memory locality, caching, parallel processing and workload-aware specialization recover? How efficiently can an unconstrained FPGA architecture execute the same workloads as our Loihi v3 digital twin?
 
-## Milestone status (keep milestones broad)
+The intended contribution is a controlled evaluation of these interactions on real hardware, not a claim to have invented paging, sparse event processing, time-multiplexing or off-chip synapses. See [literature review](../../LitReview.md), [original architecture trade study](docs/M01_ARCHITECTURE_OPTIONS.md) and [prior-art configurations](docs/M07_PRIOR_ART_CONFIGURATION_COMPARISON.md).
 
-| Milestone | Acceptance scope | Status |
-| --- | --- | --- |
-| **M01–M03** — residency alternatives, neural oracle, workload/traffic controls | Analytical/model and independent exact reference foundations | **COMPLETE (PC)** |
-| **M04–M06** — arithmetic/HLS, on-chip event engine, canonical virtual residency | Original bounded HLS/AMD RTL simulations, independent M02/M03 neural and original SHA evidence, G4 fault quarantine. **Not physical DDR** | **COMPLETE (offline)** |
-| **M07** — caching/scheduling, policy and matched ablations | Four-way PC controls, locality and bounded service-model ablations, negative cases | **COMPLETE (PC)** |
-| **M08** — physical KV260 system and controlled measurements | K26 synthesis, physical neural execution, authentic page virtualization, memory/strategy comparisons and repeatable measured performance | **OPEN — M08.4 ACCEPTED; M08.5 ACTIVE** |
-| **M09** — analysis and thesis closeout | Reproducible plots, confidence/limits, negative results, prior-art and thesis writing | **PLANNED** |
+## 2. Design principles
 
-**One research milestone (M08), TWO remaining acceptance gates after M08.4 acceptance: M08.5 and combined M08.6–M08.7.** We are deliberately **not** creating a new gate for each bug, protocol counter, RTL smoke, SHA report, page transfer, or Vivado warning. Keep work/test/evidence labels descriptive **inside** a gate. A subdivision is warranted only if a genuinely distinct failure/risk boundary prevents safe debugging or reproducible acceptance; document the necessity and the parent gate, and do not create an independently “complete” milestone simply for source progress. The [next-instance handoff](docs/M08_NEXT_CHAT_HANDOFF_CONSOLIDATED_2026_11_20.md) repeats this requirement.
+- **Numerical compatibility, not architectural emulation.** Keep the frozen trained weights, input encoding, mathematical dynamics, tick/route causality and readout when comparing against the twin. Do not reproduce its packet format, logical core size, memory layout or scheduling restrictions.
+- **Optimize for the workload.** Maintain a general LIF path and a proven exact specialized path for the frozen full-decay MNIST networks. Remove unused operations and unnecessary state movement; optimize physical lanes, pipelines, event representation, accumulator and storage widths only under proven bounds.
+- **Memory hierarchy first.** Keep useful working sets resident, use caching and double buffering where beneficial, spill only necessary data to protected DDR. Forced paging remains an experimental control, not the fastest default.
+- **Move work toward PL.** Host-assisted Option A is a correctness and comparison baseline. Option B moves synaptic accumulation, event routing and scheduling into the accelerator. Distinguish event-indexed accumulation from actual neuron-update skipping.
+- **Correctness before claims.** Validate against independent oracles; distinguish PC models, RTL simulation, native synthesis/route and physical execution. Retain necessary ownership, fault quarantine and recovery protections even when optimizing performance.
 
-## Completed M08 physical foundations (accepted, do not rerun)
+## 3. Workloads and architecture variants
 
-The owner performed **one original** KV260 JTAG experiment for the accepted M08 D3.D.2E queued 32-neuron network, then repaired a **software receipt newline-matching bug** and independently re-audited the *same immutable original* hardware capture. This is the current **bounded physical neural/event baseline**, not paged neural execution:
+The full definitions, supported semantics, experimental controls and timing boundaries are in the [architecture and comparison contract](docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md).
 
-| Original physical requirement | Accepted owner evidence |
+| Dimension | Meaning |
 | --- | --- |
-| Genuine Vivado 2025.2 K26 bit | SHA256 `2c443c3d80e86e5e9488b457110a45b0db96881016e9f87a5c801a72ec7527dc`; exact native K26 routed/DRC/timing acceptance; WNS +1.844 ns, WHS +0.010 ns |
-| First original physical experiment | `~/Thesis_Evidence/M08/m08_d3d2e_queue_HW_4HQkm7rN`, with **6/6 original hardware SHA receipts OK**; first native `m08_d3d2e_queue_GFz0SbiC` |
-| Actual event scheduling | **17 signed input events accepted and serviced** by a fabric 32-entry FIFO; **128 live buckets zero before service**; four ordered synchronous tick barriers **5/5/4/3** |
-| Exact numerical neural parity | **128 fabric input currents, 128 voltages, 128 spike decisions, 128 recurrent currents = 512/512**, 32 neurons ×4 ticks, five recurrent edges |
-| Independent audit | `M08_D3D2E_PHYSICAL_M06_17_QUEUED_EVENT_128_BUCKET_384_NEURAL_ACCEPTED` |
+| General LIF profile | Configurable signed24 current/voltage decay, threshold, bias, reset, refractory and persistent state |
+| Specialized MNIST profile | Exact simplified path for admitted full-decay, zero-bias/reset/refractory networks |
+| Option A | PS encoding, synaptic accumulation and routing; PL neural computation |
+| Option B | PS workload management and encoding; PL event/synapse accumulation, neural computation and routing |
+| Track A | Frozen v3 compact MNIST, 784→32→10, 42 neurons, 26 ticks |
+| Track B | Frozen v3 scaled MNIST, 784→1000→10, 1,010 neurons, 26 ticks |
+| Original M06 fixture | 32 neurons, four ticks, five recurrent edges, 17 input events; signed16 correctness regression |
 
-[Full first-owner physical acceptance record](docs/M08_D3D2E_OWNER_PHYSICAL_ACCEPTANCE_2026_11_20.md). D3.D.2A–E are accepted **historical experiment identifiers**, not active or future milestone divisions. The original image has **not been reprogrammed** after acceptance. This establishes clocked FPGA computation with PS-provided PL clock, **not** independent asynchronous clocking, streaming/DMA, physical DDR, original M06 HLS paging, energy or measured throughput.
+These are separate dimensions: Option A is not Track A, Option B is not Track B, and either option may use an admitted neural profile. Compare the same Track across implementations. Track A precedes Track B; the larger v2 NxTF reconstruction is a possible later extension, not a mandatory gate.
 
-Earlier owner-confirmed M08 results also include read-only inventory, safe PS/PL identity and page BD/route, conservative JTAG physical experiments (four-neuron, recurrent routing, raw event ingress) and accepted Loihi-v2 KV260 host-paging precedent. These original files and all failures remain immutable; see [archived chronological evidence](docs/archive/M08_ROADMAP_CHRONICLE_THROUGH_2026_11_20.md), [M08 phase history](docs/M08_PHASED_HARDWARE_PLAN.md), and [first-party Loihi memory-ownership crosswalk](docs/M08_3_LOIHI_KV260_MEMORY_OWNERSHIP_REUSE_2026_11_11.md).
+## 4. Milestone overview
 
-## Remaining M08 acceptance gates (no further milestone sprawl)
+| Milestone | Objective | Status |
+| --- | --- | --- |
+| M01–M03 | Residency study, independent neural oracle and matched workload controls | Complete (PC) |
+| M04–M06 | Arithmetic/HLS, event engine, canonical state residency and fault quarantine | Complete (offline) |
+| M07 | Cache/scheduling policies and matched analytical ablations | Complete (PC) |
+| M08.1–M08.4 | KV260 bring-up, physical neural/event execution and host-paged virtualization | Physically accepted |
+| M08.5 | DDR-backed application capability, optimized neural profiles and Option A Track A/B | Active |
+| M08.6 | Option B: FPGA-side synaptic processing and autonomous execution | Planned |
+| M08.7 | Matched digital twin comparisons and performance characterization | Planned |
+| M09 | Analysis, figures, limitations and thesis conclusions | Planned |
 
-### **M08.4 — physically virtualized signed16 neural execution (PHYSICALLY ACCEPTED, CLOSED)**
+<a id="4-m07--schedulingcache-policy-variants-and-ablation-controls"></a>
+M07 acceptance and detailed policy/ablation criteria are preserved in the [M07 acceptance review](docs/M07_ACCEPTANCE_REVIEW_2026_11_10.md) and [historical roadmap](history_and_handoff/archive/M08_ROADMAP_CHRONICLE_THROUGH_2026_11_20.md). The anchor above preserves the existing README link.
 
-**Goal:** More logical neuron-state pages than truly resident FPGA pages (**N>K**), with real compute-bearing M06 signed16 neurons, verified load/execute/save/evict/reload, and independent **32×4/17-event/five-edge, 512-value** M02/M03 parity.
+### M08.5 — Application capability and host-assisted baseline
 
-**Completed engineering scope of this gate:** compute-facing signed16 state/page ABI **without prefilled golden outputs**; real AXI/host–compute port arbitration, bounded fault quarantine and epoch/tick ordering; actual LIF membrane decay/threshold/reset and recurrent event delivery across pages; real RTL simulator tests, mutation negatives and independent neural fixtures; **new** K26 Vivado 2025.2 project, timing/DRC/source/bitstream SHA-pinned first-original review; cooling/UART/JTAG/recovery preflight; **new** one-shot physical page-replacement/compute test with independent receipt and full numerical comparison. Do not reuse the accepted D3.D.2E bitstream as approval for a new image.
+The protected DDR-backed signed16 Test4 is accepted. The remaining M08.5 work extends that foundation to application workloads without requiring the new implementation to reproduce its fixed single-bank geometry.
 
-**M08.4 PHYSICAL ACCEPTANCE — FIRST OWNER ORIGINAL AND INDEPENDENT READ-ONLY AUDIT PASS, 2026-11-20:** The first-original native Vivado 2025.2 K26 run `~/Thesis_Evidence/M08/m08_paged_m06_lif_QFKpXlPW` retained **15/15 original native SHA receipts**, SHA256-pinned 7,797,842-byte bit `6a4a71f255adcc79a4131401a3f75eb64f253d3431f5ad1babc0da48479f6494`, individually reviewed **seven vendor debug/JTAG DRC warnings**, 100 MHz PS PL0 clocks, and routed **WNS +0.763 ns / WHS +0.010 ns**. Five `LUTAR-1` async-reset methodology advisories remain untraced and were accepted as bounded first-JTAG-test risk.
+| Sub-milestone | Deliverable / acceptance | Status |
+| --- | --- | --- |
+| M08.5.1 | Shared PC numerical model and exact frozen twin reference semantics; host-current/event-indexed parity | Source CI PASS; original trained checkpoint comparison not separately confirmed |
+| M08.5.2 | General signed24 RTL reference plus exact workload-specialized neural profile; compare arithmetic, emitted spikes and state/readout; assess lane/pipeline candidates | General RTL CI and owner-local PASS; specialization PC/real RTL CI PASS; owner-local replay pending / ACTIVE |
+| M08.5.3 | Performance-oriented memory hierarchy and scheduler; protected DDR transport, variable geometry, partial pages, live prior-tick spikes, validated current ingress and native integration | Planned |
+| M08.5.4 | Physical Option A Track A; frozen model, per-tick and readout parity; support optimized residency where safe | Planned |
+| M08.5.5 | Physical Option A Track B; larger network, bounded allocation and frame reset, original matched validation population | Planned |
 
-The owner performed the **first original one-shot real KV260 JTAG paged-neural experiment** on 2026-11-20 18:40:35–18:41:37 America/Denver. Immutable hardware evidence: `~/Thesis_Evidence/M08/m08_paged_m06_lif_HW_zhUx7lLJ`. The exact new bit was programmed **once**; a scratch BRAM readback and distinct five-edge configuration succeeded; **six logical 256B neural pages (6+6+6+6+6+2 neurons) shared one physically resident 256B neural bank**, completing **24 real compute-bearing load/compute/full dirty-save/reload page operations across four ordered tick barriers**. The original Tcl checked **128 host-coalesced input-current values** and **384 genuinely PL-computed values** (128 voltages, 128 spike decisions, 128 recurrent currents) for **512/512 exact signed16 M02/M03 M06 oracle comparisons**; original **13/13 physical SHA receipts verified**.
+### M08.6 — FPGA-side synaptic processing
 
-The first independent read-only audit erroneously counted both Vivado's echoed Tcl marker and the actual runtime line; fixing `m08_paged_m06_lif_physical_audit.py` to match **standalone exact runtime markers in order** (with six synthetic positive/adversarial receipt regression cases) did **not alter or replay the first physical run**. [Source regression CI 44851903415](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/44851903415) passed **548 M08 tests**. **The owner subsequently reran the fixed independent auditor read-only against the immutable original hardware and supplied actual output**: `original_native_15_SHA_files_checked=true`, `original_physical_sha_files_checked=13`, `original_single_JTAG_program_marker=true`, `physical_256_byte_page_dispatches_saved=24`, `ordered_tick_barriers=4`, `independent_host_coalesced_input_checks=128`, `independent_physical_pl_computed_checks=384`, `total_exact_numerical_comparisons=512`, `physical_ddr=false`. The owner reviewed this result and requested documenting completion and the next milestone. **M08.4 is formally PHYSICALLY ACCEPTED and CLOSED.**
+| Sub-milestone | Deliverable / acceptance | Status |
+| --- | --- | --- |
+| M08.6.1 | Compact, versioned axon-indexed weights/CSR or equivalent; derive safe numeric widths, residency and DDR bounds | Planned |
+| M08.6.2 | Parallel/pipelined PL event ingestion and weighted accumulation, exactly matched to frozen numerical reference | Planned |
+| M08.6.3 | Integrated autonomous scheduling, tick barriers, routing, caching and legal sparse-update skipping; preserve both options, general/specialized paths and fault protection | Planned |
+| M08.6.4 | Physical Option B Track A and Track B, complete frame and application population parity | Planned |
 
-The auditor's original result JSON intentionally says `...NUMERICAL_PASS_REVIEW_REQUIRED` / `owner_final_M08_4_acceptance_review_pending=true` because the tool is deliberately conservative **before the human acceptance decision**; these untouched historical output labels do not contradict the subsequent documented owner acceptance. **Boundary:** 17 original events were HOST-coalesced in the new paged image (not on-fabric raw FIFO); page backing was the JTAG host, **NOT genuine PS/PL DDR/DMA**. No autonomous asynchronous execution, M06 HLS implementation, hardware throughput, energy, or external-memory performance is established. Preserve the exact original source/bitstream/logs, receipts and all failed prior attempts. [Accepted first-original owner physical audit record](docs/M08_4_FIRST_OWNER_PAGED_NEURAL_PHYSICAL_2026_11_20.md).
+### M08.7 — Matched evaluation
 
-### **M08.5 — matched real memory and execution experiments (ACTIVE)**
+Compare v3 digital twin, Option A and Option B on each same frozen model and population. Include fastest admitted configurations and resource/placement/sparsity controls where feasible; disclose differences in security, work and timing scope. Record end-to-end and PL timing, throughput, neural activity, transfer traffic, resource use and repeatability. Energy only if measured with a defensible meter. Do not infer physical performance from simulator counts.
 
-**Current development gate.** At matched signed16 neural semantics, network, event order, N/K, and measurement boundary, compare timestep/on-chip vs event/on-chip and genuinely memory-backed strategies **where physically feasible**. Include page locality, real transfer counts, stalls and source-matched correctness. Real DDR/DMA requires a verified live PS/PL owner, kernel-bound device/driver or equally verified PS-managed path, address-width/mask, IOMMU/cache coherency, kernel buffer lifetime and quiesce/recovery; never infer those from a device node, `/dev/mem`, or a simulated DDR array. Label JTAG-host-staged memory separately from DDR. Preserve honest negative/unavailable comparisons rather than fabricate matched points. [Consolidated execution plan](docs/M08_REMAINING_PHYSICAL_EXECUTION_PLAN_2026_11_20.md).
+M08.5 and combined M08.6–7 remain the two broad parent acceptance gates. Sub-milestones are development checkpoints, not a new gate for each bug. Detailed synthetic 32-neuron timing sweeps are deferred; the original experiment contract is retained as a reference, not an active prerequisite.
 
-### **M08.6–M08.7 — measured reproducibility, owner review and M09 handoff (PLANNED, ONE GATE)**
+## 5. Accepted results and current checkpoint
 
-Repeated original SHA-pinned raw timing and device captures, neural parity on every plotted point, real routed LUT/FF/BRAM/URAM/DSP, achieved timing and clock, PS control versus PL work, actual page bytes and queue stalls, host-end-to-end and measured uncertainty. Power/energy only with a defensible meter. Explicit owner acceptance of any narrowed scope and preserved negative evidence. **M09 starts only after this gate**.
+| Foundation | Accepted scope |
+| --- | --- |
+| On-chip physical event execution | Original M06 fixture, 17 raw FIFO events, 512 exact values; all neurons advance, not sparse skipping |
+| M08.4 physical host paging | Six logical neural pages / one resident 256B bank, 24 dispatches, 512 exact comparisons; host backing, not DDR |
+| M08.5 Test4 physical DDR | Same original fixture, protected single-use session, 75 commands / 25 captures, 512 exact checks (128 host input, 384 PL neural), 63,744 sentinel bytes |
+| M08.5.1 PC application model | Independent general signed24 numerical model and synthetic full Track A differential |
+| M08.5.2 general RTL | 252 pages / 1,764 neuron updates against independent twin scalar reference; synthetic 26-tick trace, malformed/overlap rejection; 18/18 CI, owner reports local phase passed |
+| M08.5.2 specialized RTL | Three synthetic Track A frames plus signed64 stress; 104 ticks / 4,368 lane updates, 17 tile fault cases, actual Icarus differential against unchanged general RTL and frozen oracle; [source record](docs/M08_5_2_FULL_DECAY_SOURCE_2026_12_03.md); owner-local replay pending |
 
-## Working method and handoff contract
+Test4 originals must not be repeated. No physical MNIST, native optimized profile, measured DDR traffic, new native application synthesis/route, global drain proof or general safe warm reuse has been established for this accelerator. The general RTL is the baseline, not an optimized final implementation.
 
-- **Keep PRs #93/#94 draft/unmerged** until explicit owner merge authorization. M08.4 accepted source remains on `agent/neuromorphic-accelerator-v1-m08-d3d3a-page-ownership` and [draft PR #94](https://github.com/Xtimetraveler-Prime/Thesis/pull/94); begin M08.5 from that accepted state without rewriting history or spawning branches/PRs per experiment. Prefer complete coherent increments: code, real functional tests and adversarial failures, documentation, then owner local verification commands.
-- **No new subdivided milestones** except when absolutely necessary to isolate a different physical/software failure boundary for debugging; new work is now part of M08.5 (accepted M08.4 is read-only history). Update one authoritative status paragraph instead of endlessly prepending newer “current status” banners.
-- **Physical release is independent of software CI.** Original owner evidence under `~/Thesis_Evidence/M08/` stays untouched and is never overwritten/rehashed. A new hardware image needs its own exact-native source/DRC/timing/bit SHA and operator preflight, one-shot JTAG test, and read-only independent owner audit; no automatic retries and no PS DDR writes without ownership proof.
-- Maintain a **single next-chat handoff** at [M08 next-instance handoff](docs/M08_NEXT_CHAT_HANDOFF_CONSOLIDATED_2026_11_20.md), containing current branch/PR, accepted evidence, next code step, command lines and an **explicit no-sprawl instruction**. Keep the old dated histories in the archive, not inline in this overview.
+**Next development action:** verify the new M08.5.2 specialized source checkpoint locally and review exact functional CI, then move to M08.5.3 whole-tick scheduling, validated ingress and memory hierarchy. Evaluate architecture candidates before committing to a lane count or memory organization. See [current handoff](history_and_handoff/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md#current-handoff).
 
-## Prior work, thesis claims and limitations
+## 6. Documentation and working method
 
-Do not claim novelty for time-multiplexing, caching, sparse event pipelines, off-chip synapses or deferred leak as general mechanisms; recognize SENECA, YANA and HiAER-Spike and review each upstream license independently. The claimed **research contribution to test** is a controlled quantification of sparse execution × neural-state virtualization under a specific KV260 physical resource/latency boundary—not “the first neuromorphic FPGA” or a Loihi silicon-equivalent implementation. [Expanded literature](../../LitReview.md).
+| Reference | Purpose |
+| --- | --- |
+| [Architecture and comparison contract](docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) | Definitions, exact workload semantics, performance strategy and future comparisons |
+| [Development history and handoff index](history_and_handoff/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md) | Current resume point, accepted evidence, known issues/fixes, source/local workflow |
+| [Application pivot](docs/M08_APPLICATION_PIVOT_2026_12_02.md) | Initial application PC/RTL decisions and original model run commands (dated) |
+| [Original Test4 acceptance](docs/M08_5_TEST4_FULL_PHYSICAL_ACCEPTANCE_2026_12_02.md) | Physical DDR evidence, hashes and limitations |
+| [Historical roadmap through Dec 2](history_and_handoff/archive/M08_ROADMAP_CHRONICLE_THROUGH_2026_12_02.md) | Complete displaced chronology, old status text and links |
+| [Historical roadmap through Nov 20](history_and_handoff/archive/M08_ROADMAP_CHRONICLE_THROUGH_2026_11_20.md) | Earlier chronology and troubleshooting |
 
-**Current accepted bottom line:** original physical 17-event FIFO + clocked M06 32-neuron/4-tick parity **accepted**; first true 6-page/1-resident-bank signed16 neural JTAG hardware **24 page operations and 512/512 comparisons independently audited and owner PHYSICALLY ACCEPTED as M08.4**. **Open:** M08.5 safe genuine memory ownership and matched physical comparisons; M08.6–7 repeatable measured performance, resources/uncertainty/possible power; M09 thesis closeout. **Next:** M08.5, then combined M08.6–7, then M09.
+Work on the existing development branch and draft PR #95; keep earlier draft PRs #93/#94 and the frozen twin intact. No merge without explicit direction. Each functional increment includes actual tests, honest CI/native/physical status and reproducible owner-local commands. New hardware images require native timing/DRC/source and payload validation, the existing cold one-shot workflow, supervised cooling and retained originals; no automatic retry, post-release debugger access or unsafe memory reuse. Details and historical recipes are in the handoff index; no old runbook authorizes a new session.
+
+Keep this file concise: update the current gate and milestone status, put detailed architecture decisions, experiments, results and troubleshooting in [docs](docs/README.md), and development handoffs, verification runbooks and superseded timelines in [history_and_handoff](history_and_handoff/README.md). The README remains a separate future content cleanup.

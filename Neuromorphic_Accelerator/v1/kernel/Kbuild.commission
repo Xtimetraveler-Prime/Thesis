@@ -1,0 +1,1 @@
+obj-m += m08_m085_commission_build_only.o
