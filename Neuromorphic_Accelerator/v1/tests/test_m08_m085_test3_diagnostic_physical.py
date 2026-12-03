@@ -44,7 +44,7 @@ class DiagnosticPhysicalTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);p=root/"archive";p.write_bytes(b"bad")
             with patch.object(t.q,"current_revision",return_value="rev"),patch.object(t.host,"run") as run:
-                with self.assertRaises(ValueError):t.physical(root,p,root/"out",root/"uart","cooling fixture")
+                with self.assertRaises(ValueError):t.physical(root,p,root/"out",root/"uart")
                 run.assert_not_called()
             self.assertFalse((root/t.ATTEMPT_NAME).exists())
 
@@ -65,11 +65,14 @@ class DiagnosticPhysicalTests(unittest.TestCase):
                     return rc
                 with patch.object(t.q,"current_revision",return_value="rev"), \
                      patch.object(t,"validate",return_value={}),patch.object(t.host,"run",side_effect=run) as launch:
-                    self.assertEqual(t.physical(root,p,out,root/"uart","cooling fixture"),expected)
+                    self.assertEqual(t.physical(root,p,out,root/"uart"),expected)
                     with self.assertRaises(FileExistsError):
-                        t.physical(root,p,root/"second",root/"uart","cooling fixture")
+                        t.physical(root,p,root/"second",root/"uart")
                     self.assertEqual(launch.call_count,1)
                 self.assertEqual(old.read_bytes(),b"original guard")
+                attempt=json.loads((root/t.ATTEMPT_NAME).read_bytes())
+                self.assertTrue(attempt["operator_approved_cold_diagnostic"])
+                self.assertNotIn("operator_cooling_observation",attempt)
                 result=json.loads((out/"receipt/test3_session_result.json").read_text())
                 self.assertEqual(result["status"],status)
                 self.assertFalse(result["physical_ddr_verified"])

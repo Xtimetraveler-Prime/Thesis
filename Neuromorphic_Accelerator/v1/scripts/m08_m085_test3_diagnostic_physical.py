@@ -88,13 +88,11 @@ def validate(raw,rev):
         raise ValueError("XSDB differs from accepted smoke")
     return data
 
-def reserve_attempt(base,out,rev,cooling):
-    if not cooling.strip():raise ValueError("operator cooling observation required")
+def reserve_attempt(base,out,rev):
     path=base/ATTEMPT_NAME
     with path.open("x") as f:
         json.dump({"profile":pack.PROFILE,"pack_sha256":PACK_SHA,"owner_revision":rev,
-                   "session":str(out),"operator_approved_cold_diagnostic":True,
-                   "operator_cooling_observation":cooling},f,indent=2)
+                   "session":str(out),"operator_approved_cold_diagnostic":True},f,indent=2)
         f.write("\n")
     return path.read_bytes()
 
@@ -190,11 +188,11 @@ def review_fault(raw):
     uart.require(positions==sorted(set(positions)) and s.count("M085 owner terminal")==1,"terminal marker order")
     return result
 
-def physical(base,archive,out,uart_device,cooling):
+def physical(base,archive,out,uart_device):
     rev=q.current_revision()
     raw=archive.read_bytes()
     data=validate(raw,rev)
-    attempt=reserve_attempt(base,out,rev,cooling)
+    attempt=reserve_attempt(base,out,rev)
     session=out/"receipt";session.mkdir()
     result={"status":"INCOMPLETE_OR_FAILED","profile":pack.PROFILE,
             "host_complete":False,"arm_observed":None,"physical_ddr_verified":False,
@@ -233,7 +231,6 @@ def main():
     ap.add_argument("--approve-cold-test3",action="store_true",required=True)
     ap.add_argument("--out",type=Path,required=True)
     ap.add_argument("--uart",type=Path,required=True)
-    ap.add_argument("--cooling-note",required=True)
     a=ap.parse_args()
     try:
         base=(Path.home()/"Thesis_Evidence/M08").resolve(strict=True)
@@ -242,7 +239,7 @@ def main():
         if out.parent!=base or not out.name.startswith(DIR_PREFIX) or not out.is_dir() or any(out.iterdir()):
             raise ValueError("fresh diagnostic physical evidence directory required")
         if (base/ATTEMPT_NAME).exists():raise ValueError("diagnostic attempt already consumed")
-        return physical(base,archive,out,a.uart,a.cooling_note)
+        return physical(base,archive,out,a.uart)
     except (Exception,KeyboardInterrupt) as exc:
         print("Diagnostic Test3 gate refused:",exc,file=sys.stderr)
         return 1
