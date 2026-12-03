@@ -4,7 +4,7 @@
 **Current gate:** M08.5.2 — workload-specialized neural execution  
 **Next gate:** M08.5.3 — performance-oriented memory hierarchy and scheduler
 
-This is the authoritative current research plan, not a chronological lab notebook. Read the [architecture and comparison contract](docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) for terminology and design decisions and the [development history and handoff index](docs/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md) for implementation details, original evidence, troubleshooting and resumption instructions. Dated records are historical unless the current roadmap explicitly identifies them as active.
+This is the authoritative current research plan, not a chronological lab notebook. Read the [architecture and comparison contract](docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) for terminology and design decisions and the [development history and handoff index](history_and_handoff/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md) for implementation details, original evidence, troubleshooting and resumption instructions. Dated records are historical unless the current roadmap explicitly identifies them as active.
 
 ## 1. Research direction
 
@@ -52,7 +52,7 @@ These are separate dimensions: Option A is not Track A, Option B is not Track B,
 | M09 | Analysis, figures, limitations and thesis conclusions | Planned |
 
 <a id="4-m07--schedulingcache-policy-variants-and-ablation-controls"></a>
-M07 acceptance and detailed policy/ablation criteria are preserved in the [M07 acceptance review](docs/M07_ACCEPTANCE_REVIEW_2026_11_10.md) and [historical roadmap](docs/archive/M08_ROADMAP_CHRONICLE_THROUGH_2026_11_20.md). The anchor above preserves the existing README link.
+M07 acceptance and detailed policy/ablation criteria are preserved in the [M07 acceptance review](docs/M07_ACCEPTANCE_REVIEW_2026_11_10.md) and [historical roadmap](history_and_handoff/archive/M08_ROADMAP_CHRONICLE_THROUGH_2026_11_20.md). The anchor above preserves the existing README link.
 
 ### M08.5 — Application capability and host-assisted baseline
 
@@ -93,19 +93,19 @@ M08.5 and combined M08.6–7 remain the two broad parent acceptance gates. Sub-m
 
 Test4 originals must not be repeated. No physical MNIST, optimized profile, measured DDR traffic, new native application synthesis/route, global drain proof or general safe warm reuse has been established for this accelerator. The general RTL is the baseline, not an optimized final implementation.
 
-**Next development action:** finish M08.5.2 with the exact specialized full-decay path, independent differential and admission tests. Evaluate architecture candidates before committing to a lane count or memory organization. See [current handoff](docs/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md#current-handoff).
+**Next development action:** finish M08.5.2 with the exact specialized full-decay path, independent differential and admission tests. Evaluate architecture candidates before committing to a lane count or memory organization. See [current handoff](history_and_handoff/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md#current-handoff).
 
 ## 6. Documentation and working method
 
 | Reference | Purpose |
 | --- | --- |
 | [Architecture and comparison contract](docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) | Definitions, exact workload semantics, performance strategy and future comparisons |
-| [Development history and handoff index](docs/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md) | Current resume point, accepted evidence, known issues/fixes, source/local workflow |
+| [Development history and handoff index](history_and_handoff/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md) | Current resume point, accepted evidence, known issues/fixes, source/local workflow |
 | [Application pivot](docs/M08_APPLICATION_PIVOT_2026_12_02.md) | Initial application PC/RTL decisions and original model run commands (dated) |
 | [Original Test4 acceptance](docs/M08_5_TEST4_FULL_PHYSICAL_ACCEPTANCE_2026_12_02.md) | Physical DDR evidence, hashes and limitations |
-| [Historical roadmap through Dec 2](docs/archive/M08_ROADMAP_CHRONICLE_THROUGH_2026_12_02.md) | Complete displaced chronology, old status text and links |
-| [Historical roadmap through Nov 20](docs/archive/M08_ROADMAP_CHRONICLE_THROUGH_2026_11_20.md) | Earlier chronology and troubleshooting |
+| [Historical roadmap through Dec 2](history_and_handoff/archive/M08_ROADMAP_CHRONICLE_THROUGH_2026_12_02.md) | Complete displaced chronology, old status text and links |
+| [Historical roadmap through Nov 20](history_and_handoff/archive/M08_ROADMAP_CHRONICLE_THROUGH_2026_11_20.md) | Earlier chronology and troubleshooting |
 
 Work on the existing development branch and draft PR #95; keep earlier draft PRs #93/#94 and the frozen twin intact. No merge without explicit direction. Each functional increment includes actual tests, honest CI/native/physical status and reproducible owner-local commands. New hardware images require native timing/DRC/source and payload validation, the existing cold one-shot workflow, supervised cooling and retained originals; no automatic retry, post-release debugger access or unsafe memory reuse. Details and historical recipes are in the handoff index; no old runbook authorizes a new session.
 
-Keep this file concise: update the current gate and milestone status, put detailed implementation, experimental and troubleshooting records in /docs. The README remains a separate future cleanup.
+Keep this file concise: update the current gate and milestone status, put detailed architecture decisions, experiments, results and troubleshooting in [docs](docs/README.md), and development handoffs, verification runbooks and superseded timelines in [history_and_handoff](history_and_handoff/README.md). The README remains a separate future content cleanup.
