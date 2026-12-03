@@ -44,8 +44,7 @@ compares every spike/count/voltage against independent scalar/full-frame
 vectors and real unchanged general arithmetic RTL, and constructs readout
 currents from actual previous specialized RTL hidden spikes. Fourth frame is a
 wide signed64 stress stream, not a trained image. Tests target 104 ticks,
-4,368 lane updates and 17 independent negative tile cases. These are expected
-counts until exact-head CI is observed. Tile fault containment is local, not a
+4,368 lane updates and 17 independent negative tile cases. Both exact functional revision `5522cbcc1c718ef4d02488d0f1d98ffaf286a692` real Icarus 12.0 jobs independently passed with these counts. Tile fault containment is local, not a
 global multi-tile scheduler. Original trained input and native/physical results
 are not established.
 
@@ -59,3 +58,7 @@ python3 -m unittest discover -s tests -p 'test_m08_application_full_decay.py' -v
 Expected three tests OK and
 M08_APPLICATION_FULL_DECAY_TILE_PASS frames=4 ticks=104 lane_updates=4368 negatives=17.
 Stop on failure; preserve log. No Vivado or physical commands.
+
+## Observed source CI result
+
+Functional revision `5522cbcc1c718ef4d02488d0f1d98ffaf286a692`: [push real RTL job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/47137490343/job/144363479648) and [PR real RTL job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/47137514609/job/144363576418) actual logs both show all three new methods OK and the exact marker above. Each M08 suite ran 910 tests, 909 passed, one inherited `test_real_cross_assembly_if_available` skipped because no AArch64 cross assembler/linker was installed. No new RTL test skipped. 18/18 workflows completed successfully; 0 not yet confirmed successful. Owner local replay pending; no vendor/native/physical result or actual trained population result. The previous general and signed16 sources and all accepted original evidence remain unchanged.
