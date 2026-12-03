@@ -2,6 +2,8 @@
 
 This is the current navigation and resumption document for Neuromorphic Accelerator v1. The [roadmap](../roadmap.md) controls current scope, numbering and statuses. The [application architecture and comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) controls future workload/implementation definitions and numerical/measurement boundaries. Older next-chat handoffs describe the state at their dates; do not execute their task queues or physical commands merely because their headings say "authoritative".
 
+For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the [handoff protocol](../development/HANDOFF_PROTOCOL.md), and the [reusable continuation prompt](../development/templates/CONTINUATION_PROMPT.md). These define the reusable process; this index defines the current checkpoint.
+
 ## Current handoff
 
 **2026-12-02 local — documentation-only cleanup; M08.5.2 specialization next.** Branch `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, draft [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95). Prior functional HEAD `55e15f64eaa930732256e3d8d8b001cdc5fb3c5a` (18/18 workflows passed; actual PR RTL job 144028980293 ran 907 tests, one skip, including both new RTL application tests and previous model tests). Owner reports the phase passed. Trained original checkpoint/pixel command is not separately confirmed; distinguish synthetic source/RTL parity from genuine frozen trained model execution. Do not repeat accepted regressions or physical tests solely to resume.
