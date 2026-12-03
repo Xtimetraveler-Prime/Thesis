@@ -3,7 +3,6 @@
 proc m085_diag_terminal {text} {
     set text [string map [list "\r" ""] $text]
     set entries {}
-    set markers {}
     foreach line [split $text "\n"] {
         if {[regexp -indices {M085_TEST3 |M085_DIAG } $line idx]} {
             set row [string trim [string range $line [lindex $idx 0] end]]
@@ -88,12 +87,17 @@ proc m085_diag_wait {uart} {
     set fault_end 0
     while {[clock milliseconds] < $end} {
         set text [m085_uart $uart]
-        if {[regexp -nocase {kernel panic|unhandled exception|M085_SYSFS_MOUNT_FAILED|M085_CSR_PROBE [A-Z0-9_]+ FAILED|M085_STARTUP_QUALIFY FAILED|PANIC in EL3|Unhandled SError|M085 capture export failed|M085_TEST3 PMU_TRANSPORT_FAILED|BL31: Secure code at} $text]} {
+        if {[regexp -nocase {(^|[[:space:]])PANIC([[:space:]:]|$)|\mSError\M|unhandled exception|M085_SYSFS_MOUNT_FAILED|M085_CSR_PROBE [A-Z0-9_]+ FAILED|M085_STARTUP_QUALIFY FAILED|PANIC in EL3|Unhandled SError|M085 capture export failed|M085_TEST3 PMU_TRANSPORT_FAILED|BL31: Secure code at} $text]} {
             error "Diagnostic safety/transport fault; power off without retry"
         }
         if {[regexp -all {M085 JTAG STAGING ONLY} $text]>1 ||
             [regexp -all {M085_TEST3 PROFILE_READY} $text]>1} {error "Repeated boot; power off"}
         if {[regexp {M085_TEST3 PMU_FAILED} $text] && !$fault_end} {
+            # A completed malformed failure line must not open a drain window.
+            if {[regexp {M085_TEST3 PMU_FAILED[^\n]*\n} $text] &&
+                ![regexp {M085_TEST3 PMU_FAILED seq=[1-9][0-9]* rc=0 status=00000001 state=2 reason=3 event=[45]\r?\n} $text]} {
+                error "Unexpected PMU failure reply; power off without retry"
+            }
             set fault_end [expr {[clock milliseconds]+3000}]
             m085_log "Terminal PMU failure observed; bounded UART drain only"
         }

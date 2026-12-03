@@ -111,6 +111,21 @@ def accepted_pmu(base,receipt,rev):
     write(receipt,"accepted_diagnostic_pmufw.elf",elf)
     return d
 
+def derive_diagnostic_runner(raw,stage,old_gate,test3_gate,diag_gate,old_rows,new_rows):
+    """Source-only transform for a future independently accepted package.
+
+    No launcher or board operations. Keep all target accesses and the
+    original one release verbatim; replace only the post-release UART tail.
+    """
+    s=pack.derive_runner(raw,stage,old_gate,test3_gate,old_rows,new_rows).decode("ascii")
+    s=tfa.once(s,"proc m085_run {} {",diag_gate.decode("ascii").rstrip()+"\n\nproc m085_run {} {")
+    s=tfa.once(s,pack.TAIL,"    m085_diag_wait $uart\n    return\n")
+    s=tfa.once(s,"# M08.5 bounded Test3 commissioning candidate, XSDB 2025.2.",
+                 "# M08.5 distinct Test3 diagnostic candidate, XSDB 2025.2.")
+    if s.count("mwr -bypass-cache-sync 0xfffe9e80 0x4d303835")!=1:
+        raise ValueError("single FSBL release changed")
+    return s.encode("ascii")
+
 def build_log_ok(log):
     return (log.endswith("exit=0\n") and "bl31.bin successfully" in log and
         re.search(r"(?m)^\s*LD\s+.*bl31/bl31\.elf$",log) is not None and
