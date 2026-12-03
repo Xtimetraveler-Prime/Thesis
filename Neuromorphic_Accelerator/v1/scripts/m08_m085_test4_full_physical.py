@@ -27,6 +27,8 @@ INIT_SHA="8ddd8d2a360871a77d0b66b7c180629d96b30f2866dc5f474b0fd0eb47210901"
 INITRD_SHA="434ebdbfd3a5a966296600f855e2720afcd7154b8d7ae3044a17d9c0b0c4b594"
 INPUT_SHA="9a6b7137b1f1a449a2d4ffb744447ebcac27d2af4edc127e9b85636baf35a33e"
 DDR_BYTES=5427972
+SMOKE_SHA="8c64a26c1699a2ea7dfef401a9ad1c34cc40056d88e543ea0ea541f714bea272"
+SMOKE_BYTES=104
 ATTEMPT_NAME="m08_m085_test4_full_attempt_"+PACK_SHA+".json"
 ARCHIVE="original_test4_full_physical.tar.gz"
 DIR_PREFIX="m08_m085_test4_full_physical_"
@@ -107,12 +109,19 @@ def validate(raw,rev):
     if len(defs)!=2 or d["definitions_only.tcl"]!=defs[0]+b'\nputs "M085_QUALIFIED_TCL_SYNTAX_PASS"\n' or \
        d["tcl_syntax_stdout.txt"]!=b"M085_QUALIFIED_TCL_SYNTAX_PASS\n" or d["tcl_syntax_stderr.txt"]:
         raise ValueError("Tcl syntax proof")
+    verify_smoke(d["xsdb_smoke.log"],r)
+    return d
+
+def verify_smoke(raw,result):
+    # The accepted native PTY output contains CR and ANSI erase-line bytes.
+    # Pin the original raw bytes, not a normalized or idealized transcript.
+    q.exact(raw,SMOKE_SHA,"reviewed Test4 XSDB smoke log",SMOKE_BYTES)
     expected_path=pack.prior.pack.previous.XSDB_PATH
     xsdb=shutil.which("xsdb")
-    if (not xsdb or str(Path(xsdb).resolve())!=expected_path or r.get("xsdb_path")!=expected_path or
-        d["xsdb_smoke.log"]!=b"M085_XSDB_TERMINAL_SMOKE_PASS\nOffline XSDB terminal smoke PASS; no board connection attempted.\n"):
-        raise ValueError("accepted native XSDB smoke/environment")
-    return d
+    if result.get("xsdb_path")!=expected_path:
+        raise ValueError("archived XSDB path differs from accepted path")
+    if not xsdb or str(Path(xsdb).resolve())!=expected_path:
+        raise ValueError("current XSDB path differs from accepted path; source Vivado 2025.2 settings64.sh")
 
 def reserve_attempt(base,out,rev):
     with (base/ATTEMPT_NAME).open("x") as f:

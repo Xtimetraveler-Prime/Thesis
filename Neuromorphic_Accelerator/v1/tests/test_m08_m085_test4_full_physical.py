@@ -12,6 +12,27 @@ from test_m08_m085_test4_full_native_pack import full_fixture
 from test_m08_m085_test3_diagnostic_physical import fixture as old_fixture
 
 class Test4PhysicalTests(unittest.TestCase):
+    def test_exact_native_pty_smoke_and_environment(self):
+        # Actual 104 bytes from the independently accepted owner archive.
+        raw=b"\r\r\x1b[K\rM085_XSDB_TERMINAL_SMOKE_PASS\r\r\r\nOffline XSDB terminal smoke PASS; no board connection attempted.\n"
+        path=t.pack.prior.pack.previous.XSDB_PATH
+        result={"xsdb_path":path}
+        self.assertEqual(len(raw),t.SMOKE_BYTES)
+        self.assertEqual(t.q.sha(raw),t.SMOKE_SHA)
+        with patch.object(t.shutil,"which",return_value=path),\
+             patch.object(t.Path,"resolve",return_value=Path(path)):
+            t.verify_smoke(raw,result)
+            for bad in (raw.replace(b"\r",b""),raw+b"\n",raw.replace(b"PASS",b"FAIL",1)):
+                with self.assertRaisesRegex(ValueError,"reviewed Test4 XSDB smoke log"):
+                    t.verify_smoke(bad,result)
+            with self.assertRaisesRegex(ValueError,"archived XSDB path"):
+                t.verify_smoke(raw,{"xsdb_path":"/wrong"})
+        for wrong in (None,"/wrong/xsdb"):
+            with patch.object(t.shutil,"which",return_value=wrong),\
+                 patch.object(t.Path,"resolve",return_value=Path("/wrong/xsdb")):
+                with self.assertRaisesRegex(ValueError,"current XSDB path"):
+                    t.verify_smoke(raw,result)
+
     def test_wrong_original_never_reserves_or_launches(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);archive=root/"wrong";archive.write_bytes(b"wrong")
