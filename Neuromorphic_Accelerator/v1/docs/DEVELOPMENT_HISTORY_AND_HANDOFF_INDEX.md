@@ -1,0 +1,67 @@
+# Development history and handoff index
+
+This is the current navigation and resumption document for Neuromorphic Accelerator v1. The [roadmap](../roadmap.md) controls current scope, numbering and statuses. The [application architecture and comparison contract](APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) controls future workload/implementation definitions and numerical/measurement boundaries. Older next-chat handoffs describe the state at their dates; do not execute their task queues or physical commands merely because their headings say "authoritative".
+
+## Current handoff
+
+**2026-12-02 local — documentation-only cleanup; M08.5.2 specialization next.** Branch `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, draft [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95). Prior functional HEAD `55e15f64eaa930732256e3d8d8b001cdc5fb3c5a` (18/18 workflows passed; actual PR RTL job 144028980293 ran 907 tests, one skip, including both new RTL application tests and previous model tests). Owner reports the phase passed. Trained original checkpoint/pixel command is not separately confirmed; distinguish synthetic source/RTL parity from genuine frozen trained model execution. Do not repeat accepted regressions or physical tests solely to resume.
+
+General signed24 page engine and independent PC model exist; exact specialized profile not implemented. The next functional increment should implement/test admitted full-decay specialization against independent v3 scalar/general RTL, evaluate lane/pipeline and memory alternatives before fixing them, then proceed with M08.5.3 protected application integration. General candidate page geometry remains seven records / 256B, fixed six pages and 26 ticks. It is not a final architecture commitment. No physical application run, native build, new hardware authorization, or merge in this documentation pass.
+
+### Original local verification references
+
+[Initial application pivot and local commands](M08_APPLICATION_PIVOT_2026_12_02.md) contains both source tests and the actual frozen Track A local artifact paths. Relevant source files under v1: `src/neuromorphic_accelerator_v1/m08_application_model.py`, `rtl/m08/m08_application_lif24.v`, `rtl/m08/m08_application_page24.v`, `tests/test_m08_application_model.py`, `tests/test_m08_application_rtl.py`, `scripts/m08_application_track_a.py`. For future functional changes give exact updated local commands, actual CI and limitations. Original trained files are operator-local; no regeneration or training merely to replace missing artifacts.
+
+```bash
+cd ~/Git/Thesis
+git pull --ff-only origin agent/neuromorphic-accelerator-v1-m08-matched-experiments
+cd Neuromorphic_Accelerator/v1
+export PYTHONDONTWRITEBYTECODE=1
+python3 -m unittest discover -s tests -p 'test_m08_application*.py' -v
+```
+
+Historical source test command above is a reference for the next functional increment, not a request to repeat tests after a documentation-only change.
+
+## Accepted engineering foundations
+
+| Stage | Canonical documents |
+| --- | --- |
+| M01–M03 model, residency and oracle | [M01 options](M01_ARCHITECTURE_OPTIONS.md), [M02 LIF contract](M02_PROVISIONAL_LIF_CONTRACT.md), [M03 workload/measurement contract](M03_WORKLOAD_AND_MEASUREMENT_CONTRACT.md) |
+| M04–M06 HLS/RTL and state residency | [M04 engine audit](M04_HLS_ENGINE_AUDIT.md), [M05 acceptance](M05_ACCEPTANCE_REVIEW_2026_11_09.md), [M06 acceptance](M06_ACCEPTANCE_REVIEW_2026_11_10.md), [G4 fault closure](M06_G4_DISCARD_RESTORE_ACCEPTED_CLOSEOUT_GATE_2026_11_10.md) |
+| M07 cache/scheduler and model controls | [Acceptance](M07_ACCEPTANCE_REVIEW_2026_11_10.md), [prior-art configurations](M07_PRIOR_ART_CONFIGURATION_COMPARISON.md) |
+| M08.1–4 physical bring-up and host paging | [Phased plan](M08_PHASED_HARDWARE_PLAN.md), [successful bitstream methods](M08_KV260_SUCCESSFUL_BITSTREAM_METHODS_2026_11_20.md), [raw FIFO physical](M08_D3D2E_OWNER_PHYSICAL_ACCEPTANCE_2026_11_20.md), [M08.4 accepted original](M08_4_FIRST_OWNER_PAGED_NEURAL_PHYSICAL_2026_11_20.md) |
+| M08.5 protected real DDR | [Kernel ownership strategy](M08_5_KERNEL_DMA_OWNERSHIP_STRATEGY_2026_11_20.md), [secure authority](M08_5_SECURE_AUTHORITY_2026_11_30.md), [volatile boot and route acceptance](M08_5_VOLATILE_BOOT_AND_ROUTE_ACCEPTANCE_2026_11_30.md), [Test2 and provider](M08_5_PHYSICAL_TEST2_ACCEPTANCE_AND_TEST3_PROVIDER_2026_12_01.md), [Test3 accepted](M08_5_TEST3_PASS_TEST4_FULL_INFERENCE_2026_12_02.md), [Test4 full original acceptance](M08_5_TEST4_FULL_PHYSICAL_ACCEPTANCE_2026_12_02.md) |
+| Measurement candidates | [Original six-cell experiment contract](M08_5_MATCHED_EXPERIMENT_CONTRACT.md), [activity baseline and passive monitor](M08_5_MEASUREMENT_BASELINE_2026_12_02.md). Source monitor test repaired at 643c86a, not deployed; detailed measurements deferred to M08.7 |
+
+**Original Test4:** archive path and SHA256, 169/169 ledger, 135/135 source identities, 75 commands/25 captures, 71,936B, 512/512 and 63,744 sentinel checks are in its acceptance document. 128 input-current checks were host-coalesced, 384 neural checks PL-computed. Original recorded false pre-review flags are immutable; independent acceptance scoped to the tested retained single-use workload. Expected 19,200 DDR bytes are not measured traffic; 5,427,972 debugger staging bytes are not workload traffic. No new physical test is needed.
+
+## Troubleshooting and lessons learned
+
+Consult these exact records rather than reconstructing historical fixes from memory. Old commands are not new run authorization.
+
+| Failure or issue | Diagnosis / repair | Detailed record |
+| --- | --- | --- |
+| Early Vivado topology / IP failures | Preserve actual BD/property/IP and native reports; inspect source graph rather than infer route validity | [M08 Vivado failure ledger](M08_2_VIVADO_FAILURE_LEDGER_2026_11_11.md), [M06 original SmartConnect functional xsim](M06_ORIGINAL_SMARTCONNECT_FUNCTIONAL_XSIM_2026_11_09.md) |
+| Physical RCU stall / PS-PL problems | Read original exception, decoded overlay and clock/ownership findings before changing runtime path | [First RCU stall](M08_2B_3_FIRST_IDENTITY_RCU_STALL_INCIDENT_AND_FIX_PLAN_2026_11_12.md), [D2 containment](M08_D2_PS_PL_FAILURE_CONTAINMENT_DESIGN_REVIEW_2026_11_12.md), [original exception closure](M08_D2_ORIGINAL_EXCEPTION_CLOSURE_AND_PS_PL_RUNTIME_GAP_2026_11_12.md) |
+| M08.4 auditor double-counted echoed Tcl marker | Exact standalone runtime marker match; re-audit same original, not board rerun | [M08.4 physical acceptance](M08_4_FIRST_OWNER_PAGED_NEURAL_PHYSICAL_2026_11_20.md) |
+| Native BD preflight refused its own redirected stdout | Fix precise fresh-directory allowlist, preserve failed receipt | [Quarantined BD source](M08_5_PSPL_QUARANTINED_BD_SOURCE_2026_11_21.md), [Dec 2 archived roadmap](archive/M08_ROADMAP_CHRONICLE_THROUGH_2026_12_02.md) |
+| DDR route timing failed | Staged local captures and registered snapshot/admission pipeline; inspect actual timing, not relaxed constraints | [Integrated route failure](M08_5_INTEGRATED_ROUTE_TIMING_FAILURE_2026_11_29.md), [pipelined refinement](M08_5_PIPELINED_SNAPSHOT_TIMING_REFINEMENT_2026_11_29.md), [staged admission](M08_5_STAGED_ADMISSION_TIMING_REFINEMENT_2026_11_29.md), [accepted route](M08_5_ROUTE_ACCEPT_CONSOLE_2026_11_30.md) |
+| Boot ownership / missing PMU / protected startup | Exact native firmware/BSP/DT/route binding, fixed volatile handoff | [Boot firmware hardening](M08_5_BOOT_FIRMWARE_HARDENING_2026_11_30.md), [PMU resume](M08_5_PMU_RESUME_2026_11_30.md), [BL31 handoff](M08_5_FIRMWARE_RESUME_AND_BL31_2026_11_30.md), [startup reset qualification](M08_5_PHYSICAL_RESET_QUALIFICATION_2026_11_30.md) |
+| Empty UART while waiting for stage | Competing readers; exclusive UART ownership and independent stage pointer vs marker diagnostics | [UART ownership](M08_5_STARTUP_UART_OWNERSHIP_2026_11_30.md) |
+| XSDB rlwrap no /dev/tty or zero width | Private controlling PTY and nonzero geometry, offline smoke | [XSDB terminal correction](M08_5_STARTUP_XSDB_TERMINAL_2026_11_30.md) |
+| Test3 fault before full DDR inference | First-fault diagnostic PMU/BL31; captured XMPU3 read permission violation; correct address register field placement (same intended region, no permission relaxation) | [Diagnostic original](M08_5_TEST3_DIAGNOSTIC_PHYSICAL_RESULT_2026_12_02.md), [XMPU correction](M08_5_TEST3_XMPU_ADDRESS_CORRECTION_2026_12_02.md), [physical pass](M08_5_TEST3_PASS_TEST4_FULL_INFERENCE_2026_12_02.md) |
+| Test4 smoke/environment gate refused before reservation | Raw PTY log included ANSI/CRLF; pin actual byte digest and distinguish executable path, do not consume retry guard | [Test4 launcher and pre-reservation repair](M08_5_TEST4_FULL_PHYSICAL_AUTHORIZATION_2026_12_02.md) |
+| Measurement test failed after STOP | Check snapshot before STOP; prior actual numerical path passed. Later CI passed. No physical instrumentation deployment | [Measurement baseline](M08_5_MEASUREMENT_BASELINE_2026_12_02.md), [application pivot](M08_APPLICATION_PIVOT_2026_12_02.md) |
+
+## Development and physical workflow
+
+Maintain the current branch and PR #95, preserve frozen v3 and prior draft PRs #93/#94; no merge without owner approval. Use actual source reads and exact HEAD CI, report real results and give reproducible VS Code commands. Keep existing original owner files under `~/Thesis_Evidence/M08/` immutable, including failed receipts and consumed one-attempt guards. Only new, changed components require fresh native builds; do not rebuild or rerun accepted artifacts by default. For a changed application image, validate exact build inputs, native source/route/DRC/timing and payload compatibility before any board launch. Retain exact archive gate, one cold approved CLI attempt, exclusive UART/PTY, actual fan cooling and supervision, no post-release debugger access, power off on completion or failure. Do not require a free-text cooling observation or a repeated chat approval for already authorized future physical tests. No automatic retry, warm rearm, allocation free, flash or unproven DMA ownership. Existing single-use correctness does not prove global drain or general release. Changed memory geometry/protection must be separately reviewed. Historical specifics: [protected HP0 and cooling](M08_5_HP0_PROTECTION_AND_COOLING_2026_11_30.md), [Test4 native pack](M08_5_TEST4_FULL_NATIVE_PACK_2026_12_02.md), [physical authorization history](M08_5_TEST4_FULL_PHYSICAL_AUTHORIZATION_2026_12_02.md).
+
+## Historical handoffs and archive
+
+- [Pre-Nov 20 full chronology](archive/M08_ROADMAP_CHRONICLE_THROUGH_2026_11_20.md) — previous archive retained unchanged.
+- [Nov 20–Dec 2 pre-cleanup roadmap snapshot](archive/M08_ROADMAP_CHRONICLE_THROUGH_2026_12_02.md) — entire displaced roadmap, including native reports, chronology, SHA records and old pending instructions; link destinations rebased, original Git revision linked.
+- [Consolidated Nov 20 handoff](M08_NEXT_CHAT_HANDOFF_CONSOLIDATED_2026_11_20.md), [Nov 21](M08_5_NEXT_CHAT_HANDOFF_2026_11_21.md), [Nov 29](M08_5_NEXT_CHAT_HANDOFF_2026_11_29.md), [Nov 30 boot](M08_5_NEXT_CHAT_HANDOFF_BOOT_INTEGRATION_2026_11_30.md), [Nov 30 physical CSR](M08_5_NEXT_CHAT_HANDOFF_PHYSICAL_CSR_2026_11_30.md), [Dec 1 qualification](M08_5_NEXT_CHAT_HANDOFF_QUALIFIED_COMMISSIONING_2026_12_01.md), [Dec 1 first fault](M08_5_NEXT_CHAT_HANDOFF_TEST3_FIRST_FAULT_2026_12_01.md) — historical context only.
+- [README](../README.md) intentionally not edited in this pass. It has dated status banners and older constraints that are superseded by the current roadmap; update separately if requested. Its known M07 fragment link is preserved in roadmap. Do not create another current status authority there.
+
+The index is selective, not an exhaustive replacement for the hundreds of detailed documents. All existing documents and original evidence remain unchanged. The archive retains any older unique context not captured in this navigation table.
