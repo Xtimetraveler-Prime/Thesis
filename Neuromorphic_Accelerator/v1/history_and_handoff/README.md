@@ -9,6 +9,8 @@ This directory separates development process from technical documentation. Start
 - **archive/**: superseded long roadmap chronologies, preserved with their original Git revisions. The November 20 archive inherited relative links from the former root-level roadmap; 120 such links were repaired to existing tracked targets during relocation.
 - **Technical records:** keep mixed documents in `docs/` when they contain important decisions, evidence or unique troubleshooting even if a title includes “handoff”. Source code, firmware, manifests and evidence remain untouched.
 
+The [pre-cleanup README snapshot](archive/README_CHRONICLE_THROUGH_2026_12_02.md) preserves the old project introduction and dated status banners; the current [README](../README.md) is a human-facing introduction rather than a second status authority.
+
 ## Migration review — 2026-12-02
 
 Inventory at pre-migration revision `6445bffa973f8d9512a6caac65b54eedfad2abac`: 285 tracked docs files (282 Markdown, 3 JSON). 46 Markdown document bodies were relocated (including this area's current index, historical task queues, procedural runbooks and two archived roadmap snapshots). 239 technical/mixed or machine-readable originals remain in docs; all three JSON files retained at original paths. Reviewed the full filename inventory and examined candidate content/section purposes; the conservative keep decision for other technical records avoids a wholesale rewrite. No historical code, physical artifacts or accepted evidence modified.
