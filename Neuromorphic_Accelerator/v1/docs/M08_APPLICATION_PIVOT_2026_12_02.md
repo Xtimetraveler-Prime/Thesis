@@ -22,3 +22,9 @@ source ~/Git/Thesis/.venv-p08/bin/activate
 python3 scripts/m08_application_track_a.py --checkpoint ../../Loihi_Digital_Twin/v3/artifacts/p06_a3_candidate_seed20261013 --pixels "$HOME/Thesis_Evidence/p08_a3_2_stage1024_20261019T003150Z/p07_a4_pixels_raw.bin"
 ```
 Expected TRACK_A_TWO_MODES_PC_PARITY_ONLY. If local artifacts differ or are absent, stop; do not regenerate or retrain.
+
+## Owner-approved numbered work checkpoints
+
+See authoritative roadmap table M08.5.1–5, M08.6.1–4, M08.7, M09. Prior exact source revision 643c86abd5f7df3be78f868f6824374f104a111f all 18 workflows PASS, PR real RTL job 144026426622 ran 905 tests (one skipped) including all three application-model and three repaired measurement tests. Original frozen checkpoint not present in connected repo; owner-local comparison remains pending.
+
+M08.5.2: new standalone m08_application_lif24 and m08_application_page24, fixed Track A NPA1 page/tick range, seven rows with one shared arithmetic unit, 65-bit initial signed sum, exact round-away decay, strict threshold, refractory, pre-decay current and saturating state. Page start latches raw input and seven signed64 received currents, all updates private until complete, sticky failure on malformed header/record or overlapping start. No AXI/DMA/board authority; future integration must supply actual prior PL spikes and versioned bounded current ingress. New real Icarus test uses 96 boundary/random pages plus 156 full synthetic 26-tick Track A pages (252 pages = 1764 neuron updates), independent unchanged P06 scalar oracle, plus invalid late row, stale tick, bad decay and overlap. Full synthetic frame expected pages generated from reference states; this is isolated RTL page differential, not a closed-loop physical scheduler. Pending actual CI. Run from v1: python3 -m unittest discover -s tests -p 'test_m08_application*.py' -v. No need to run deferred measurement extractor.

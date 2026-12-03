@@ -6,7 +6,25 @@
 
 ## Current M08.5 status — 2026-12-02 local (authoritative)
 
-**AUTHORITATIVE CURRENT GATE:** [Application-capability pivot and Track A implementation contract](docs/M08_APPLICATION_PIVOT_2026_12_02.md). [Physical Test4 acceptance](docs/M08_5_TEST4_FULL_PHYSICAL_ACCEPTANCE_2026_12_02.md) unchanged: 75 commands, 25 captures, 512/512 exact, physical DDR correctness accepted. Owner prioritizes digital twin comparable applications over detailed synthetic measurement. M08.5 ACTIVE for Option A host-assisted signed24 paged inference on original v3 Track A (42 neurons/26 ticks), then Track B scaling; combined M08.6–7 Option B FPGA synaptic processing, matched experiments and characterization. Original matched measurement work deferred, not claimed completed. First PC application model implemented; no new physical run or merge.
+**AUTHORITATIVE CURRENT GATE:** [Application-capability pivot and Track A implementation contract](docs/M08_APPLICATION_PIVOT_2026_12_02.md). [Physical Test4 acceptance](docs/M08_5_TEST4_FULL_PHYSICAL_ACCEPTANCE_2026_12_02.md) unchanged: 75 commands, 25 captures, 512/512 exact, physical DDR correctness accepted. Owner explicitly approved application-first direction and numbered sub-milestones. M08.5.1 shared PC model source regression accepted at 643c86abd5f7df3be78f868f6824374f104a111f (18/18 CI; actual real RTL suite 905 tests, one skip), original trained checkpoint local verification pending. M08.5.2 signed24 RTL page engine source implemented; actual regression pending. M08.5.3–5 generalize protected DDR paging and run host-assisted Track A then Track B. M08.6.1–4 FPGA-side synaptic processing and physical application parity. M08.7 matched comparison and practical performance characterization, then M09. No new physical run or merge. Detailed original synthetic measurement sweep deferred, not silently accepted.
+
+## Revised application sub-milestones (authoritative)
+
+| Gate | Deliverable and acceptance | Status |
+| --- | --- | --- |
+| M08.5.1 | Shared PC application model, exact frozen v3 signed24 semantics, host-current and event-indexed accumulation; original checkpoint/pixel parity | Source CI PASS; original local model pending |
+| M08.5.2 | Shared signed24 RTL arithmetic, NPA1 page update, strict threshold, refractory, saturation and tick identity; full synthetic Track A scalar differential and malformed/overlap faults | ACTIVE — source candidate |
+| M08.5.3 | Protected application DDR transport, signed64 current ingress, variable page count/tick scheduler, real prior-tick spikes, immutable per-tick routes and cold owner; native build | Planned |
+| M08.5.4 | Option A physical original Track A 42 neurons/26 ticks, per-tick state/spike parity and MNIST decoder | Planned |
+| M08.5.5 | Option A physical original Track B 1,010 neurons/26 ticks, partial last page, enlarged protected state allocation if required, multi-image reset and same original validation population | Planned |
+| M08.6.1 | Versioned axon-indexed CSR/weights with bounded DDR placement, storage/ownership and bounds validation | Planned |
+| M08.6.2 | PL event ingestion and exact signed64 weighted accumulation, checked against original reference | Planned |
+| M08.6.3 | Integrate same page engine with event processing, tick barriers and PL routing, preserve both modes and fault protection | Planned |
+| M08.6.4 | Option B physical original Track A and Track B, full parity and application population | Planned |
+| M08.7 | Compare same frozen network, input sequence and scope-matched timing across v3 twin, Option A and Option B; report end-to-end and PL boundaries, resources, traffic, repeatability; energy only if metered. Distinguish event accumulation from actual neural update skipping; unsupported controls explicitly labeled | Planned |
+| M09 | Thesis analysis and conclusions | Planned |
+
+M08.5 and combined M08.6–7 remain the two parent acceptance gates; numbered deliverables are explicitly owner-approved application work checkpoints, not a new physical gate for every bug. Frozen v3 Track A checkpoint, effective weights, original 1024 TRAIN-derived population and Track B model remain unchanged. Official test remains sealed for these tracks. Do not precompute future hidden spikes or compare unlike models as pure acceleration. Preserve original Test4 physical scope and safety.
 
 ## Historical M08.5 boot integration chronology (superseded by current status above)
 
@@ -30,7 +48,7 @@ Use **independent M02 dense/event and M03 sparse numerical references** for corr
 | **M08** — physical KV260 system and controlled measurements | K26 synthesis, physical neural execution, authentic page virtualization, memory/strategy comparisons and repeatable measured performance | **OPEN — M08.4 ACCEPTED; M08.5 ACTIVE** |
 | **M09** — analysis and thesis closeout | Reproducible plots, confidence/limits, negative results, prior-art and thesis writing | **PLANNED** |
 
-**One research milestone (M08), TWO remaining acceptance gates after M08.4 acceptance: M08.5 and combined M08.6–M08.7.** We are deliberately **not** creating a new gate for each bug, protocol counter, RTL smoke, SHA report, page transfer, or Vivado warning. Keep work/test/evidence labels descriptive **inside** a gate. A subdivision is warranted only if a genuinely distinct failure/risk boundary prevents safe debugging or reproducible acceptance; document the necessity and the parent gate, and do not create an independently “complete” milestone simply for source progress. The [next-instance handoff](docs/M08_NEXT_CHAT_HANDOFF_CONSOLIDATED_2026_11_20.md) repeats this requirement.
+**One research milestone (M08), TWO remaining parent acceptance gates after M08.4 acceptance: M08.5 and combined M08.6–M08.7.** The owner-approved application sub-milestones above organize development within these gates. We are deliberately **not** creating a new gate for each bug, protocol counter, RTL smoke, SHA report, page transfer, or Vivado warning. Keep work/test/evidence labels descriptive **inside** a gate. A subdivision is warranted only if a genuinely distinct failure/risk boundary prevents safe debugging or reproducible acceptance; document the necessity and the parent gate, and do not create an independently “complete” milestone simply for source progress. The [next-instance handoff](docs/M08_NEXT_CHAT_HANDOFF_CONSOLIDATED_2026_11_20.md) repeats this requirement.
 
 ## Owner-verified M08.5 historical baseline (2026-11-29 local)
 
@@ -96,12 +114,12 @@ The auditor's original result JSON intentionally says `...NUMERICAL_PASS_REVIEW_
 
 ### **M08.6–M08.7 — FPGA-side synaptic processing, matched measurement and M09 handoff (PLANNED, ONE GATE)**
 
-Repeated original SHA-pinned raw timing and device captures, neural parity on every plotted point, real routed LUT/FF/BRAM/URAM/DSP, achieved timing and clock, PS control versus PL work, actual page bytes and queue stalls, host-end-to-end and measured uncertainty. Power/energy only with a defensible meter. Explicit owner acceptance of any narrowed scope and preserved negative evidence. **M09 starts only after this gate**.
+M08.6 implements FPGA-side synaptic storage, event accumulation, routing and physical Track A/B parity. M08.7 collects comparable timing and device captures, neural parity on every plotted point, routed LUT/FF/BRAM/URAM/DSP, clock, PS control versus PL work, actual page bytes, stalls, end-to-end and uncertainty. Power/energy only with a defensible meter. Explicit owner acceptance of any narrowed scope and preserved negative evidence. **M09 starts only after this gate**.
 
 ## Working method and handoff contract
 
 - **Keep PRs #93/#94 draft/unmerged** until explicit owner merge authorization. M08.4 accepted source remains on `agent/neuromorphic-accelerator-v1-m08-d3d3a-page-ownership` and [draft PR #94](https://github.com/Xtimetraveler-Prime/Thesis/pull/94); begin M08.5 from that accepted state without rewriting history or spawning branches/PRs per experiment. Prefer complete coherent increments: code, real functional tests and adversarial failures, documentation, then owner local verification commands.
-- **No new subdivided milestones** except when absolutely necessary to isolate a different physical/software failure boundary for debugging; new work is now part of M08.5 (accepted M08.4 is read-only history). Update one authoritative status paragraph instead of endlessly prepending newer “current status” banners.
+- **Use the owner-approved numbered application sub-milestones above.** Do not add a milestone for each bug or evidence receipt; accepted M08.4 and original Test4 are read-only history. Update one authoritative status paragraph instead of endlessly prepending newer “current status” banners.
 - **Physical release is independent of software CI.** Original owner evidence under `~/Thesis_Evidence/M08/` stays untouched and is never overwritten/rehashed. A new hardware image needs its own exact-native source/DRC/timing/bit SHA and operator preflight, one-shot JTAG test, and read-only independent owner audit; no automatic retries and no PS DDR writes without ownership proof.
 - Maintain **one current next-chat entry point** at [Application-capability pivot](docs/M08_APPLICATION_PIVOT_2026_12_02.md), which supersedes the prior handoff for the active fault. Older handoffs remain historical. Do not require a free-text cooling observation or another approval conversation for already authorized future physical runs; maintain actual cooling/supervision, cold boot and exact one-shot evidence gates.
 
