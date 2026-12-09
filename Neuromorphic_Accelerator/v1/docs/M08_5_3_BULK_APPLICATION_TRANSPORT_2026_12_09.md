@@ -74,7 +74,7 @@ groups. BFM checks address direction/order, 16x128-bit handshakes, counts,
 all result bytes and tags. Negative tests cover default deny, bad lease,
 header/fragment/padding/profile/role, stale command, B/R response, late
 readback corruption, overlap, owner loss, timeout, STOP and operational reset
-with retained outstanding channels. Actual CI status to be recorded.
+with retained outstanding channels. Actual CI results below.
 
 Local from v1:
 ```bash
@@ -85,3 +85,17 @@ python3 -m unittest discover -s tests -p 'test_m08_application_bulk_transport.py
 Expected five tests, no skip. No native/physical work. Original trained
 model, host Linux command path, protected HPM/HP transport binding, actual
 DMA ownership, native RAM mapping and timing remain unverified.
+
+## Observed verification
+
+Functional revision `0f44cade53315a9177469e69616d9d3b8b8c1482`: real Icarus 12.0 [push job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48342360151/job/148440021101) and [PR job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48342383322/job/148440097272) actual logs independently reviewed. All five new tests passed in both, no new skips. Both M08 suites ran 918 tests (917 passed, one inherited AArch64 cross-assembly skip). 17/18 workflows completed successfully; 1 not yet confirmed successful.
+
+```text
+M08_APPLICATION_BULK_DISABLED_PASS
+M08_APPLICATION_BULK_PARITY_PASS hidden=32 lanes=8 trace=1 frames=2 ticks=52 updates=2184 commands=54 reads=658 writes=324 bytes=251392
+M08_APPLICATION_BULK_NEGATIVE_PASS cases=27
+M08_APPLICATION_BULK_PARITY_PASS hidden=32 lanes=3 trace=0 frames=1 ticks=26 updates=1092 commands=27 reads=756 writes=378 bytes=290304
+M08_APPLICATION_BULK_PARITY_PASS hidden=1000 lanes=16 trace=1 frames=1 ticks=26 updates=26260 commands=27 reads=3582 writes=1728 bytes=1359360
+```
+
+Total positive source simulation 4 frames / 104 ticks / 29,536 updates / 108 commands / 4,996 reads / 2,430 writes / 1,901,056 AXI bytes. Includes result verification and admission, excludes host traffic and negative cases. These are simulated transfers, not board traffic or measured performance. All 27 negative cases and independent disabled test passed. Prior scheduler owner-local replay unconfirmed; bulk owner-local pending. Original trained inputs and native/physical application work NOT RUN.
