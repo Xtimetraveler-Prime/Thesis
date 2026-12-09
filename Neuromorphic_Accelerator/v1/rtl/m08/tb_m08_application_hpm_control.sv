@@ -338,9 +338,9 @@ module tb_m08_application_hpm_control #(
                 if(done || result_valid)$fatal(1,"fault case published");
                 cycle;timeout=timeout+1;
             end
-            if(!fault || ready || result_valid || done)$fatal(1,"fault not quarantined");
+            if(!fault || ready || result_valid || done || authority_live)$fatal(1,"fault not quarantined");
             normal_write(12'h020,99,3);
-            if(!fault || ready || result_valid || done)$fatal(1,"fault allowed retry");
+            if(!fault || ready || result_valid || done || authority_live)$fatal(1,"fault allowed retry");
             negatives=negatives+1;
         end
     endtask
@@ -425,7 +425,8 @@ module tb_m08_application_hpm_control #(
             normal_write(12'h020,2,3);
             if(!m_axi_arvalid)$fatal(1,"overlap dropped AR");expect_fault;hold_ar=0;drain;
             reset;grant;stage_config(1);hold_ar=1;launch(0,1,0);wait_ar;
-            normal_write(12'h028,32'h53544f50,3);
+            // A valid STOP is acknowledged before the engine latches terminal quarantine.
+            normal_write(12'h028,32'h53544f50,0);
             if(!m_axi_arvalid)$fatal(1,"STOP dropped AR");expect_fault;hold_ar=0;drain;
             reset;grant;stage_config(1);hold_ar=1;launch(0,1,0);wait_ar;
             resetn=0;cycle;resetn=1;
