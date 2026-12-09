@@ -52,7 +52,7 @@ every tick, exact transfer counters. Fault-injected software backend
 separately tests terminal failures; never substitutes for positive RTL.
 No original pinned checkpoint/pixels used. No performance inference.
 
-Expected four tests, actual CI results to be recorded.
+Expected four tests; actual CI results below.
 From v1:
 ```bash
 export PYTHONDONTWRITEBYTECODE=1
@@ -63,3 +63,16 @@ Next bind reviewed application-specific provider and actual native host
 execution path; assess C/kernel implementation or bounded integration
 of this algorithm with existing provider rather than unprivileged raw
 MMIO. No new native/physical run, no Test4 replay or inherited authority.
+
+## Observed verification
+
+Functional revision `37b04403b25adece57f5348574ff78b2aed33a1f`: [push real RTL job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48346239222/job/148453987634), [PR real RTL job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48346260386/job/148454066974). Both actual logs confirm all four new tests PASS; both M08 suites ran 925 tests (924 passed, one inherited cross-assembly skip). 16/18 workflows completed successfully; 2 not yet confirmed successful. Prior NPC1 and docs-head CI 18/18; owner reports local NPC1 PASS. New local replay pending.
+
+```text
+M08_APPLICATION_HOST_TERMINAL_PASS cases=17
+M08_APPLICATION_HOST_VALIDATION_PASS
+M08_APPLICATION_HOST_REAL_RTL_PASS hidden=32 lanes=8 trace=1 frames=2 ticks=52 updates=2184 commands=54 axi_bytes=251392 routed_hidden=800
+M08_APPLICATION_HOST_REAL_RTL_PASS hidden=1000 lanes=16 trace=0 frames=1 ticks=26 updates=26260 commands=27 axi_bytes=1359360 routed_hidden=25000
+```
+
+Totals: 3 frames / 78 ticks / 28,444 updates / 81 commands / 25,800 prior-hidden deliveries / 1,610,752 simulated AXI bytes. Synthetic fixture only, not physical traffic or measured acceleration. Actual provider, native/physical integration and original trained inputs remain outstanding.

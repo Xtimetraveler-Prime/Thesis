@@ -7,17 +7,17 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-09, America/Denver.  
-**Session mode:** Development; NPC1 protected HPM application control source implemented and corrected push RTL regression PASS. Prior scheduler and NAP1 bulk local replay owner-reported PASS; new HPM local replay pending.  
+**Session mode:** Development; Option A Python host runtime implemented and real HPM/DDR RTL co-simulation PASS. Owner reports all prior targeted local suites PASS, including NPC1; new host runtime local replay pending.  
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95) open, draft, unmerged. Preserve earlier PRs #93/#94.  
-**Inspected HEAD / last functional revision:** `87ed5774cd985f3ba6e0da228f9d149f08e67804` (parent of this checkpoint).  
-**Current milestone:** M08.5.3 — performance-oriented memory hierarchy and scheduler; resident scheduler, NAP1 bulk transport and NPC1 source HPM composition verified at the stated source boundaries; provider/host/native integration outstanding.  
+**Inspected HEAD / last functional revision:** `37b04403b25adece57f5348574ff78b2aed33a1f` (parent of this checkpoint).  
+**Current milestone:** M08.5.3 — performance-oriented memory hierarchy and scheduler; resident scheduler, NAP1 bulk, NPC1 HPM and serialized host runtime verified at stated source boundaries; application-specific provider and native integration outstanding.  
 **Next milestone:** M08.5.4 — physical Option A Track A, after M08.5.3 acceptance.
 
 ### Objective and completed work
 
-Owner reports all prior local verification passed (including scheduler and bulk). New [NPC1 HPM wrapper](../rtl/m08/m08_application_hpm_control.v) reuses unchanged normal-master bridge, secure authority, retained AXI observers, [NAP1 bulk engine](../rtl/m08/m08_application_bulk_transport.v) and resident scheduler. New [application CSR endpoint](../rtl/m08/m08_application_control.v) exposes identity/version/geometry/window, staged frame plus atomic admission/tick launch, tagged result, STOP and AXI counters. Default-disabled; only secure qualification/ARM can activate the static exact-layout one-shot generation. No normal register changes lease/base or clears quarantine. Actual tests use synthetic masters/base, DDR BFM and same bus for both observer cuts; they are not proof of native route, Linux ownership or global drain. First two implementation revisions failed a STOP-response assertion after numerical parity. Missing application-fault-to-authority connection corrected in `8e0867a844fb4097aacb0aafbb9f4a6b9775ced4`; STOP assertion corrected in final revision, with explicit authority-loss checks. See [technical record](../docs/M08_5_3_APPLICATION_HPM_CONTROL_2026_12_09.md).
+New [host runtime](../src/neuromorphic_accelerator_v1/m08_application_host.py) validates actual signed24 weights and full-decay deployment parameters, discovers NPC1 identity/geometry/window, stages NAP1 pages, submits one admission and 26 tick commands, verifies exact committed tokens, page integrity/count continuity and transfer counters, and accumulates next readout currents solely from actual device-returned prior hidden spikes. Optional trace, first-argmax decode, consecutive fresh frames, terminal quarantine without retry. Explicit bounded backend, exclusive ownership, publish/acquire synchronization contract; no physical MMIO/ARM/release. New [test RPC](../rtl/m08/tb_m08_application_host_rpc.sv) and [regression](../tests/test_m08_application_host.py) connect actual Python host to unchanged HPM, NAP1 and resident RTL with synthetic DDR. Independent frozen scalar and compact oracles verify all ticks. See [technical record](../docs/M08_5_3_APPLICATION_HOST_RUNTIME_2026_12_09.md).
 
 ### Verification and acceptance
 
@@ -26,33 +26,34 @@ Owner reports all prior local verification passed (including scheduler and bulk)
 | M08.5.2 | `5522cbcc1c718ef4d02488d0f1d98ffaf286a692` | 18/18 CI PASS, owner reported local PASS | Original trained model/pixels remain unconfirmed |
 | Resident scheduler | `ea66d6be5e4e1117e11dc33b1f85b2fdae53687e`; docs `dc218a0a73392cc81b2a6eb1bc62b197330f7470` | Both 18/18 CI PASS; owner-reported local PASS; 312 ticks, 113,776 updates, 58 negatives | Native RAM mapping not verified |
 | Bulk transport | `0f44cade53315a9177469e69616d9d3b8b8c1482`; docs `b36084708923d4ac3883c75eb900bc04b2fe8a9e` | Both 18/18 CI PASS; owner-reported local PASS; four synthetic frames, 104 ticks, 29,536 updates, 27 negatives plus default deny | Native and physical not run |
-| NPC1 source / real RTL | `87ed5774cd985f3ba6e0da228f9d149f08e67804`, [push job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48344601467/job/148448089473), [PR job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48344720854/job/148448515501) | PASS at observed push boundary — three synthetic frames, 78 ticks, 28,444 updates, 81 commands, 4,240 reads, 2,052 writes, 1,610,752 simulated AXI bytes, 15 negative cases plus disabled test. Both real RTL job logs confirm all three new tests passed; both M08 suites ran 921 tests (920 passed, one inherited cross-assembly skip). | Native route/provider and host runtime pending |
-| GitHub Actions | Final HPM functional revision above | 18/18 workflows completed successfully; earlier failed revisions retained | Verify any remaining CI and docs-head status |
-| Owner-local | New HPM regression | PENDING; prior scheduler/bulk accepted on owner report, no raw owner logs supplied | Run targeted suite below |
+| NPC1 HPM | `87ed5774cd985f3ba6e0da228f9d149f08e67804`; docs `82f693b92599a370b7ad94baf2c61721e8bad322` | Both 18/18 CI PASS; owner-reported local PASS; 78 ticks, 28,444 updates, 15 negative cases plus disabled test | Native/provider not established |
+| Host runtime / real RTL | `37b04403b25adece57f5348574ff78b2aed33a1f`, [push job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48346239222/job/148453987634), [PR job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48346260386/job/148454066974) | Both actual logs PASS; four new tests, three synthetic frames, 78 ticks, 28,444 updates, 81 commands, 25,800 prior-hidden spike deliveries, 1,610,752 simulated AXI bytes; 17 terminal fault scenarios and local validation; both full M08 suites 925 tests (924 pass, one inherited cross-assembly skip) | Real backend/provider, trained model, native pending |
+| GitHub Actions | Host functional revision above | 16/18 workflows completed successfully; 2 not yet confirmed successful | Check remaining CI and docs-head status |
+| Owner-local | New host regression | PENDING; prior NPC1 reported PASS, no raw logs supplied | Run targeted suite below |
 | Native build/route | [Accepted Test4 native](../docs/M08_5_TEST4_FULL_PHYSICAL_AUTHORIZATION_2026_12_02.md) | Accepted signed16 package only | New application native build NOT RUN |
 | Physical hardware | [Test4 acceptance](../docs/M08_5_TEST4_FULL_PHYSICAL_ACCEPTANCE_2026_12_02.md), owner revision `3aeead9e7f5a1ca0bb75a56ea39e73e33fb03afc` | ACCEPTED — protected single-use DDR workload, 75 commands, 25 captures, 512 checks (128 host input, 384 PL neural), 63,744 sentinel bytes | No physical application or new image authority |
 | Application / measurement | [Comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) | Synthetic parity only; no original population accuracy, measured speed, physical DDR traffic, resources or energy | M08.7 |
 
 ### Outstanding issues and do-not-repeat constraints
 
-- Original frozen model and pinned population remain unconfirmed; no retraining, regeneration, official TEST or frozen twin edits. Track B synthetic geometry is not trained Track B.
-- NPC1 uses the real existing HPM master filters and secure endpoint at the source simulation boundary; actual trusted provider/image/route, allocation/exclusive ownership, cache barriers and physically observed HP cut are not established. No reuse of old Test4 authorization for a new image or layout. Static pool base/masks default disabled. No release/free/rearm, no physical drain proof. STOP acknowledgment can precede terminal quarantine; no automatic retry.
-- General signed24 path remains separate. Native RAM mapping, timing and lane selection unverified; fixed 256B transfer baseline not yet packed or measured on board.
-- Preserve original Test4 and consumed guard; do not repeat Tests 1–4 or rebuild accepted Test4 just to resume. Follow [AGENTS.md](../AGENTS.md) for any new reviewed package and bounded cold supervised one-shot flow. No merge or branch change.
+- Original frozen trained model/pinned population remain unconfirmed; no retraining, regeneration, official TEST or frozen twin edits. Track B synthetic geometry is not trained Track B.
+- Host backend is a contract, not actual physical driver; RPC is simulation only. No physical cache-maintenance, allocation/ownership or authenticated provider implementation established. NPC1 static base/masks default disabled; actual secure qualification, route/image, allocation and physically observed HP cut must be verified for a new package. No inherited Test4 authorization. No release/free/rearm or global drain claim.
+- General signed24 path remains separate. Native memory mapping/timing/lane selection unverified; fixed 256B transfers not yet packed or measured on board.
+- Preserve original Test4 and consumed guard. Do not repeat Tests 1–4 or rebuild accepted Test4 solely to resume. Follow [AGENTS.md](../AGENTS.md) for new reviewed package and bounded cold supervised one-shot workflow. No merge or branch change.
 
 ### Next concrete development task
 
-**Goal:** implement a bounded, serialized Option A host application runtime against NPC1/NAP1, then bind it to a distinct application-specific trusted provider and exact native integration. Do not authorize physical work based only on source tests.
+**Goal:** implement a distinct application-specific trusted provider and bounded actual host execution backend for NPC1/NAP1; source verification before native build.
 
-**Relevant files:** [NPC1 CSR](../rtl/m08/m08_application_control.v), [HPM wrapper](../rtl/m08/m08_application_hpm_control.v), [HPM regression](../tests/test_m08_application_hpm_control.py), [NAP1 codec](../src/neuromorphic_accelerator_v1/m08_application_bulk_format.py), [technical record](../docs/M08_5_3_APPLICATION_HPM_CONTROL_2026_12_09.md), [bounded provider](../firmware/tfa2025_2/m085_bounded_provider.h), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md).
+**Relevant files:** [host runtime](../src/neuromorphic_accelerator_v1/m08_application_host.py), [NPC1 HPM](../rtl/m08/m08_application_hpm_control.v), [NAP1 codec](../src/neuromorphic_accelerator_v1/m08_application_bulk_format.py), [host test](../tests/test_m08_application_host.py), [bounded provider](../firmware/tfa2025_2/m085_bounded_provider.h), [technical record](../docs/M08_5_3_APPLICATION_HOST_RUNTIME_2026_12_09.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md).
 
-**Implementation/verification sequence:** verify exact CI and owner local targeted suite. Implement host-side strict identity/geometry/window discovery, serialized frame admission and tick execution, input staging and explicit memory barrier backend contract, token and result validation, actual previous hidden spike accumulation and readout; on uncertain write, timeout or unexpected token enter terminal state rather than retry. Test synthetic host runtime with independent numerical oracle and malformed/fault backend, then bind it to actual protected processor/provider path with reviewed new image identity, exact allocation and memory ownership. Inspect original Test4 Linux provider/firmware, not reuse its authorization. Keep native/physical gate closed until all prerequisites are verified.
+**Implementation/verification sequence:** verify exact CI and owner local targeted suite. Inspect actual Test4 static owner, firmware provider and route/lifecycle sources; design distinct versioned application image/geometry/layout identity binding, exact reserved window, trusted exclusive command and buffer ownership, explicit cache and memory ordering, bounded operations, sticky quarantine/no retry and retained allocation. Do not simply repurpose prior Test4 authorization or use raw unprivileged MMIO. Decide implementation of actual processor execution path (C/kernel or another reviewed bounded integration) against the verified Python reference, with independent host/RTL parity and negative tests. Source review provider and route wiring, then prepare native package and review timing/DRC/ownership before physical release. Retain prior evidence and frozen twin.
 
-**Acceptance / stop condition:** no advancement on unresolved new source/local failures. Host code must implement real workload semantics without golden output injection, with explicit ownership/barrier and sticky fault contract; source and native/physical claims kept separate. Before native build, review actual provider/control wiring and exact allocation. No Test4 replay.
+**Acceptance / stop condition:** no advancement on failed local/source checks. Provider must establish explicit reviewed application package/owner/lease binding and exact buffer bounds; no false proof of physical cache maintenance, drain or reuse. Native and physical gates remain separate.
 
 ### Owner-local verification
 
-Linux VS Code, real `iverilog` and `vvp` required. Prior scheduler and bulk tests already accepted locally; do not repeat them solely to resume.
+Linux VS Code, real `iverilog` and `vvp` required. Prior scheduler, bulk and HPM replay already accepted locally.
 
 ```bash
 cd ~/Git/Thesis
@@ -60,18 +61,18 @@ git status --short
 git branch --show-current
 # Confirm active branch and no conflicting local work before pulling:
 git pull --ff-only origin agent/neuromorphic-accelerator-v1-m08-matched-experiments
-git log -4 --oneline
+git log -2 --oneline
 cd Neuromorphic_Accelerator/v1
 export PYTHONDONTWRITEBYTECODE=1
 command -v iverilog && command -v vvp
-python3 -m unittest discover -s tests -p 'test_m08_application_hpm_control.py' -v
+python3 -m unittest discover -s tests -p 'test_m08_application_host.py' -v
 ```
 
-Expected three tests OK; two `M08_APPLICATION_HPM_PARITY_PASS` markers, `M08_APPLICATION_HPM_NEGATIVE_PASS cases=15`, `M08_APPLICATION_HPM_DISABLED_PASS`. Stop on failure, preserve output. No Vivado or board commands.
+Expected four tests OK, two `M08_APPLICATION_HOST_REAL_RTL_PASS` markers, `M08_APPLICATION_HOST_TERMINAL_PASS cases=17`, `M08_APPLICATION_HOST_VALIDATION_PASS`. Stop on failure and preserve output. No Vivado or board commands.
 
 ### References for resumption
 
-[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [technical record](../docs/M08_5_3_APPLICATION_HPM_CONTROL_2026_12_09.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md), [stable continuation prompt](../development/templates/CONTINUATION_PROMPT.md). Prior NAP1 checkpoint at `b36084708923d4ac3883c75eb900bc04b2fe8a9e`; preserve stable historical navigation below.
+[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [technical record](../docs/M08_5_3_APPLICATION_HOST_RUNTIME_2026_12_09.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md), [stable continuation prompt](../development/templates/CONTINUATION_PROMPT.md). Prior HPM checkpoint at `82f693b92599a370b7ad94baf2c61721e8bad322`; preserve stable historical navigation below.
 
 ## Accepted engineering foundations
 
