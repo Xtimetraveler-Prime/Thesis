@@ -316,7 +316,7 @@ module m08_application_hpm_control #(
     ) authority(
         .clk(clk),.retention_resetn(retention_resetn),.operational_resetn(resetn),.publication_seen(publication_seen),
         .startup_ready(startup_ready),.startup_qualify(startup_qualify),
-        .source_quiet(source_observer_quiet),.source_fault(source_observer_fault),
+        .source_quiet(source_observer_quiet),.source_fault(fault),
         .source_counts(source_observer_counts),.downstream_quiet(hp_quiet),
         .downstream_fault(hp_fault),.downstream_counts(hp_counts),
         .active_generation(active_generation),.authority_live(authority_live),
