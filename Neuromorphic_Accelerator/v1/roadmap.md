@@ -1,8 +1,8 @@
 # Neuromorphic Accelerator v1 — research roadmap
 
-**Updated:** 2026-12-03 (America/Denver)  
-**Current gate:** M08.5.2 — workload-specialized neural execution  
-**Next gate:** M08.5.3 — performance-oriented memory hierarchy and scheduler
+**Updated:** 2026-12-09 (America/Denver)  
+**Current gate:** M08.5.3 — performance-oriented memory hierarchy and scheduler  
+**Next gate:** M08.5.4 — physical Option A Track A
 
 This is the authoritative current research plan, not a chronological lab notebook. Read the [architecture and comparison contract](docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) for terminology and design decisions and the [development history and handoff index](history_and_handoff/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md) for implementation details, original evidence, troubleshooting and resumption instructions. Dated records are historical unless the current roadmap explicitly identifies them as active.
 
@@ -61,8 +61,8 @@ The protected DDR-backed signed16 Test4 is accepted. The remaining M08.5 work ex
 | Sub-milestone | Deliverable / acceptance | Status |
 | --- | --- | --- |
 | M08.5.1 | Shared PC numerical model and exact frozen twin reference semantics; host-current/event-indexed parity | Source CI PASS; original trained checkpoint comparison not separately confirmed |
-| M08.5.2 | General signed24 RTL reference plus exact workload-specialized neural profile; compare arithmetic, emitted spikes and state/readout; assess lane/pipeline candidates | General RTL CI and owner-local PASS; specialization PC/real RTL CI PASS; owner-local replay pending / ACTIVE |
-| M08.5.3 | Performance-oriented memory hierarchy and scheduler; protected DDR transport, variable geometry, partial pages, live prior-tick spikes, validated current ingress and native integration | Planned |
+| M08.5.2 | General signed24 RTL reference plus exact workload-specialized neural profile; compare arithmetic, emitted spikes and state/readout; assess lane/pipeline candidates | Complete (source): general and specialized real RTL CI PASS, owner reports local PASS |
+| M08.5.3 | Performance-oriented memory hierarchy and scheduler; protected DDR transport, variable geometry, partial pages, live prior-tick spikes, validated current ingress and native integration | ACTIVE — resident scheduler real RTL PASS; owner-local replay and application transport/native integration pending |
 | M08.5.4 | Physical Option A Track A; frozen model, per-tick and readout parity; support optimized residency where safe | Planned |
 | M08.5.5 | Physical Option A Track B; larger network, bounded allocation and frame reset, original matched validation population | Planned |
 
@@ -90,11 +90,12 @@ M08.5 and combined M08.6–7 remain the two broad parent acceptance gates. Sub-m
 | M08.5 Test4 physical DDR | Same original fixture, protected single-use session, 75 commands / 25 captures, 512 exact checks (128 host input, 384 PL neural), 63,744 sentinel bytes |
 | M08.5.1 PC application model | Independent general signed24 numerical model and synthetic full Track A differential |
 | M08.5.2 general RTL | 252 pages / 1,764 neuron updates against independent twin scalar reference; synthetic 26-tick trace, malformed/overlap rejection; 18/18 CI, owner reports local phase passed |
-| M08.5.2 specialized RTL | Three synthetic Track A frames plus signed64 stress; 104 ticks / 4,368 lane updates, 17 tile fault cases, actual Icarus differential against unchanged general RTL and frozen oracle; [source record](docs/M08_5_2_FULL_DECAY_SOURCE_2026_12_03.md); owner-local replay pending |
+| M08.5.2 specialized RTL | Three synthetic Track A frames plus signed64 stress; 104 ticks / 4,368 lane updates, 17 tile fault cases, actual Icarus differential against unchanged general RTL and frozen oracle; [source record](docs/M08_5_2_FULL_DECAY_SOURCE_2026_12_03.md); owner reports local PASS Dec 9 |
+| M08.5.3 resident scheduler | 42/1010-neuron synthetic geometries, 3/8/16 lanes, trace on/off, 312 ticks / 113,776 updates, 58 fault cases; real Icarus PASS; [technical record](docs/M08_5_3_RESIDENT_SCHEDULER_2026_12_09.md); local replay pending |
 
 Test4 originals must not be repeated. No physical MNIST, native optimized profile, measured DDR traffic, new native application synthesis/route, global drain proof or general safe warm reuse has been established for this accelerator. The general RTL is the baseline, not an optimized final implementation.
 
-**Next development action:** verify the new M08.5.2 specialized source checkpoint locally and review exact functional CI, then move to M08.5.3 whole-tick scheduling, validated ingress and memory hierarchy. Evaluate architecture candidates before committing to a lane count or memory organization. See [current handoff](history_and_handoff/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md#current-handoff).
+**Next development action:** verify the M08.5.3 resident scheduler locally and review exact CI; develop a versioned bounded Option A application transfer/command adapter preserving whole-tick publication, protected transport and live prior-spike readback. Evaluate native banking and lane candidates before physical selection. See [current handoff](history_and_handoff/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md#current-handoff).
 
 ## 6. Documentation and working method
 

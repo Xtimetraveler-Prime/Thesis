@@ -6,71 +6,70 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 ## Current handoff
 
-**As of:** 2026-12-03, America/Denver.  
-**Session mode:** Development; specialized source increment implemented and actual real RTL CI passed. Owner-local targeted verification and any outstanding functional CI status remain to be checked before transition.  
+**As of:** 2026-12-09, America/Denver.  
+**Session mode:** Development; resident-state scheduler increment implemented and real RTL CI passed. Owner-local new regression pending.  
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95) open, draft, unmerged. Preserve earlier PRs #93/#94.  
-**Inspected HEAD / last functional revision:** `5522cbcc1c718ef4d02488d0f1d98ffaf286a692` (parent of this checkpoint).  
-**Current milestone:** M08.5.2 — workload-specialized neural execution; general and specialized PC/RTL source verified in actual Icarus CI, specialized owner-local replay pending.  
-**Next milestone:** M08.5.3 — performance-oriented memory hierarchy and scheduler, after reviewing this checkpoint's verification.
+**Inspected HEAD / last functional revision:** `ea66d6be5e4e1117e11dc33b1f85b2fdae53687e` (parent of this checkpoint).  
+**Current milestone:** M08.5.3 — performance-oriented memory hierarchy and scheduler; resident double-bank source scheduler PASS, protected application transport and native integration outstanding.  
+**Next milestone:** M08.5.4 — physical Option A Track A, after M08.5.3 acceptance.
 
 ### Objective and completed work
 
-The owner-approved direction is a performance-first accelerator, not a new Loihi emulator. The [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) defines the frozen workloads and general/specialized execution. This increment adds the [full-decay PC model](../src/neuromorphic_accelerator_v1/m08_application_full_decay.py) and [parameterized parallel RTL tile](../rtl/m08/m08_application_full_decay_tile.v) with actual fresh neuron-record admission, signed64 input, exact signed24 observable voltage and strict role-specific threshold, frame/tick identity, retained five-bit counts, sticky fault and atomic tile publication. The tile needs no previous voltage/current fetch. Six seven-lane tiles were simulated, not selected as final physical geometry. The testbench derives readout currents from actual prior specialized RTL spikes and separately compares unchanged general arithmetic and independent frozen scalar/compact oracle. The general signed24 page engine and accepted signed16 physical baselines are unchanged. See [technical record](../docs/M08_5_2_FULL_DECAY_SOURCE_2026_12_03.md) for architecture tradeoffs, tests and limits.
+Owner reported M08.5.2 local PASS on Dec 9; prior specialization functional and docs revisions had 18/18 CI success each. M08.5.2 is complete at its source boundary; no original trained model or native/physical inference claim. New [resident scheduler](../rtl/m08/m08_application_resident_scheduler.v) shares a configurable LANES-wide datapath across ordered groups, validates actual fresh profile records and signed64 current ingress identity/geometry, retains six live bits per neuron in double banks, optionally retains trace, and atomically publishes a whole-tick snapshot only after the last valid group. Synchronous reads use committed bank/tag; same-edge commit reads return old tag. Fault quarantines partial work, last committed snapshot stays available for diagnosis. Track A and larger synthetic Track B geometries exercised. The general page engine and prior specialized tile remain unchanged; this scheduler is specialized only, re-expresses the small combinational equations because the prior tile owns local counters. No prior voltage load, no mandatory per-tick DDR state traffic. See [technical record](../docs/M08_5_3_RESIDENT_SCHEDULER_2026_12_09.md) for scope, protocol, logical storage and verification.
 
 ### Verification and acceptance
 
 | Boundary | Revision / run / original reference | Actual status and scope | Outstanding work |
 | --- | --- | --- | --- |
-| PC/source | `5522cbcc1c718ef4d02488d0f1d98ffaf286a692`, [actual PR job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/47137514609/job/144363576418) | PASS — scalar extremes/admission and three synthetic Track A frames, both host and event CSR modes, independent general/compact oracle comparison | Original trained model/pixel comparison remains unconfirmed |
-| Actual RTL simulation | Same PR job and [push job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/47137490343/job/144363479648), real Icarus 12.0 | PASS — 104 ticks, 4,368 lane updates, 17 negative cases, comparison to general RTL and independent oracle; three synthetic frames plus wide-current stress; both jobs 910 tests, one unrelated AArch64 cross-toolchain skip | Global scheduler, partial tile geometry, protected ingress and native implementation not yet integrated |
-| GitHub Actions | Functional revision above | 18/18 workflows completed successfully; 0 not yet confirmed successful at checkpoint; both real RTL jobs completed successfully with logs independently read | Verify remaining workflows if any and actual docs-head status separately |
-| Owner-local | General baseline `55e15f64eaa930732256e3d8d8b001cdc5fb3c5a` | OWNER REPORTED PASS for general phase; new specialization replay PENDING | Run only new targeted suite below; original trained model parity is separate |
-| Native build / route | [Accepted Test4 original](../docs/M08_5_TEST4_FULL_PHYSICAL_ACCEPTANCE_2026_12_02.md) and [native acceptance](../docs/M08_5_TEST4_FULL_PHYSICAL_AUTHORIZATION_2026_12_02.md) | ACCEPTED — original signed16 package only | Application native build NOT RUN |
-| Physical hardware | [Test4 acceptance](../docs/M08_5_TEST4_FULL_PHYSICAL_ACCEPTANCE_2026_12_02.md), owner revision `3aeead9e7f5a1ca0bb75a56ea39e73e33fb03afc` | ACCEPTED — protected single-use DDR workload, 75 commands, 25 captures, 512 exact checks (128 host input, 384 PL neural), 63,744 sentinel bytes | Physical application inference NOT RUN; no new image release |
-| Application / measurement | [Comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) | Synthetic parity only; no actual MNIST population accuracy, timing, throughput, measured traffic, resources or energy | M08.7 comparison |
+| Prior M08.5.2 | `5522cbcc1c718ef4d02488d0f1d98ffaf286a692`; docs `82216a013cde6a3a3dc63a57dd81eeeb8f2b1c83` | 18/18 each CI PASS, owner reported local PASS, raw log not supplied | Original trained checkpoint/pixels remain unconfirmed |
+| PC/source | `ea66d6be5e4e1117e11dc33b1f85b2fdae53687e`, [actual push RTL job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48335333461/job/148414695859) and [PR RTL job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48335353652/job/148414771779) | PASS — independent frozen scalar and Track A compact oracle vectors; specialized PC counts | Actual original trained inputs not used |
+| Actual RTL simulation | Same jobs, real Icarus 12.0, actual logs independently read | PASS — three configurations, 12 synthetic/stress frames, 312 ticks, 113,776 neuron updates, 8,736 groups, 58 negative cases; both M08 suites 913 tests, one unrelated AArch64 cross-toolchain skip | No native RAM mapping, transport, general profile scheduler or physical test |
+| GitHub Actions | Functional revision above | 18/18 workflows completed successfully; both real RTL jobs passed | Verify remaining workflows if any and docs-head CI separately |
+| Owner-local | New scheduler regression | PENDING | Run only targeted suite below |
+| Native build/route | [Accepted Test4 native](../docs/M08_5_TEST4_FULL_PHYSICAL_AUTHORIZATION_2026_12_02.md) | Accepted signed16 package only | New application native build NOT RUN |
+| Physical hardware | [Test4 acceptance](../docs/M08_5_TEST4_FULL_PHYSICAL_ACCEPTANCE_2026_12_02.md), owner revision `3aeead9e7f5a1ca0bb75a56ea39e73e33fb03afc` | ACCEPTED — protected single-use DDR workload, 75 commands, 25 captures, 512 checks (128 host input, 384 PL neural), 63,744 sentinel bytes | No physical application or new image authority |
+| Application / measurement | [Comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) | Synthetic parity only; no actual population accuracy, speed, measured traffic, resource use or energy | M08.7 |
 
 ### Outstanding issues and do-not-repeat constraints
 
-- Owner-local original checkpoint and matched TRAIN-derived pixel pool were not accessible here; the prior original-model command remains unconfirmed. Validate actual deployment parameters and weights using the existing pinned inputs when relevant; no retraining, official TEST, or regeneration. The specialized PC/RTL synthetic suite is independent of these files.
-- The tile admission uses actual fresh records, not authenticated deployment identity; epoch is local to the tile and reset, not a global secure lifecycle. Fault/commit is per tile, not whole-frame across tiles. No physical lane count, global tick scheduler, native timing or DDR layout selected. See [technical record](../docs/M08_5_2_FULL_DECAY_SOURCE_2026_12_03.md).
-- Preserve the accepted Test4 original and consumed guard. Do not repeat Physical Tests 1–4, rebuild Test4, or rerun a standalone preflight solely to resume. No new physical run needed here. Use the standing bounded authorization only under [AGENTS.md](../AGENTS.md) and a reviewed exact new-package/cold-session gate; no warm rearm, post-release debugger access, unsafe free or automatic retry. No merge or branch change.
+- Original trained model/pinned pixel pool remain owner-local and unconfirmed. No training, regeneration, official TEST or frozen twin edits. Current synthetic Track B geometry is not actual trained Track B.
+- Pulse command interface is not AXI and does not authenticate model or host-provided sums. No DDR authority, native banking/port mapping, actual resource/timing or physical warm reuse. General signed24 reference remains available but not integrated into the new scheduler. Geometry is an elaboration-time candidate, no final lane count. Faulted snapshot is diagnostic only; reset is logical, not physical rearm authority.
+- Preserve original Test4 and consumed guard. Do not repeat Tests 1–4, rebuild Test4 or perform another standalone preflight solely to resume. New native/physical work requires exact new package/route/ownership review and bounded cold one-shot workflow in [AGENTS.md](../AGENTS.md); no automatic retry, post-release debugger access or unsafe allocation release. No merge or branch change.
 
 ### Next concrete development task
 
-**Goal:** verify the specialization checkpoint, then develop the M08.5.3 source scheduler/memory hierarchy for live prior-tick spikes and validated current ingress, if verification is clean.
+**Goal:** after new scheduler replay, implement the versioned bounded application transfer/command adapter for Option A, retaining global snapshot semantics and minimizing per-group host MMIO. 
 
-**Relevant files:** [specialized RTL tile](../rtl/m08/m08_application_full_decay_tile.v), [general page RTL](../rtl/m08/m08_application_page24.v), [specialized regression](../tests/test_m08_application_full_decay.py), [technical record](../docs/M08_5_2_FULL_DECAY_SOURCE_2026_12_03.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) and [roadmap](../roadmap.md).
+**Relevant files:** [resident scheduler](../rtl/m08/m08_application_resident_scheduler.v), [regression](../tests/test_m08_application_resident_scheduler.py), [technical record](../docs/M08_5_3_RESIDENT_SCHEDULER_2026_12_09.md), [retained page transport](../rtl/m08/m08_m085_axi128_retained_page_engine.v), [secure authority](../rtl/m08/m08_m085_secure_authority.v), [accepted Test4](../docs/M08_5_TEST4_FULL_PHYSICAL_ACCEPTANCE_2026_12_02.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md).
 
-**Implementation/verification sequence:** inspect exact functional CI and owner-local result; resolve any failures before advancing. After M08.5.2 source acceptance, develop a coherent scheduler increment for whole-tick admission/commit barriers and actual emitted-spike routing, including partial tiles/variable geometry, reset/epoch, malformed ingress and tile fault propagation. Keep counters and previous/current bitmaps on chip where beneficial, distinguish trace storage from live state, and preserve the general path. Reuse protected DDR transport and ownership only under validated bounds and appropriate later native integration; no automatic board launch. Do not impose seven-lane geometry or unnecessary per-tick state transfers on fast mode. Verify actual deployment admission before physical application use. Compare against independent scalar and existing general/specialized models.
+**Implementation/verification sequence:** check exact CI and local targeted result. Define distinct versioned application transfer records with bounded group/frame/tick/profile identity, exact byte count and padding; support multi-record admission and bulk current staging where needed (16 fresh 32B records exceed a 256B transport page). Design host-side readback/ingress from actual committed prior spikes, not precomputed future outputs. Reuse reviewed protected transport and authority only after checking exact bounds, ownership and outstanding obligations; no arbitrary caller DDR addresses, no forced state paging. Exercise real protocol, malformed/stale records, late faults, abort/publication and end-to-end synthetic parity before any new native build. Keep general path and accepted signed16 originals unchanged. Avoid treating a 64KiB Test4 pool as generic application authorization.
 
-**Acceptance / stop condition:** no progression on any failed specialization regression or unresolved CI failure; owner-local new-suite replay with actual Icarus marker. For the next scheduler increment require actual prior-tick routing, complete atomic publication/no partial commit on fault, exact numerical parity, and relevant negative tests. No native or physical performance claims from source.
+**Acceptance / stop condition:** no progression on failed scheduler replay or unresolved CI failure. Adapter must demonstrate complete verified ingress and tagged committed readback, real RTL bus/command parity, fault containment and bounded address/layout checks. Native/physical gates remain distinct.
 
 ### Owner-local verification
 
-Linux VS Code, real `iverilog` and `vvp` required. Only the new targeted suite is requested now.
+Linux VS Code, real `iverilog` and `vvp` required. No repeat of accepted M08.5.2, native or board runs requested.
 
 ```bash
 cd ~/Git/Thesis
 git status --short
 git branch --show-current
-# Confirm active branch above and no conflicting changes before pulling:
+# Confirm active branch and no conflicting local work before pulling:
 git pull --ff-only origin agent/neuromorphic-accelerator-v1-m08-matched-experiments
-git log -1 --oneline
+git log -2 --oneline
 cd Neuromorphic_Accelerator/v1
 export PYTHONDONTWRITEBYTECODE=1
 command -v iverilog && command -v vvp
-python3 -m unittest discover -s tests -p 'test_m08_application_full_decay.py' -v
+python3 -m unittest discover -s tests -p 'test_m08_application_resident_scheduler.py' -v
 ```
 
-**Expected locally (observed independently in CI):** three tests OK, no skip, `M08_APPLICATION_FULL_DECAY_TILE_PASS frames=4 ticks=104 lane_updates=4368 negatives=17`. Stop on failure and preserve output; do not build or program hardware.
-
-The prior [original model command](../docs/M08_APPLICATION_PIVOT_2026_12_02.md) is optional when checking existing original inputs, not a prerequisite to replay the synthetic suite. It currently checks the general PC modes only, not specialized RTL; do not imply an original-trained specialization pass. Original files and local environment remain unconfirmed.
+**Expected locally (observed in CI):** three tests OK; markers `M08_APPLICATION_RESIDENT_SCHEDULER_PASS` for hidden/lanes/trace 32/8/1 (4368 updates, 624 groups, 20 negatives), 32/3/0 (4368, 1456, 18), 1000/16/1 (105040, 6656, 20). Each four frames/104 ticks. Stop on failure; preserve output. No Vivado or board commands. The [original model command](../docs/M08_APPLICATION_PIVOT_2026_12_02.md) is separate and not a prerequisite to the synthetic suite.
 
 ### References for resumption
 
-[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [technical record](../docs/M08_5_2_FULL_DECAY_SOURCE_2026_12_03.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md) and [stable continuation prompt](../development/templates/CONTINUATION_PROMPT.md). Earlier checkpoint is recoverable from Git at `a568f278121cc4c26ef85811c703ad7114950890`; no new competing handoff. Preserve stable historical navigation below.
+[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [technical record](../docs/M08_5_3_RESIDENT_SCHEDULER_2026_12_09.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md), [stable continuation prompt](../development/templates/CONTINUATION_PROMPT.md). Prior specialization checkpoint recoverable at `82216a013cde6a3a3dc63a57dd81eeeb8f2b1c83`; preserve stable historical navigation below.
 
 ## Accepted engineering foundations
 

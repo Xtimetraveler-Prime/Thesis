@@ -86,7 +86,19 @@ export PYTHONDONTWRITEBYTECODE=1
 command -v iverilog && command -v vvp
 python3 -m unittest discover -s tests -p 'test_m08_application_resident_scheduler.py' -v
 ```
-Three tests expected, no skip. Actual exact-head CI result to be recorded.
+Three tests expected, no skip. Actual exact functional CI results below.
 No new native/physical run, DDR authority, AXI ingress, real memory mapping
 or performance measurement. Next connect a bounded versioned application
 transport and validate memory ownership/layout before any new native image.
+
+## Observed verification
+
+Functional revision `ea66d6be5e4e1117e11dc33b1f85b2fdae53687e` actual real Icarus 12.0 [push job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48335333461/job/148414695859) and [PR job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48335353652/job/148414771779) logs both confirm all three new tests OK and identical markers:
+
+```text
+M08_APPLICATION_RESIDENT_SCHEDULER_PASS hidden=32 lanes=8 trace=1 frames=4 ticks=104 updates=4368 groups=624 negatives=20
+M08_APPLICATION_RESIDENT_SCHEDULER_PASS hidden=32 lanes=3 trace=0 frames=4 ticks=104 updates=4368 groups=1456 negatives=18
+M08_APPLICATION_RESIDENT_SCHEDULER_PASS hidden=1000 lanes=16 trace=1 frames=4 ticks=104 updates=105040 groups=6656 negatives=20
+```
+
+Total 312 ticks, 113,776 updates, 8,736 group commits to scratch, 58 negative cases. Both M08 jobs ran 913 tests (912 passed, one inherited AArch64 cross-assembly skip). 18/18 workflows completed successfully. No new RTL skips. Owner-local pending. Actual trained inputs, AXI/DDR, native timing/resource/physical performance NOT RUN/MEASURED.
