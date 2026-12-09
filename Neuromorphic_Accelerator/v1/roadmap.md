@@ -62,7 +62,7 @@ The protected DDR-backed signed16 Test4 is accepted. The remaining M08.5 work ex
 | --- | --- | --- |
 | M08.5.1 | Shared PC numerical model and exact frozen twin reference semantics; host-current/event-indexed parity | Source CI PASS; original trained checkpoint comparison not separately confirmed |
 | M08.5.2 | General signed24 RTL reference plus exact workload-specialized neural profile; compare arithmetic, emitted spikes and state/readout; assess lane/pipeline candidates | Complete (source): general and specialized real RTL CI PASS, owner reports local PASS |
-| M08.5.3 | Performance-oriented memory hierarchy and scheduler; protected DDR transport, variable geometry, partial pages, live prior-tick spikes, validated current ingress and native integration | ACTIVE — resident scheduler and NAP1 bulk AXI composition real RTL PASS; owner-local replay, protected control/provider and native integration pending |
+| M08.5.3 | Performance-oriented memory hierarchy and scheduler; protected DDR transport, variable geometry, partial pages, live prior-tick spikes, validated current ingress and native integration | ACTIVE — scheduler and NAP1 bulk owner-local PASS; NPC1 protected HPM source RTL PASS (observed push); new local replay, host runtime/provider and native integration pending |
 | M08.5.4 | Physical Option A Track A; frozen model, per-tick and readout parity; support optimized residency where safe | Planned |
 | M08.5.5 | Physical Option A Track B; larger network, bounded allocation and frame reset, original matched validation population | Planned |
 
@@ -91,12 +91,13 @@ M08.5 and combined M08.6–7 remain the two broad parent acceptance gates. Sub-m
 | M08.5.1 PC application model | Independent general signed24 numerical model and synthetic full Track A differential |
 | M08.5.2 general RTL | 252 pages / 1,764 neuron updates against independent twin scalar reference; synthetic 26-tick trace, malformed/overlap rejection; 18/18 CI, owner reports local phase passed |
 | M08.5.2 specialized RTL | Three synthetic Track A frames plus signed64 stress; 104 ticks / 4,368 lane updates, 17 tile fault cases, actual Icarus differential against unchanged general RTL and frozen oracle; [source record](docs/M08_5_2_FULL_DECAY_SOURCE_2026_12_03.md); owner reports local PASS Dec 9 |
-| M08.5.3 resident scheduler | 42/1010-neuron synthetic geometries, 3/8/16 lanes, trace on/off, 312 ticks / 113,776 updates, 58 fault cases; real Icarus PASS; [technical record](docs/M08_5_3_RESIDENT_SCHEDULER_2026_12_09.md); local replay unconfirmed |
-| M08.5.3 bulk transport | Four synthetic frames, 104 ticks / 29,536 updates, 108 frame/tick commands, 27 negative cases plus default deny; real retained AXI + resident scheduler Icarus PASS; [technical record](docs/M08_5_3_BULK_APPLICATION_TRANSPORT_2026_12_09.md); no physical DDR or protected control claim |
+| M08.5.3 resident scheduler | 42/1010-neuron synthetic geometries, 3/8/16 lanes, trace on/off, 312 ticks / 113,776 updates, 58 fault cases; real Icarus PASS; [technical record](docs/M08_5_3_RESIDENT_SCHEDULER_2026_12_09.md); owner-reported local PASS |
+| M08.5.3 bulk transport | Four synthetic frames, 104 ticks / 29,536 updates, 108 frame/tick commands, 27 negative cases plus default deny; real retained AXI + resident scheduler Icarus PASS; [technical record](docs/M08_5_3_BULK_APPLICATION_TRANSPORT_2026_12_09.md); owner-reported local PASS, no physical DDR claim |
+| M08.5.3 NPC1 HPM control | Three synthetic frames, 78 ticks / 28,444 updates, 81 commands, 15 negative cases plus default deny; real HPM + retained AXI Icarus PASS (push); [technical record](docs/M08_5_3_APPLICATION_HPM_CONTROL_2026_12_09.md); physical ownership/provider not established |
 
 Test4 originals must not be repeated. No physical MNIST, native optimized profile, measured DDR traffic, new native application synthesis/route, global drain proof or general safe warm reuse has been established for this accelerator. The general RTL is the baseline, not an optimized final implementation.
 
-**Next development action:** verify the M08.5.3 NAP1 bulk adapter locally and review exact CI; integrate the versioned protected application control/owner interface and host staging/readback path. Evaluate native banking and lane candidates before physical selection. See [current handoff](history_and_handoff/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md#current-handoff).
+**Next development action:** verify NPC1 HPM source locally and review exact CI; implement serialized host application runtime against the NAP1 codec and NPC1 registers, then review the distinct application provider and native integration. See [current handoff](history_and_handoff/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md#current-handoff).
 
 ## 6. Documentation and working method
 

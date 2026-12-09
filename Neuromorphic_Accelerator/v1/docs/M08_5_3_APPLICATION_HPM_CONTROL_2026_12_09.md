@@ -60,5 +60,22 @@ oracle, exact AXI addresses and counts, matching observed cuts (same
 synthetic bus in simulation), malformed/unauthorized normal command
 paths, pre-arm denial, STOP/revoke/reset with outstanding AR and late
 readback fault. Synthetic master IDs and base only, not KV260 values.
-Actual CI status to be recorded. No native or physical operation.
+Actual CI results below. No native or physical operation.
 Host application runtime, new provider and physical integration remain next.
+
+## Initial failure and correction
+
+Initial revision `72b26351851f431272dc320205b3269e6244ffdc` and follow-up `8e0867a844fb4097aacb0aafbb9f4a6b9775ced4` preserved failed CI: Track A numerical parity marker and Track B positive/default-disabled tests passed, but Track A negative suite expected DECERR for STOP and saw OKAY (B response at 0xa4000028). See [first push failure](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48344181673/job/148446587545) and [follow-up failure](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48344270255/job/148446909499). During source review the application fault wire was connected to secure authority source_fault in 8e0867a; final 87ed577 corrects STOP acknowledgment expectation and strengthens quarantine checks with authority_live denial. Valid STOP is acknowledged before engine fault latches; no retry or further work authorized. A terminal response alone is not a drain/release receipt.
+
+## Observed verification
+
+Functional revision `87ed5774cd985f3ba6e0da228f9d149f08e67804`: [push real RTL job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48344601467/job/148448089473), [PR real RTL job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48344720854/job/148448515501). Both real RTL job logs confirm all three new tests passed; both M08 suites ran 921 tests (920 passed, one inherited cross-assembly skip). 18/18 workflows completed successfully.
+
+```text
+M08_APPLICATION_HPM_DISABLED_PASS
+M08_APPLICATION_HPM_PARITY_PASS hidden=32 lanes=8 trace=1 frames=2 ticks=52 updates=2184 commands=54 reads=658 writes=324 bytes=251392
+M08_APPLICATION_HPM_NEGATIVE_PASS cases=15
+M08_APPLICATION_HPM_PARITY_PASS hidden=1000 lanes=16 trace=0 frames=1 ticks=26 updates=26260 commands=27 reads=3582 writes=1728 bytes=1359360
+```
+
+Total positive simulation 3 frames / 78 ticks / 28,444 updates / 81 commands / 4,240 reads / 2,052 writes / 1,610,752 AXI bytes. These are BFM counts, not board traffic or timing. Prior resident/bulk owner-local PASS reported; new HPM local pending. Provider, host runtime, native/physical integration and original trained input results not established.
