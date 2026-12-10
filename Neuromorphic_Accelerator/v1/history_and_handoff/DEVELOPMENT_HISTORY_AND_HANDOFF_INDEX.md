@@ -7,36 +7,36 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-10, America/Denver.  
-**Session mode:** Actual scheduled recovery Linux independently accepted; BL31-only native package builder implemented. Owner native build pending.  
+**Session mode:** Scheduled recovery native package independently accepted; distinct cold launcher implemented, owner physical execution pending.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94.  
-**Inspected starting HEAD / recovery Linux owner revision:** `0a658051326ee4e2f9ff0288f957d46032bf1145`  
-**Functional revision:** `15676a9de82106d1a5006ceea728b5666bb30e6c`  
-**Current milestone:** M08.5.4 active — one-/four-frame physical accepted; full1024 incomplete capture; scheduled recovery Linux accepted.
-**Next gate:** actual recovery BL31 and offline package before distinct cold launch.
+**Inspected starting HEAD / recovery native owner revision:** `349e9c1c8add0f03953946c136b802d0dc9923cc`  
+**Functional revision:** `3814ac18cadff611f1e6fafc7cd57371655a1312`  
+**Current milestone:** M08.5.4 active — one-/four-frame physical accepted; original full1024 incomplete; recovery Linux/native package accepted.
+**Next gate:** distinct recovery cold physical experiment with complete 1024 records and no RCU stalls.
 
 ### Completed work and acceptance
 
-[Full1024 timeout record](../docs/M08_5_4_TRACK_A_POPULATION_TIMEOUT_2026_12_10.md): owner reported 1024 completed, timeout during UART, 501 complete records exact, preliminary median 284.080 ms, five RCU stalls. Preserve failed archive and consumed guard; no reuse. [Recovery Linux acceptance and native continuation](../docs/M08_5_4_TRACK_A_POPULATION_RECOVERY_NATIVE_2026_12_10.md): actual 6891821 B original SHA a8843710..., 81/81 ledger, 21 sources, same frozen weights/records/pool from actual owner.o and linked ELF. Actual two timer calls and subsequent __cond_resched linked, only effective owner changed; independent exact Image reconstruction, same footprint/DT/initrd/BL33. New canonical binding SHA 4b057c90... (only Image measurement changes). No new physical observations.
+[Full1024 timeout record](../docs/M08_5_4_TRACK_A_POPULATION_TIMEOUT_2026_12_10.md): owner reports completion, 501 complete records exact, preliminary median 284.080 ms, five RCU stalls. Preserve failed archive/guard. [Recovery Linux acceptance](../docs/M08_5_4_TRACK_A_POPULATION_RECOVERY_NATIVE_2026_12_10.md): linked two timer calls and subsequent cond_resched, exact workload. [Recovery native package acceptance and physical gate](../docs/M08_5_4_TRACK_A_POPULATION_RECOVERY_PHYSICAL_2026_12_10.md): original 93027862 B SHA 11a540e7..., 173/173 ledger, 93 source inputs, exact three nested originals. All 10584 BL31 instruction words and RW LOAD unchanged, actual linked binding exact, only Image and RX payload changed, actual loader syntax and XSDB smoke PASS. 480s observation, 840s host backstop. No rebuild or target operation required before owner cold run.
 
-New [native builder](../scripts/m08_application_track_a_population_recovery_native.py) pins exact Linux original, prior failure/guard and accepted nested package, verifies scheduling delta and calls, rebuilds BL31 only, requires unchanged machine instruction words and RW LOAD, derives loader with 480s observation and exact new payload identities. Prior Tcl partial transformation syntax PASS (old BL31 fixture only). Planned 840s host backstop, same UART cap and single release. No native build or physical execution by assistant.
+New [recovery physical launcher](../scripts/m08_application_track_a_population_recovery_physical.py) validates exact package, prior guard, source identities, transport and actual loader derivation. Board-off verify-only gate; separate fsynced one-use guard after exclusive UART quiet check. Reuses prior strict capture/clocksource/readbacks; preserves complete numerical review even if RCU/lockup warning rejects timing. Power off on host completion/failure before offline review. Eight focused tests, CI pending at implementation.
 
 | Boundary | Actual status | Outstanding work |
 | --- | --- | --- |
-| One-/four-image physical | ACCEPTED | Preserve, do not repeat |
-| Original full1024 | 501/501 prefix exact; owner reports completion; timeout + stalls | Preserve original/guard |
-| Recovery Linux | ACCEPTED offline | No rebuild |
-| Recovery native package | 15676a9 source and three focused tests | Owner build and independent original review |
-| Recovery physical | NOT RUN | Distinct cold launcher, 1024 records, no RCU stalls |
+| One-/four-image physical | ACCEPTED | Preserve |
+| Original full1024 | 501/501 prefix exact; timeout + stalls | Preserve failed original/guard |
+| Recovery Linux/native package | ACCEPTED offline | No rebuild |
+| Recovery physical launcher | 3814ac1 source + eight tests | Local tests and verify-only |
+| Recovery physical | NOT RUN | Complete capture and independent review |
 
 ### Constraints and next action
 
-- Follow [owner commands](../docs/M08_5_4_TRACK_A_POPULATION_RECOVERY_NATIVE_2026_12_10.md#owner-verification--board-off): board off, pull same branch, run three focused tests `test_m08_application_track_a_population_recovery_native.py`; source Vivado 2025.2 and run `m08_application_track_a_population_recovery_native.py --out "$OUT"` with fresh evidence directory. Upload `original_application_track_a_population_recovery_native.tar.gz` even on failure. Preserve workspace and all earlier originals/guards.
-- Review actual linked new BL31 and loader before distinct one-use cold launcher; require 480s observation, 840s host backstop and strict no-RCU-stall timing acceptance. Preserve per-image timing boundary; report total span. No repeat Linux/Vivado/PMU/FSBL, no old package retry, no TEST/retrain/merge. No speedup or full-population acceptance until actual complete evidence.
+- Follow [owner commands](../docs/M08_5_4_TRACK_A_POPULATION_RECOVERY_PHYSICAL_2026_12_10.md#owner-commands). Board off for tests and `--verify-only`, require NPS1_TRACK_A_FULL1024_RECOVERY_EXACT_PACKAGE_OFFLINE_PASS. Set J20/JTAG unpowered, verify cooling and close other tools, cold execute once `--run-recovery-full1024 --approve-cold-nps1 --out "$OUT" --uart /dev/ttyUSB1`. Stay present, power off promptly at completion/failure or immediately on cooling failure. Upload original_application_track_a_population_recovery_physical.tar.gz or terminal refusal; no automatic retry.
+- Review actual full count parity, timestamps, population span, clock and RCU/lockup evidence; require complete 1024 records, 10240 counts and zero warnings. Trace-capable PL, compact capture; no speedup before matched timing scope audit. No repeat consumed experiments, merge, TEST or retraining.
 
 ### References for resumption
 
-[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [timeout record](../docs/M08_5_4_TRACK_A_POPULATION_TIMEOUT_2026_12_10.md), [recovery Linux/native package](../docs/M08_5_4_TRACK_A_POPULATION_RECOVERY_NATIVE_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint at 0a65805.
+[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [timeout record](../docs/M08_5_4_TRACK_A_POPULATION_TIMEOUT_2026_12_10.md), [recovery physical gate](../docs/M08_5_4_TRACK_A_POPULATION_RECOVERY_PHYSICAL_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint at 349e9c1.
 
 ## Accepted engineering foundations
 
