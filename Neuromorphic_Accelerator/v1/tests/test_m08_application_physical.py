@@ -1,6 +1,8 @@
 """No-board tests for exact package gate, transport, attempt and readbacks."""
 import hashlib
 import json
+import io
+from contextlib import contextmanager
 from pathlib import Path
 import struct
 import sys
@@ -128,6 +130,68 @@ class PhysicalTests(unittest.TestCase):
                 bad=dict(records);bad[n]+=b"x"
                 with self.assertRaises(ValueError):p.no_launch_receipt(bad,guard,prior,d,m)
             with self.assertRaises(ValueError):p.no_launch_receipt(records,guard+b" ",prior,d,m)
+
+    def test_isolated_nul_and_second_quiet_window(self):
+        for first,second,expected in ((b"",b"",0),(b"\0",b"",1),
+            (b"\0\0",b"",None),(b"boot",b"",None),(b"\0",b"\0",None),
+            (b"",b"boot",None),(b"\0",b"boot",None)):
+            def window(fd,log,seconds=2):
+                data=next(windows)
+                log.write(data)
+                return len(data)
+            windows=iter((first,second))
+            log=io.BytesIO()
+            with self.subTest(first=first,second=second),patch.object(p,"prelaunch_window",side_effect=window) as call:
+                if expected is None:
+                    with self.assertRaises(RuntimeError):p.nul_quiet_preflight(0,log)
+                else:
+                    self.assertEqual(p.nul_quiet_preflight(0,log),expected)
+                    self.assertEqual(call.call_count,2)
+                self.assertEqual(log.getvalue(),first+(second if call.call_count==2 else b""))
+
+    def test_nul_host_refuses_before_launch_and_reservation(self):
+        @contextmanager
+        def uart(path):
+            yield 123
+        with tempfile.TemporaryDirectory() as tmp:
+            session=Path(tmp)
+            def refuse(fd,log):
+                log.write(b"bad")
+                raise RuntimeError("not quiet")
+            with patch.object(p.shutil,"which",return_value=p.XSDB_PATH), \
+                 patch.object(p.Path,"resolve",lambda self,**kw:self), \
+                 patch.object(p.host,"exclusive_uart",uart), \
+                 patch.object(p,"nul_quiet_preflight",side_effect=refuse), \
+                 patch.object(p.host,"launch_terminal") as launch, \
+                 patch.object(p.host,"require_users") as users:
+                def reserve():self.fail("attempt consumed before quiet check")
+                self.assertEqual(p.run_nul_host(session,Path("/dev/ttyUSB1"),reserve),1)
+                launch.assert_not_called();users.assert_not_called()
+                self.assertEqual((session/"prelaunch_uart.bin").read_bytes(),b"bad")
+                self.assertEqual((session/"uart.log").read_bytes(),b"")
+                self.assertFalse(json.loads((session/"host_session_result.json").read_bytes())["xsdb_started"])
+
+    def test_nul_reservation_preserves_both_guards(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base=Path(tmp)
+            first=p.reserve(base,base/"first","rev")
+            second=p.reserve(base,base/"second","rev",recovery={"prior":"first"})
+            metadata={"prior_archive_sha256":p.NUL_ARCHIVE_SHA}
+            third=p.reserve_nul(base,base/"third","rev",metadata)
+            self.assertEqual((base/p.ATTEMPT).read_bytes(),first)
+            self.assertEqual((base/p.RECOVERY_ATTEMPT).read_bytes(),second)
+            self.assertEqual(json.loads(third)["uart_nul_recovery"],metadata)
+            with self.assertRaises(FileExistsError):p.reserve_nul(base,base/"fourth","rev",metadata)
+
+    def test_nul_recovery_refuses_wrong_archive_before_parsing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base=Path(tmp)
+            prior=base/p.NUL_SESSION;prior.mkdir()
+            (prior/p.ARCHIVE).write_bytes(b"not the reviewed original")
+            with patch.object(p.q,"records") as records:
+                with self.assertRaisesRegex(ValueError,"second original prelaunch refusal"):
+                    p.nul_recovery_evidence(base)
+                records.assert_not_called()
 
     def test_exact_readbacks_and_stage(self):
         d,m,pins=fixture()
