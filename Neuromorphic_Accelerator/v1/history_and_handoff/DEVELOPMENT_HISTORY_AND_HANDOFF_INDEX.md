@@ -7,11 +7,11 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-10, America/Denver.  
-**Session mode:** Owner reported first launcher refused before XSDB started due to missing /dev/ prefix, and J20 was disconnected. Exact local archive recovery gate and UART1 default implemented; no physical result or assistant board access.  
+**Session mode:** Both actual original prelaunch failure archives reviewed (first nested): first missing /dev/ prefix, second exclusive UART received one isolated NUL; XSDB never started in either. Application-only isolated-NUL settling and exact one-use recovery implemented. No physical result or assistant board access.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94.  
 **Inspected starting HEAD / package owner revision:** `576a507dd740ba73b75b7f27fc048101cffb73cb`  
-**Functional revision:** `87cd1269267ef2225733ff9b7ebe13181b0ad5b2`  
+**Functional revision:** `f8cac88c72791b4c4152f6b76d546129a4f4330f`  
 **Current milestone:** M08.5.4 active — first physical Option A Track A single-image cold pilot. M08.5.3 offline integration accepted.  
 **Next gate:** actual owner physical archive and independent acceptance before expanding workload or measuring performance.
 
@@ -23,15 +23,15 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 | --- | --- | --- |
 | Native hardware/firmware | All accepted offline; no rebuild | None for this candidate |
 | Actual offline package | ACCEPTED, with pinned alignment transport correction | Owner focused tests; corrected definitions check before attempt |
-| Physical launcher | Original 97b3d5e regression PASS; 87cd126 recovery source/test candidate CI pending | Seven focused tests, exact archive replay, one cold recovery |
-| NPS1 physical inference | Owner-reported prelaunch refusal, no XSDB start; original archive not uploaded | Exact local no-launch evidence replay and one cold recovery |
+| Physical launcher | 87cd126 both M08 integration jobs PASS; new f8cac88 isolated-NUL correction CI pending | Eleven focused tests, exact archive/guard replay, one cold recovery |
+| NPS1 physical inference | Actual second archive 93/93, nested first 89/89; no XSDB start, one NUL, no boot mode read | Exact pinned second archive and both guards, one cold recovery |
 | Prior signed16 Test4 | Separate accepted regression; consumed | Do not repeat |
 
 ### Constraints and next action
 
 - Use only new [physical launcher](../scripts/m08_application_physical.py) bound to exact original archive, explicit owner cold CLI approval, verified intended KV260/JTAG boot and functional cooling, exclusive previously verified UART1. Never manually invoke Tcl, reuse old Test4 launcher/guard, flash, warm reset/retry or remove attempt record. Power off after either outcome. No post-release debugger access or allocation free.
 - Exact expected original one-image Track A capture: 13172 B, 27 commands, 1092 rows/3276 trace fields, ten counts and first argmax; expected reported 329/162/125696 transfer counters. Physical acceptance and global drain false until actual evidence; no latency/accuracy/power conclusions.
-- Run the [updated recovery commands](../docs/M08_5_4_APPLICATION_PHYSICAL_PILOT_2026_12_10.md#owner-reported-prelaunch-refusal-and-narrowly-scoped-cold-recovery): fast-forward pull, seven focused tests, set J20/JTAG while unpowered, cooling, close other serial/debug tools. Launcher defaults to /dev/ttyUSB1, verifies the exact carrier by-id interface. Use explicit `--recover-prelaunch` once with a fresh output directory and both cold approval flags. Local gate requires exact named first archive, original guard, source/transport/terminal records and no UART/XSDB/stage evidence. Preserve original guard; separate recovery guard is exclusive and non-reusable. Upload new physical archive even on failure or terminal refusal; no automatic retry.
+- Use [superseding UART NUL recovery procedure](../docs/M08_5_4_APPLICATION_PHYSICAL_PILOT_2026_12_10.md#second-prelaunch-refusal-actual-original-review-and-isolated-nul-settling-correction): fast-forward pull, eleven focused tests, J20/JTAG mode while unpowered, cooling, exclusive verified /dev/ttyUSB1. Use `--recover-uart-nul` once and both explicit cold flags; requires exact original second archive SHA 2f24e10e... and both prior guards. Preserve all originals. Separate raw prelaunch capture permits empty or one NUL in first 2s, requires silent second 2s, then reserves fresh one-use guard before XSDB start; boot-mode checks before target writes unchanged. No retry if preflight refuses or target fails; send actual new archive or terminal refusal.
 - Next session independently review actual original physical logs, attempt, transport, stage/readbacks, owner/PMU/protection and numerical evidence. Only then decide whether to expand original TRAIN-derived workload or troubleshoot actual terminal failure. Preserve frozen model/twin, no TEST, no merge.
 
 ### References for resumption
