@@ -7,19 +7,21 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-10, America/Denver.  
-**Session mode:** Acceptance review and handoff-only completed; no next functional increment begun in this chat. Normal development may resume in the next chat using the stable continuation prompt.  
+**Session mode:** Development — trace-off source preparation and focused tests committed; exact-head CI and owner replay pending. No native or physical run authorized by this increment.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94.  
-**Inspected starting HEAD / successful physical owner revision:** `03c87e9651f1d45544abdc383bea561ddc80db00`  
-**Last functional revision:** `950708d087b853883f5a37961aec0ef675446975` (two-NUL settling correction and tests); subsequent commits documentation-only.  
+**Inspected starting HEAD:** `bcf119ee25b4d51c7746d4821c7353f9174be388`; successful physical owner revision remains `03c87e9651f1d45544abdc383bea561ddc80db00`.  
+**Source profile revision:** `4fb169f2acbb013a0450474ac8c7cfecd4941fba`, followed by this checkpoint's synthetic test fixture correction (explicit APP_TRACE define). Previous physical-path functional revision `950708d087b853883f5a37961aec0ef675446975` remains unchanged.  
 **Current milestone:** M08.5.4 — physical Option A Track A baseline **ACCEPTED**, optimization work still active.  
-**Next gate:** source-first distinct trace-disabled Track A and residency optimization audit; M08.5.5 (Track B) follows the remaining Track A scope, not yet begun.
+**Next gate:** verify focused trace-off C/RTL tests; integrate distinct offline trace-off route and native binding/package only after source parity. M08.5.5 (Track B) not yet begun.
 
 ### Objective and completed work
 
 [Full1024 physical acceptance](../docs/M08_5_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_2026_12_10.md) is the canonical result. Actual original 98,157,748 B SHA 676f5c700463796ae91a84d9c0427f073849744e7eb1e2bdbdce6ab814aa2cb4, 134/134 ledger, 95 source identities, exact accepted nested native package and six DDR readbacks, one release, complete UART, zero RCU/lockup warnings, XSDB exit 0. Independent full integer recurrence verified all 1024 epochs, 10,240 counts and 1024 predictions. Raw monotonic service median 284.213368 ms, P95 284.521445 ms, mean 284.223113 ms, first-start to last-end span 291.045889502 s, throughput 3.5183455 images/s. Reported 27,648 commands and 128,712,704 AXI bytes. Same trace-enabled PL, compact capture, 8 lanes and 100 MHz accepted route. Earlier sampled full traces accepted (1 and 4 frames). No ground-truth accuracy, external bus measurement, trace-off performance, repeatability or twin speedup claim.
 
 ### Verification and acceptance
+
+New [trace-off source increment and residency audit](../docs/M08_5_4_TRACK_A_TRACE_OFF_SOURCE_2026_12_10.md) provides a separate staged header/top/scheduled owner and expected binding geometry. Original source chain intact. Trace-off reduces meaningful result payload but retains the same 256-byte page traffic, 27 commands and resident live banks; no performance or physical claim. New four-method focused test file covers source identity, actual paired C/HPM RTL with three synthetic frames per mode, opposite geometry, and five synthetic C-boundary result faults. **NOT RUN locally by assistant; GitHub CI pending; no trained physical or native verification.** First committed synthetic fixture lacked an APP_TRACE define, corrected in this checkpoint before claiming any pass.
 
 | Boundary | Revision / evidence | Actual status and scope | Outstanding work |
 | --- | --- | --- | --- |
@@ -36,14 +38,14 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 ### Next concrete development task
 
-**Goal:** source-first trace-disabled Option A Track A configuration with exact numerical/protection equivalence; assess actual hot-state residency and transfer costs before introducing additional optimization. Keep M08.5.4 active until this bounded scope is decided and validated.  
+**Goal:** finish source verification of the distinct trace-off profile, then implement distinct offline route and scheduled native Linux/secure-binding package integration. Keep M08.5.4 active.  
 **Relevant files:** [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [native route runner](../scripts/m08_application_native_route.py) and its Tcl, [population source](../scripts/m08_application_track_a_population.py), [scheduled recovery Linux builder](../scripts/m08_application_track_a_population_recovery_linux.py), `rtl/m08/m08_application_native_pspl_top.v`, `rtl/m08/m08_application_resident_scheduler.v`, `rtl/m08/m08_application_bulk_transport.v`, `kernel/m08_application_static_owner.c`, `kernel/m08_application_native.h`; inspect actual runtime/secure binding dependencies and relevant tests before edits.  
-**Sequence:** audit trace flag from workload/route through page layout, provider/owner/secure binding and counters; retain actual prior-spike routing, output counts, reset, deadline, inter-frame yield and protection; use distinct source/profile identity rather than modifying pinned old sources; establish trace-on/off independent output parity with actual RTL and native C runtime tests, including negative geometry and stale/invalid frame cases; derive expected transfer sizes, verify service timing scope; determine need for new native route/bit and compatible firmware only after source evidence. No physical launch until exact separate package reviewed.  
+**Sequence:** inspect exact current-head CI and focused test logs; owner replay below. Review and correct any failure without rerunning physical work. Source staging uses the accepted full1024 header and existing source hashes; actual original input invocation remains owner-local. Develop separate route Tcl/runner and native scheduled Linux/profile-specific TF-A binding/bit/XSA admission, with exact staged hashes and positive/negative tests. Do not use accepted trace-on route or BL31 binding as new authorization. Retain previous timing scope, protection and frame yield. No physical launch until exact separate package reviewed.  
 **Acceptance / stop:** actual source/RTL parity and protection checks pass with explicit profile, geometry, timing/traffic expectations and local verification commands; stop on mismatch, identify unresolved native/physical prerequisites. No inherited route or physical authority. If optimized residency changes are not justified, document why and scope them to a later control; do not conflate compact capture and trace-off. Formal matched twin comparison at M08.7 after auditing original timing boundaries, labels and protection differences.
 
 ### Owner-local verification
 
-Documentation-only handoff, no test rerun required. With board off, pull the updated record only if desired:
+With board off, run only the new focused tests. No accepted native or physical test rerun:
 
 ```bash
 cd ~/Git/Thesis
@@ -51,9 +53,13 @@ git status --short
 git branch --show-current
 git pull --ff-only origin agent/neuromorphic-accelerator-v1-m08-matched-experiments
 git log -1 --oneline
+cd Neuromorphic_Accelerator/v1
+command -v cc iverilog vvp
+export PYTHONDONTWRITEBYTECODE=1
+python3 -m unittest discover -s tests -p 'test_m08_application_track_a_trace_off.py' -v
 ```
 
-Confirm existing active branch before pulling; if dirty or diverged, preserve work and reconcile rather than force. No owner native build or physical command is outstanding. The next instance supplies exact tests/commands for the changed source increment.
+Confirm active branch before pulling; preserve dirty/diverged work. Expected (not observed): four methods OK, M08_TRACK_A_TRACE_MODES_NATIVE_RTL_PASS and M08_TRACK_A_LIVE_RESULT_REJECTION_PASS. Stop on failure; retain output. No owner native build or physical command outstanding.
 
 ### References for resumption
 

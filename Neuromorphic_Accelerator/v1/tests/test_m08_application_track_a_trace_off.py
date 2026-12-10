@@ -40,7 +40,7 @@ class TraceOffSourceTests(unittest.TestCase):
     def test_distinct_candidate_metadata(self):
         # Synthetic fixture only, NOT the original accepted population.
         hdr, record, _, _ = fixture()
-        hdr = hdr.replace(b"APP_FRAMES 1U", b"APP_FRAMES 1024U")
+        hdr = b"#define APP_TRACE 1U\n" + hdr.replace(b"APP_FRAMES 1U", b"APP_FRAMES 1024U")
         w = json.loads(record)
         w.update(hidden=32, lanes=8, trace=True, frames=1024, window=4608,
                  capture_trace=False, physical_authorized=False)
