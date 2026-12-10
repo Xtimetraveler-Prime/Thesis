@@ -113,8 +113,7 @@ def new_binding(l,old,bit):
         raise ValueError("BL33/initramfs extent")
     dt=update_dt(old["bound_linux.dtb"])
     d={n:l[n] for n in ("linux_Image_padded.bin","initramfs.cpio","bl33.bin","bl33.elf","workload.json")}
-    d.update(application_candidate_dtb=dt)
-    d["application_candidate.dtb"]=d.pop("application_candidate_dtb")
+    d["application_candidate.dtb"]=dt
     d["protected_fsbl.elf"]=old["payloads/fsbl.elf"]
     d["accepted_test3_pmufw.elf"]=old["payloads/pmufw.elf"]
     d["m08_application_workload.h"]=l["effective/drivers/misc/nps1_application/m08_application_workload.h"]
@@ -197,7 +196,7 @@ def build(base,out,batch_path,linux_path,cross):
             q.write(receipt,n,v)
         prior_raw=prior_path.read_bytes()
         prior=q.records(q.exact(prior_raw,pop.ORIGINAL_SHA,"accepted prior physical",pop.ORIGINAL_BYTES))
-        old_raw=prior["accepted_original_application_track_a_population_native.tar.gz"]
+        old_raw=prior["accepted_original_application_track_a_batch_native.tar.gz"]
         bit=old[q.BIT]
         d,hdr,binding,plan=new_binding(l,old,bit)
         q.write(receipt,"binding/m08_application_package.h",hdr)
