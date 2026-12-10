@@ -23,7 +23,7 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 | --- | --- | --- |
 | Native hardware/firmware | All accepted offline; no rebuild | None for this candidate |
 | Actual offline package | ACCEPTED, with pinned alignment transport correction | Owner focused tests; corrected definitions check before attempt |
-| Physical launcher | 97b3d5e source/test candidate, CI pending at implementation | Exact integration CI and owner run |
+| Physical launcher | 97b3d5e: both actual M08 integration jobs passed all four new tests (964 total, 963 pass, one inherited cross-assembly skip); 15/18 workflows passed, three running at inspection | Owner tests and one cold run |
 | NPS1 physical inference | NOT RUN | One cold supervised attempt and original evidence |
 | Prior signed16 Test4 | Separate accepted regression; consumed | Do not repeat |
 
