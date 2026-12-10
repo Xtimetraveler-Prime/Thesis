@@ -7,49 +7,49 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-10, America/Denver.  
-**Session mode:** Development resumed; exact-revision source CI verified, native export blocked on owner-local originals and Vivado. No physical launch.  
+**Session mode:** Source development; original exact bit/XSA export independently reviewed and accepted. New boot-input/BSP source candidate implemented; native verification pending. No physical launch.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), verified open/draft/unmerged; preserve #93/#94.  
-**Inspected starting HEAD:** `a632e6a3fe8efbe479edb2a6fa5cdf88526d7405` (documentation checkpoint)  
-**Last functional revision / pre-handoff HEAD:** `c783dd2ddc985619c9daefd3b34095c8eb815160`  
-**Current milestone:** M08.5.3 active — one-image Track A native Linux/route accepted; offline exact export source implemented, native export and package integration pending.  
+**Inspected starting HEAD / export owner revision:** `e75423e0e896392cb978203f72eb38f45ae7ed79`  
+**Last functional revision (source and tests):** `4b469b22cca0c6f4ce5645dbf101cf64f28282f6`  
+**Current milestone:** M08.5.3 active — one-image Track A native Linux/route/bit/XSA accepted; final DT/BSP candidate, protected firmware and package integration outstanding.  
 **Next milestone:** M08.5.4 physical Option A Track A only after exact new package gate.
 
 ### Objective and completed work
 
-Implemented a distinct [NPS1 exact-checkpoint offline export candidate](../docs/M08_5_3_APPLICATION_NATIVE_EXPORT_2026_12_10.md) with runner, Tcl and source validation tests. It requires the original accepted route and Linux archives, owner-local DCP and archived project pins, copies the project, checks relocation and native route reports, then exports bitstream and fixed XSA with embedded-bit and accepted HWH checks. No new synthesis/implementation, firmware or board action was run. Existing source and frozen models untouched. Subsequent review independently confirmed all four export source tests and exact functional/checkpoint CI; see [technical verification record](../docs/M08_5_3_APPLICATION_NATIVE_EXPORT_2026_12_10.md#exact-revision-ci-verification--2026-12-10). No functional edit in this review.
+[Exact export acceptance and boot-input technical record](../docs/M08_5_3_APPLICATION_BOOT_INPUTS_2026_12_10.md) records independently verified owner archive (19/19 ledger, six exact source blobs, native bit/XSA and timing reports). New boot-input runner pins all three accepted original archives, checks PS init/HWH, creates offline final DT candidate and fresh Vitis baseline FSBL/BSP from exact XSA with linked configuration and generated source checks. No RTL, frozen workload or previous evidence changed.
 
 ### Verification and acceptance
 
 | Boundary | Revision / reference | Actual status | Outstanding work |
 | --- | --- | --- | --- |
-| Source | c783dd2, [targeted tests](../tests/test_m08_application_native_export.py) | Four source tests PASS in actual push and PR CI at both functional and inspected documentation revisions | Owner-local targeted replay |
-| Actual RTL | a632e6a, [push job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48624845655/job/149432654617), [PR job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48624862361/job/149432714919) | Both 944 M08 tests, 943 PASS, one inherited cross-assembler skip; Icarus 12.0, unchanged RTL | No new RTL rerun required for export |
-| GitHub Actions | c783dd2 and a632e6a | Both 18/18 PASS (9 push, 9 PR); targeted logs independently verified | Later documentation-only CI not yet assessed; no functional changes |
-| Owner-local | [Native route record](../docs/M08_5_3_APPLICATION_NATIVE_ROUTE_2026_12_10.md) | Prior scheduler/bulk/NPC1/Python/NPS1 owner-reported PASS; new local export NOT RUN | Run targeted tests and offline export |
-| Native Linux / FPGA | [Accepted originals](../docs/M08_5_3_APPLICATION_NATIVE_ROUTE_2026_12_10.md) | ACCEPTED offline Linux; 100 MHz native route +1.219/+0.015 ns, zero DRC/methodology; DCP itself not uploaded | Exact local DCP and project verification; native export pending |
-| Physical / measurement | [Original Test4](../docs/M08_5_TEST4_FULL_PHYSICAL_ACCEPTANCE_2026_12_02.md) | Accepted separate signed16 fixture only. NPS1 physical NOT RUN; no new application measurements | Exact package and later one-shot gate |
+| Source | 4b469b2, [tests](../tests/test_m08_application_boot_inputs.py) | Four new focused methods implemented; exact revision CI pending at implementation | Verify real CI logs, owner targeted replay |
+| Actual RTL / CI | e75423e | 18/18 workflows PASS, previous verified source export suites unchanged | No new RTL changes; check new functional CI separately |
+| Native export | [technical record](../docs/M08_5_3_APPLICATION_BOOT_INPUTS_2026_12_10.md) | ACCEPTED original archive, native exit 0, matching embedded bit, 100 MHz route +1.219/+0.015 ns | No repeat; original route HWH/PS init comparison replay on owner PC |
+| Native Linux | [route record](../docs/M08_5_3_APPLICATION_NATIVE_ROUTE_2026_12_10.md) | ACCEPTED exact original offline one-image Linux/disabled DT/PID1/BL33 | No rebuild; derive new DT only |
+| Native BSP / final DT | 4b469b2 | Source candidate only; no Vitis or actual DT replay in assistant session | Owner-local new boot-input receipt |
+| Physical / measurement | [Original Test4](../docs/M08_5_TEST4_FULL_PHYSICAL_ACCEPTANCE_2026_12_02.md) | Accepted separate signed16 fixture only; NPS1 physical NOT RUN | Exact package and later one-shot gate |
 
 ### Outstanding issues and do-not-repeat constraints
 
-- No owner-local export receipt, original route/Linux archives, DCP/project or Vivado executable available in this session. If export already performed, supply its existing original archive rather than repeat. DCP and original project bytes owner-local; XPR historical hash unavailable. New export tests use synthetic files, not Vivado. Project relocation, XSA export compatibility and byte-identical embedded bit/HWH must be observed natively; a mismatch is a stop, not permission to weaken identity checks or reroute.
-- Reuse original accepted Linux and 100 MHz route; no repeat Test4 or change to consumed guard. No change to frozen models or official TEST, no merge or physical release. New PS initialization/FSBL, final DT/console, TF-A/PMU, payload binding and protection/lifetime review still required.
-- Route warnings and small positive hold margin are accepted within their original offline scope; see native record. No new physical master, ownership, drain, cooling or parity proof.
+- Preserve exact route, Linux, and export originals, no repeat native synthesis/implementation/bitgen or accepted physical Test4. Original DCP/project and earlier Linux/route archives were not resupplied in this session; new runner checks original archive bytes locally. Export XSA PS init C matches earlier accepted console hash, not proof of linked new BSP or protected boot.
+- Fresh Vitis baseline must produce actual FSBL/config and match PS init; DT candidate must preserve memory ownership and exact property changes. Baseline FSBL is NOT protected/volatile firmware and candidate DT is not boot authority. Preserve native failure receipt, inspect original outputs rather than automatically repeat.
+- Protected volatile FSBL and PMU compatibility, actual new application TF-A/BL31, binding final DT and payloads, loader and exact package/physical gate pending. No merge, new board operation, retrain, TEST access or consumed guard change.
 
 ### Next concrete development task
 
-**Goal:** obtain and review the exact offline bitstream/XSA export receipt, then integrate application-specific native boot/package sources.  
-**Relevant files:** [export runner](../scripts/m08_application_native_export.py), [export Tcl](../scripts/m08_application_native_export.tcl), [application native staging](../scripts/m08_application_stage_native.py), [package input binding](../scripts/m08_application_prepare_inputs.py), [NPS1 service](../firmware/tfa2025_2/m08_application_custom_svc.c), [static Linux owner](../kernel/m08_application_static_owner.c).  
-**Sequence:** exact functional and inspected checkpoint CI verified; run targeted owner source tests if not already done, perform offline export once on a copied exact route; review original archive, actual bit/XSA/PS handoff and ledger. Then build new PS initialization/FSBL, final DT and application TF-A/PMU and bind exact accepted Linux/payloads; review memory overlap, XMPU/master route and startup. No Test4 package reuse or hardware launch solely from export marker.  
-**Acceptance / stop:** export marker is review-only; stop and retain any mismatch/failure receipt. Do not reroute or regenerate accepted Linux solely to recover export. Full M08.5.3 package gate still pending.
+**Goal:** obtain and review actual boot-input/DT and new BSP/FSBL baseline receipt, then establish protected application boot firmware and exact binding.  
+**Relevant files:** [runner](../scripts/m08_application_boot_inputs.py), [focused tests](../tests/test_m08_application_boot_inputs.py), [native staging](../scripts/m08_application_stage_native.py), [binding](../scripts/m08_application_prepare_inputs.py), [application service](../firmware/tfa2025_2/m08_application_custom_svc.c), [static owner](../kernel/m08_application_static_owner.c).  
+**Sequence:** verify focused CI and owner-local tests; run new offline boot-input candidate once on fresh workspace using three accepted archives; independently review full DT and BSP/config/linked baseline FSBL. Then prepare protected FSBL handoff and PMU compatibility, exact payload binding and application TF-A; no reuse of old Test4 bit/BL31.  
+**Acceptance / stop:** `M08_NPS1_BOOT_INPUTS_BASELINE_REVIEW_ONLY` is review-only. Preserve all native partial outputs and stop on any discrepancy, no automatic rebuild or physical launch.
 
 ### Owner-local verification
 
-Use exact commands in [export technical record](../docs/M08_5_3_APPLICATION_NATIVE_EXPORT_2026_12_10.md#owner-local-commands). Confirm active branch, pull fast-forward only, run `python3 -m unittest discover -s tests -p 'test_m08_application_native_export.py' -v` from project directory. Expected four tests OK (observed in CI, not yet on owner PC). After success, source Vivado 2025.2 settings and run the new offline exporter in a fresh M08 evidence directory, then provide original export archive and SHA. No native route/Linux rerun, no physical launch. Stop on any failed check; preserve original evidence.
+Use [exact owner commands](../docs/M08_5_3_APPLICATION_BOOT_INPUTS_2026_12_10.md#owner-local-commands). Pull fast-forward only on active branch, run `python3 -m unittest discover -s tests -p 'test_m08_application_boot_inputs.py' -v` (four expected tests). Source Vitis 2025.2 and run new offline runner once with original export, route and Linux archives in a fresh M08 evidence directory. Upload original_application_boot_inputs.tar.gz and SHA256, even on failure; preserve Vitis workspace. No Vivado run or board access.
 
 ### References for resumption
 
-[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [native acceptance](../docs/M08_5_3_APPLICATION_NATIVE_ROUTE_2026_12_10.md), [export candidate](../docs/M08_5_3_APPLICATION_NATIVE_EXPORT_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Prior checkpoint retained at a632e6a; no competing current entry.
+[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [accepted native route](../docs/M08_5_3_APPLICATION_NATIVE_ROUTE_2026_12_10.md), [export acceptance / boot input candidate](../docs/M08_5_3_APPLICATION_BOOT_INPUTS_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous current checkpoint retained in Git at e75423e; no competing active entry.
 
 ## Accepted engineering foundations
 
