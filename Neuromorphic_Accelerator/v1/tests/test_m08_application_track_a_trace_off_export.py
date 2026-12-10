@@ -59,7 +59,7 @@ class TraceOffExportTests(unittest.TestCase):
         prep=native.native.prep
         fsbl,pmu,dt,init,bl33,image,header,bit=(b"fsbl",b"pmu",b"d"*46310,b"init",b"bl33",b"i"*6160384,b"header",b"new bit")
         _,old_binding,old_sha=prep.package_header(prep.fmt.Layout(32,8,True),
-            {"image":b"old","dtb":dt,"initrd":init,"bl33":bl33},
+            {"image":b"o"*6160384,"dtb":dt,"initrd":init,"bl33":bl33},
             {"bitstream":e.boot.BIT_SHA,"fsbl":e.q.sha(fsbl),"pmu":e.q.sha(pmu)},e.q.sha(b"old header"))
         old={"bound_linux.dtb":dt,"payloads/linux.dtb":dt+b"\0\0","payloads/pmufw.elf":pmu,
              "payloads/fsbl.elf":fsbl,"payloads/initramfs.cpio":init,"payloads/bl33_load0.bin":bl33,
