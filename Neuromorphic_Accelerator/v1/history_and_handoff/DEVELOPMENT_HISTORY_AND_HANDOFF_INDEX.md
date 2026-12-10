@@ -7,35 +7,35 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-10, America/Denver.  
-**Session mode:** Actual four-frame batch inputs and native Linux independently accepted. New binding, BL31-only native build and offline package runner implemented; owner new BL31 build pending.  
+**Session mode:** Four-frame native BL31/offline package independently accepted. Distinct cold four-frame physical launcher implemented; owner hardware execution pending.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94.  
-**Inspected starting HEAD / new originals owner revision:** `b8cb1e6b3c5b4821e2cfa427dbc929768b51522c`  
-**Functional revision:** `4cc1ba1a14d60bc5904d857cc3619d0d54c410a6`  
-**Current milestone:** M08.5.4 active — first physical one-image Option A Track A accepted; expanded native four-frame Linux accepted.  
-**Next gate:** new linked BL31 and exact offline package review before distinct physical launch.
+**Inspected starting HEAD / new original native package owner revision:** `b0e32e073f5fccea98bf72e7e6f5ee2dc7fa56ce`  
+**Functional revision:** `02dcf828a735a51470cd9e2c31cfda5967bfe421`  
+**Current milestone:** M08.5.4 active — first one-image Option A Track A accepted; four-frame native package accepted offline.  
+**Next gate:** actual four-frame physical archive and independent numerical acceptance before full population/timing.
 
 ### Completed work and acceptance
 
-[First physical acceptance](../docs/M08_5_4_TRACK_A_PHYSICAL_ACCEPTANCE_2026_12_10.md): exact accepted single-image original, all 3,276 trace fields and readout matched, 27 commands, reported 329/162/125696 counters. Preserve consumed pilot/guards. [Four-frame native acceptance](../docs/M08_5_4_TRACK_A_BATCH_NATIVE_2026_12_10.md): actual batch 8/8 ledger, Linux 70/70, 14 exact source identities and eight vendor pins; actual linked owner/vmlinux four arrays match header and accepted weights/records/first pixel, independent Image reconstruction exact, PID1 52688 B capture. New Image footprint 5308416 B, unchanged disabled DT and initrd length permit reusing final DT; BL33 exact. New canonical binding SHA 0c4d24bd... from actual payloads; same bit/FSBL/PMU and reservations, no rebuild. Independent predictions 1,2,1,7 (not physical or labels).
+[First physical acceptance](../docs/M08_5_4_TRACK_A_PHYSICAL_ACCEPTANCE_2026_12_10.md): exact single-image original, 3,276/3,276 fields. [Four-frame native Linux acceptance](../docs/M08_5_4_TRACK_A_BATCH_NATIVE_2026_12_10.md): exact original weights/records and four pixels linked, reference predictions 1,2,1,7. [Four-frame native package and physical gate](../docs/M08_5_4_TRACK_A_BATCH_PHYSICAL_2026_12_10.md): actual original 27,292,579 B SHA e4ecd743...; 160/160 ledger, 80 source identities, exact nested originals; actual BL31 link, 10,584 instruction words identical to pilot and ELF, only boot/binding tables and timestamp changed in RX, RW identical. New aligned loader diff only title, capture extent and three payload identities; actual Tcl syntax and vendor smoke pass. No rebuild needed.
 
-New [native runner](../scripts/m08_application_track_a_batch_native.py) verifies exact originals and pilot, replays prior native sources, only changes generated binding header, builds new BL31, verifies actual linked objects and instruction words, derives offline aligned four-frame loader from accepted physical Tcl, checks syntax and vendor terminal smoke. Expected staging 5,542,556 B if BL31 same geometry; 52,688 B capture, 108 commands and 13,104 trace fields. Actual prior Tcl partial transformation syntax PASS (old BL31 as fixture only); new native BL31/package not yet observed. No physical launch.
+New [physical launcher](../scripts/m08_application_track_a_batch_physical.py) admits exact accepted native package, checks sources, payload binding, aligned staging, and uses accepted two-window isolated-NUL UART and PTY sequence. Distinct fsynced one-use guard after quiet check, before launch. Strict host-only four-frame capture parser and independent existing recurrence check; exact six readbacks and three staging snapshots. Preserve prior single-image physical and both no-launch originals/guards. No allocation release or post-release debugger. New tests cover exact gate, capture/faults, guard and prelaunch refusal.
 
 | Boundary | Actual status | Outstanding work |
 | --- | --- | --- |
 | Single-image physical pilot | ACCEPTED | Preserve, do not repeat |
-| Four-frame input and native Linux/PID1 | ACCEPTED offline | No repeat build |
-| Four-frame BL31/package | 4cc1ba1 both M08 integration jobs PASS, 979 tests each (978 pass, one inherited skip); all four focused tests PASS | Owner native build and archive review |
-| Four-frame physical / timing | NOT RUN | Distinct exact cold launcher, actual numerical capture, no timing claim |
+| Four-frame input, Linux and BL31/native package | ACCEPTED offline | No rebuild |
+| Four-frame physical launcher | 02dcf82 source and four focused tests; CI pending at implementation | Owner local tests and one cold run |
+| Four-frame physical / timing | NOT RUN | Actual original archive, independent acceptance; no timing claim |
 
 ### Constraints and next action
 
-- Use [owner commands](../docs/M08_5_4_TRACK_A_BATCH_NATIVE_2026_12_10.md#owner-verification-board-off): board off, fast-forward pull, targeted `test_m08_application_track_a_batch_native.py` (four tests), source exact Vivado 2025.2, run `m08_application_track_a_batch_native.py --out "$OUT"` in fresh evidence directory. It finds exact prior pilot and new batch/Linux originals by SHA. Upload `original_application_track_a_batch_native.tar.gz` even on failure, preserve linked build.
-- Next review actual native BL31, overlay, ELF LOADs and embedded binding, final aligned transport, loader and smoke. Bind distinct one-shot cold launcher and four-frame UART/numerical review only after independent acceptance. Reuse accepted hardware and firmware; no old BL31 with new Image or old launch/guards. No repeat accepted pilot or native Linux. No retraining, TEST access, merge or performance/population claim.
+- Use [owner commands](../docs/M08_5_4_TRACK_A_BATCH_PHYSICAL_2026_12_10.md#owner-commands). Board off for pull/tests; four focused methods. J20/JTAG while unpowered, functioning cooling, close UART/debug sessions. Source exact Vivado 2025.2. Cold power on, verify cooling, use `m08_application_track_a_batch_physical.py --run-four-frame --approve-cold-nps1 --out "$OUT" --uart /dev/ttyUSB1` once with fresh directory. Preserve all prior guards. Power off promptly either outcome; upload `original_application_track_a_batch_physical.tar.gz` even on failure or terminal refusal. No automatic retry.
+- Expected 4 frames, predictions [1,2,1,7], 52,688 B capture, 108 commands, 13,104 trace fields, reported 1316/648/502784 counters. No observed four-frame result yet. Next independently review actual physical original, compare consecutive frames and first-image anchor; then design full-population correctness and service timing. No merge, retrain, TEST access or repeated accepted native/physical run.
 
 ### References for resumption
 
-[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [physical acceptance](../docs/M08_5_4_TRACK_A_PHYSICAL_ACCEPTANCE_2026_12_10.md), [four-frame native acceptance and continuation](../docs/M08_5_4_TRACK_A_BATCH_NATIVE_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint retained at b8cb1e6; no competing active entry.
+[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [four-frame physical gate](../docs/M08_5_4_TRACK_A_BATCH_PHYSICAL_2026_12_10.md), [four-frame Linux acceptance](../docs/M08_5_4_TRACK_A_BATCH_NATIVE_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint retained at b0e32e0; no competing active entry.
 
 ## Accepted engineering foundations
 
