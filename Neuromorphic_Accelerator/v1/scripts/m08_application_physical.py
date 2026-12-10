@@ -7,6 +7,8 @@ is immutable; only the DT transport copy is zero-padded to a word boundary.
 """
 import argparse
 import json
+import os
+import time
 from pathlib import Path
 import shutil
 import stat
@@ -31,6 +33,14 @@ SMOKE_SHA="8c64a26c1699a2ea7dfef401a9ad1c34cc40056d88e543ea0ea541f714bea272"
 XSDB_PATH="/home/dna/Vivado/2025.2/Vivado/bin/xsdb"
 ATTEMPT="m08_application_physical_attempt_"+PACK_SHA+".json"
 RECOVERY_ATTEMPT="m08_application_prelaunch_recovery_"+PACK_SHA+".json"
+NUL_ATTEMPT="m08_application_uart_nul_recovery_"+PACK_SHA+".json"
+NUL_SESSION="m08_application_physical_s2vYxm7W"
+NUL_ARCHIVE_SHA="2f24e10e38959b22f5509fba389a53242b9c540cec2b0ef7460471857e33e115"
+NUL_ARCHIVE_BYTES=47185046
+NUL_REV="11c6764f7f7a1b3e38779b7ce0338d18ad850cdd"
+FIRST_ARCHIVE_SHA="551b000d967544ed0a1c1fe695d3748452a4a364c247b42f2b698801b1eb820e"
+NUL_GUARD_SHA="d277e7dd1912d24235e72b38bbf65141682ced9c0e934cba6382fbc22c997fd4"
+FIRST_GUARD_SHA="57fe85d2b491094dc69928b8a0166e0db1e74b89fc81304caec3fd99f4828095"
 PRIOR_SESSION="m08_application_physical_1OaebMJL"
 PRIOR_LAUNCHER_REV="b73aadaab9d62d2f669f5ef39c82325587e7825f"
 UART_DEVICE=Path("/dev/ttyUSB1")
@@ -197,6 +207,127 @@ def recovery_evidence(base,d,m):
         "independent_physical_acceptance":False}
 
 
+def nul_recovery_evidence(base):
+    """Only the independently reviewed second archive and both original guards."""
+    prior=base/NUL_SESSION
+    path=prior/ARCHIVE
+    for p in (prior,path,base/ATTEMPT,base/RECOVERY_ATTEMPT):
+        if p.is_symlink():raise ValueError("unexpected symlink in prior evidence")
+    raw=q.exact(path.read_bytes(),NUL_ARCHIVE_SHA,"second original prelaunch refusal",NUL_ARCHIVE_BYTES)
+    d=q.records(raw)
+    if len(d)!=93 or d["owner_revision.txt"].decode().strip()!=NUL_REV:
+        raise ValueError("second original receipt identity")
+    first=q.records(q.exact(d["original_prelaunch_failure.tar.gz"],FIRST_ARCHIVE_SHA,"first original refusal",23599765))
+    first_guard=q.exact((base/ATTEMPT).read_bytes(),FIRST_GUARD_SHA,"first original guard")
+    second_guard=q.exact((base/RECOVERY_ATTEMPT).read_bytes(),NUL_GUARD_SHA,"second original guard")
+    if (first["attempt.json"]!=first_guard or d["attempt.json"]!=second_guard or
+        json.loads(first_guard)["session"]!=str(base/PRIOR_SESSION) or
+        json.loads(second_guard)["session"]!=str(prior)):
+        raise ValueError("prior guards differ from original receipts")
+    h=json.loads(d["host_session_result.json"])
+    if (h.get("xsdb_started") is not False or h.get("xsdb_exit_code") is not None or
+        h.get("exclusive_uart") is not True or h.get("uart_device")!=str(UART_DEVICE) or
+        h.get("uart_bytes")!=1 or h.get("physical_release") is not False or
+        h.get("error")!="Unexpected prelaunch UART bytes; retained without truncation; no XSDB launch" or
+        d["uart.log"]!=b"\0" or d["xsdb.log"] or
+        any(n.startswith(("stage_","ddr_readbacks/")) or n=="xsdb_exit_code.txt" for n in d)):
+        raise ValueError("not exact one-NUL no-launch evidence")
+    return raw,{"prior_archive_sha256":NUL_ARCHIVE_SHA,"prior_attempt_sha256":NUL_GUARD_SHA,
+        "first_archive_sha256":FIRST_ARCHIVE_SHA,"first_attempt_sha256":FIRST_GUARD_SHA,
+        "prior_owner_revision":NUL_REV,"classification":"EXACT_SINGLE_NUL_PRELAUNCH_NO_XSDB",
+        "independent_physical_acceptance":False}
+
+
+def reserve_nul(base,out,rev,metadata):
+    path=base/NUL_ATTEMPT
+    record={"pack_sha256":PACK_SHA,"runner_sha256":TRANSPORT_RUNNER_SHA,
+        "owner_revision":rev,"session":str(out),"operator_approved_cold_nps1":True,
+        "uart_nul_recovery":metadata}
+    with path.open("x") as f:
+        json.dump(record,f,indent=2)
+        f.write("\n")
+        f.flush()
+        os.fsync(f.fileno())
+    return path.read_bytes()
+
+
+def prelaunch_window(fd,log,seconds=2):
+    """Retain raw bytes in a separate prelaunch file, bounded time/size."""
+    deadline=time.monotonic()+seconds
+    total=0
+    while time.monotonic()<deadline:
+        total+=host.capture(fd,log,max(0,min(.1,deadline-time.monotonic())))
+        if total>1:break
+    return total
+
+
+def nul_quiet_preflight(fd,log):
+    # Only a single isolated NUL is tolerated, never boot text, repeated NUL,
+    # or ongoing activity. Require a full additional quiet window in all
+    # cases. Keep prelaunch bytes distinct from the fresh boot transcript.
+    n=prelaunch_window(fd,log)
+    log.flush()
+    log.seek(0)
+    if n>1 or log.read() not in (b"",b"\0"):
+        raise RuntimeError("Unexpected prelaunch UART data; no XSDB launch")
+    log.seek(0,os.SEEK_END)
+    if prelaunch_window(fd,log):
+        raise RuntimeError("UART not quiet after settling; no XSDB launch")
+    return n
+
+
+def run_nul_host(session,uart,before_launch):
+    """Application-only host; use unchanged shared UART and PTY primitives."""
+    result={"status":"INCOMPLETE_OR_FAILED","xsdb_started":False,
+        "xsdb_exit_code":None,"arm_enabled":False,"physical_release":False,
+        "pack_sha256":PACK_SHA,"runner_sha256":TRANSPORT_RUNNER_SHA,
+        "manifest_sha256":MANIFEST_SHA,"debugger_staging_bytes":5477020,
+        "cold_nps1_operator_approved":True,"allocation_release_authorized":False}
+    proc=None;master=None
+    try:
+        xsdb=shutil.which("xsdb")
+        if not xsdb or str(Path(xsdb).resolve())!=XSDB_PATH:
+            raise ValueError("source exact reviewed Vivado 2025.2 XSDB")
+        with host.exclusive_uart(uart) as fd, (session/"prelaunch_uart.bin").open("xb+") as pre, \
+                (session/"uart.log").open("xb") as serial, (session/"xsdb.log").open("xb") as terminal:
+            result.update(uart_device=str(uart.resolve()),capture_pid=os.getpid(),exclusive_uart=True)
+            result["prelaunch_isolated_nul_bytes"]=nul_quiet_preflight(fd,pre)
+            result["prelaunch_quiet_pass"]=True
+            host.require_users(uart.resolve(),{os.getpid()})
+            # Reserve after the quiet gate, before the first possible XSDB
+            # invocation. Failure after reservation still consumes the guard.
+            before_launch()
+            env=dict(os.environ,BUNDLE=str(session/"verified_bundle"),SESSION=str(session))
+            print("Launching XSDB once. Monitor xsdb.log and uart.log.",flush=True)
+            proc,master=host.launch_terminal([xsdb,str(session/q.RUNNER)],env)
+            result.update(xsdb_started=True,xsdb_terminal="dedicated_controlling_pty")
+            terminal_open=True
+            while proc.poll() is None:
+                host.capture(fd,serial,.05)
+                if terminal_open:terminal_open=host.drain_terminal(master,terminal,0)
+            result["xsdb_exit_code"]=proc.returncode
+            host.finish_terminal(master,terminal)
+            deadline=time.monotonic()+.3
+            while time.monotonic()<deadline:
+                host.capture(fd,serial,max(0,min(.1,deadline-time.monotonic())))
+            if proc.returncode!=0:raise RuntimeError("XSDB failed; see original log; power off")
+            result["status"]="HOST_RUN_COMPLETE_OFFLINE_REVIEW_REQUIRED"
+    except (Exception,KeyboardInterrupt) as exc:
+        result["error"]=str(exc) or type(exc).__name__
+    finally:
+        host.stop_child(proc)
+        if master is not None:os.close(master)
+        if proc is not None:
+            result["xsdb_exit_code"]=proc.returncode
+            q.write(session,"xsdb_exit_code.txt",(str(proc.returncode)+"\n").encode())
+        for name,key in (("uart.log","uart_bytes"),("prelaunch_uart.bin","prelaunch_bytes")):
+            if (session/name).is_file():result[key]=(session/name).stat().st_size
+        q.put_json(session,"host_session_result.json",result)
+        print(json.dumps(result,indent=2),flush=True)
+        print("Power off the KV260. Preserve this session; no automatic retry.",flush=True)
+    return 0 if result["status"]=="HOST_RUN_COMPLETE_OFFLINE_REVIEW_REQUIRED" else 1
+
+
 def reserve(base,out,rev,*,recovery=None):
     # Atomic exclusive reservation before any board interaction; never reset.
     path=base/(RECOVERY_ATTEMPT if recovery is not None else ATTEMPT)
@@ -242,10 +373,11 @@ def check_staged(session,values,tm):
     return True
 
 
-def physical(base,archive,out,uart,*,recover_prelaunch=False):
+def physical(base,archive,out,uart,*,recover_prelaunch=False,recover_uart_nul=False):
     rev=q.current_revision();raw=archive.read_bytes()
     d,m=validate(raw,rev)
     recovery=recovery_evidence(base,d,m) if recover_prelaunch else None
+    nul_recovery=nul_recovery_evidence(base) if recover_uart_nul else None
     uart=uart_preflight(uart)
     session=out/"receipt";session.mkdir()
     result={"status":"INCOMPLETE_OR_FAILED","host_complete":False,
@@ -259,14 +391,24 @@ def physical(base,archive,out,uart,*,recover_prelaunch=False):
             q.put_json(session,"prelaunch_recovery.json",metadata)
         else:
             metadata=None
-        attempt=reserve(base,out,rev,recovery=metadata)
-        result["attempt_reserved"]=True
-        q.write(session,"attempt.json",attempt)
-        rc=host.run(archive,session,uart,
-            prepare_session=lambda path,root:{"pack_sha256":PACK_SHA,"runner_sha256":TRANSPORT_RUNNER_SHA,
-                 "manifest_sha256":MANIFEST_SHA,"debugger_staging_bytes":5477020,
-                 "cold_nps1_operator_approved":True,"allocation_release_authorized":False},
-            execution_bundle=session/"verified_bundle")
+        if nul_recovery is not None:
+            prior_raw,nul_metadata=nul_recovery
+            q.write(session,"original_uart_nul_failure.tar.gz",prior_raw)
+            q.put_json(session,"uart_nul_recovery.json",nul_metadata)
+            def before_launch():
+                attempt=reserve_nul(base,out,rev,nul_metadata)
+                result["attempt_reserved"]=True
+                q.write(session,"attempt.json",attempt)
+            rc=run_nul_host(session,uart,before_launch)
+        else:
+            attempt=reserve(base,out,rev,recovery=metadata)
+            result["attempt_reserved"]=True
+            q.write(session,"attempt.json",attempt)
+            rc=host.run(archive,session,uart,
+                prepare_session=lambda path,root:{"pack_sha256":PACK_SHA,"runner_sha256":TRANSPORT_RUNNER_SHA,
+                     "manifest_sha256":MANIFEST_SHA,"debugger_staging_bytes":5477020,
+                     "cold_nps1_operator_approved":True,"allocation_release_authorized":False},
+                execution_bundle=session/"verified_bundle")
         if (session/"uart.log").is_file():
             uart_data=(session/"uart.log").read_bytes()
             # Do not interpret absence of a success marker as absence of an
@@ -300,15 +442,22 @@ def main():
     p.add_argument("--uart",type=Path,default=UART_DEVICE)
     p.add_argument("--recover-prelaunch",action="store_true",
         help="one cold recovery only for the exact archived /ttyUSB1 path refusal")
+    p.add_argument("--recover-uart-nul",action="store_true",
+        help="one cold recovery for the exact independently reviewed single-NUL refusal")
     a=p.parse_args()
+    if a.recover_prelaunch and a.recover_uart_nul:p.error("select only one recovery")
     try:
         base=(Path.home()/"Thesis_Evidence/M08").resolve(strict=True)
         archive=find_archive(base,"original_application_native_pack.tar.gz",PACK_SHA)
         out=a.out.resolve(strict=True)
         if out.parent!=base or not out.name.startswith(DIR_PREFIX) or not out.is_dir() or any(out.iterdir()):
             raise ValueError("fresh NPS1 physical evidence directory required")
-        if (base/RECOVERY_ATTEMPT).exists():raise ValueError("NPS1 recovery already consumed")
-        if a.recover_prelaunch:
+        if (base/NUL_ATTEMPT).exists():raise ValueError("NPS1 UART NUL recovery already consumed")
+        if a.recover_uart_nul:
+            if not all((base/n).is_file() for n in (ATTEMPT,RECOVERY_ATTEMPT)):
+                raise ValueError("both previous guards required")
+        elif (base/RECOVERY_ATTEMPT).exists():raise ValueError("NPS1 recovery already consumed")
+        elif a.recover_prelaunch:
             if not (base/ATTEMPT).is_file():raise ValueError("original consumed guard required")
         elif (base/ATTEMPT).exists():raise ValueError("NPS1 attempt already consumed")
         xsdb=shutil.which("xsdb")
@@ -316,7 +465,8 @@ def main():
             raise ValueError("source exact reviewed Vivado 2025.2 XSDB")
         for tool in ("tclsh","sha256sum","cmp","fuser"):
             if not shutil.which(tool):raise ValueError("missing "+tool)
-        return physical(base,archive,out,a.uart,recover_prelaunch=a.recover_prelaunch)
+        return physical(base,archive,out,a.uart,recover_prelaunch=a.recover_prelaunch,
+                        recover_uart_nul=a.recover_uart_nul)
     except (Exception,KeyboardInterrupt) as exc:
         print("NPS1 gate refused:",exc,file=sys.stderr)
         print("Power off the KV260; do not retry automatically.",file=sys.stderr)
