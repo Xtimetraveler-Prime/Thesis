@@ -7,36 +7,35 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-10, America/Denver.  
-**Session mode:** Actual four-frame physical Track A independently accepted. Full original 1024 compact-timed workload and separate native Linux builder implemented; owner-local preparation/build pending.  
+**Session mode:** Actual full1024 input/native Linux originals independently accepted; new exact binding and BL31/offline package runner implemented, owner native build pending.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94.  
-**Inspected starting HEAD / four-frame physical owner revision:** `8f933a9fdc95278f8f688beffd89d383f2ac5201`  
-**Functional revision:** `ae299f1014bfc6ee737d63f5d02348ae7b5d6701`  
-**Current milestone:** M08.5.4 active — one- and four-frame Option A Track A physical accepted.  
-**Next gate:** full1024 compact-timed native Linux and exact binding/BL31/package, then distinct cold physical experiment.
+**Inspected starting HEAD / new originals owner revision:** `34e015a729e8aa83c98033f70f6669ad76a0b6eb`  
+**Functional revision:** `a976ecdf2cecafaa86f952f652b0ccef16a03594`  
+**Current milestone:** M08.5.4 active — one- and four-frame Option A Track A physical accepted; full1024 inputs/Linux accepted offline.  
+**Next gate:** actual native BL31 and exact offline package before distinct full1024 cold launch.
 
 ### Completed work and acceptance
 
-[Four-frame physical acceptance and population contract](../docs/M08_5_4_TRACK_A_POPULATION_2026_12_10.md) records actual original 31,980,656 B SHA 82187bc5...; 118/118 ledger, 82 source identities; correct JTAG boot, six exact DDR readbacks, three M08W snapshots, qualified startup, CLAIM/ARM/retained owner, exact UART capture. All 13,104 fields, four epochs and ten-count vectors independently matched; predictions 1,2,1,7, first frame byte-identical to accepted single-image pilot. Reported 108 commands, 1316/648/502784 traffic; no timing or population accuracy. Preserve all consumed guards and originals.
+[Four-frame physical acceptance](../docs/M08_5_4_TRACK_A_POPULATION_2026_12_10.md): 13,104/13,104 fields, first frame byte-identical to prior physical pilot. Both runs consumed; preserve archives and guards. [Full1024 native Linux acceptance and package continuation](../docs/M08_5_4_TRACK_A_POPULATION_NATIVE_2026_12_10.md): actual inputs 285095 B SHA a3a66e0a... (8/8 ledger), Linux 6871523 B SHA 932dc72b... (73/73); source and vendor identities, full original 802816 pixel bytes, all four arrays directly checked in linked ELF and owner.o; independent exact Image reconstruction and linked raw timing calls, PID1 86016 B capture. Same trace-enabled PL; readout-only population parity expected, not full trace or trace-off timing. Prior population source CI 18/18 PASS.
 
-New [population source](../scripts/m08_application_track_a_population.py) and [native Linux builder](../scripts/m08_application_track_a_population_linux.py) admit exact original full TRAIN-derived pool with four-frame prefix, retain trace-enabled bit/geometry, transform only workload and static owner for compact 84-byte readout/timestamps. Same neural kernel/secure protections; no full trace copies, no golden staged outputs. Raw monotonic kernel nanoseconds bracket reset/encoding/PS+PL work, secure live check and compact result commit, excluding initial ARM and terminal sentinel/publication/UART. Not raw cycles or trace-off hardware. Independent full readout/timing reviewer; no new physical observations yet.
+New [native runner](../scripts/m08_application_track_a_population_native.py) replays accepted physical and new native inputs, updates only one bound DT byte (initrd extent 3332 vs 3356), preserves transport pad and hardware/firmware. Canonical new binding SHA 294760da...; kernel footprint 6160384, expected staging 6394500 B if same BL31 LOADs. Build new BL31 only, verify linked binding and derive exact loader with 1024 marker/1344 hex lines, bounded 300s post-release UART observation and 262144 B size gate, original 240s staging and single release unchanged. Actual previous Tcl partial transformation syntax and synthetic structural fixture PASS (old BL31 offline fixture); no new linked BL31 or physical run yet.
 
 | Boundary | Actual status | Outstanding work |
 | --- | --- | --- |
 | One- and four-image physical | ACCEPTED | Preserve, do not repeat |
-| Full1024 workload/timing source | ae299f1, four focused tests, CI pending at implementation | Owner pool admission and build |
-| Full1024 native Linux | NOT RUN | Verify linked arrays, timestamp calls, capture/DT/BL33/layout |
-| Full1024 BL31/package/physical | NOT RUN | New binding and bounded distinct launcher after actual native review |
+| Full1024 inputs/native Linux | ACCEPTED offline | No rebuild |
+| New BL31/package | a976ecd source + four focused tests, CI pending at implementation | Owner build and archive review |
+| Full1024 physical/timing | NOT RUN | Distinct exact launcher, actual compact readout/timing review |
 
 ### Constraints and next action
 
-- [Owner commands](../docs/M08_5_4_TRACK_A_POPULATION_2026_12_10.md#owner-verification-board-off): pull same branch, four focused tests `test_m08_application_track_a_population.py`. Board off. Use original pool `$HOME/Thesis_Evidence/p08_a3_2_stage1024_20261019T003150Z/p07_a4_pixels_raw.bin`. Run `m08_application_track_a_population.py --out "$POP" --pixels "$PIXELS"`, then only on pass `m08_application_track_a_population_linux.py --out "$LINUX" --workload "$POP/receipt/workload"`. Upload both original population inputs and Linux archives even on failure; preserve workspace.
-- Expected 1024 images/26624 ticks/27648 commands, reported 336896/165888/128712704 counters, 86016 B compact capture. Expected only. Full population readout parity, not full trace parity. Raw-ns timing boundary as documented; no comparison speedup before auditing twin scopes. No trace-off claim, no TEST, no retrain.
-- Next independently review actual new Linux and input archives, check runtime footprint, DT/initrd extent and native timing calls; generate new binding/BL31/offline package, retain accepted bit/FSBL/PMU where exact, design bounded observation policy and distinct guard. No board operation now, no old launcher or repeat accepted run, no merge.
+- [Owner commands](../docs/M08_5_4_TRACK_A_POPULATION_NATIVE_2026_12_10.md#owner-verification--board-off): board off, pull same branch, four focused `test_m08_application_track_a_population_native.py` methods, source Vivado 2025.2, run `m08_application_track_a_population_native.py --out "$OUT"` in fresh evidence dir. Upload `original_application_track_a_population_native.tar.gz` even on failure; preserve workspace. No rerun of native Linux, route, FSBL or PMU.
+- Next independently verify actual new BL31/loader and exact package; bind distinct one-shot cold launcher. 300s observation budget is a cap, not measured latency; supervised cooling/explicit cold approval and no retry. Expected 1024 records, 27648 commands, 336896/165888/128712704 reported counters. Compare all ten counts and timestamp order, physical clocksource; no full trace parity or trace-off claim. Audit service boundaries before speedup. No TEST/retraining/merge.
 
 ### References for resumption
 
-[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [four-frame acceptance/population contract](../docs/M08_5_4_TRACK_A_POPULATION_2026_12_10.md), [four-frame package](../docs/M08_5_4_TRACK_A_BATCH_PHYSICAL_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint retained in Git at 8f933a9; no competing active entry.
+[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [four-frame acceptance/population contract](../docs/M08_5_4_TRACK_A_POPULATION_2026_12_10.md), [native Linux acceptance/package continuation](../docs/M08_5_4_TRACK_A_POPULATION_NATIVE_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint retained in Git at 34e015a; no competing active entry.
 
 ## Accepted engineering foundations
 
