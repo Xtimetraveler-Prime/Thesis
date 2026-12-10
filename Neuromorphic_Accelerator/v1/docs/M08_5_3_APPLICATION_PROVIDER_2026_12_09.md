@@ -80,7 +80,7 @@ descriptor/route/protection failures, missing owner, exact extent,
 uncertain acquisition/ARM, wrong service/caller, terminal no retry and
 publication monotonicity. Actual real Icarus HPM and host suites exercise
 new descriptor and ARM word in composition with prior unchanged bulk
-and scheduler. CI results to be recorded. No board or native build.
+and scheduler. CI results below. No board or native build.
 
 Local from v1:
 ```bash
@@ -94,3 +94,17 @@ Repeat HPM and host only because their secure endpoint changed. Next:
 implement actual reviewed platform binding (TF-A dispatch, boot identity,
 PMU lifetime, dedicated DT and static kernel owner/backend), and native C
 host execution parity before selecting a native geometry. No Test4 replay.
+
+## Observed verification
+
+Functional revision `02f6a11c5fa19e2fda15a0ed63ecfc12de95006e`: [push real RTL job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48468302426/job/148885844288), [PR real RTL job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48468312391/job/148885877628). Both actual logs inspected; 927 tests each (926 pass, one inherited cross-toolchain skip). 17/18 workflows completed successfully; 1 not yet confirmed successful. New provider two tests, changed HPM three tests and host four tests all passed in both jobs. No new skips.
+
+```text
+M08_APPLICATION_PROVIDER_PASS layouts=3 negatives=55
+M08_APPLICATION_PROVIDER_ISOLATION_PASS
+M08_APPLICATION_HPM_DISABLED_PASS
+M08_APPLICATION_HPM_NEGATIVE_PASS cases=15
+M08_APPLICATION_HOST_TERMINAL_PASS cases=17
+```
+
+Both HPM and host also emit Track A (2 frames, 52 ticks, 2184 updates, 251392 AXI bytes) and Track B (1 frame, 26 ticks, 26260 updates, 1359360 AXI bytes) parity markers. Host routed_hidden=800/25000. The changed tests exercise actual NPS1 descriptor and new ARM, old ARM rejection, unauthorized descriptor read/write denial. C provider callbacks are fixtures; no real trusted platform, registered service, native build, physical allocation or trained input result established. Owner-local new replay pending.
