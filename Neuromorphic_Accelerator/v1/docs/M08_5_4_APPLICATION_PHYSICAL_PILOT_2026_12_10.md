@@ -1,0 +1,53 @@
+# M08.5.4 — first physical NPS1 Track A pilot gate (2026-12-10)
+
+## Independently accepted offline package
+
+Owner original `original_application_native_pack.tar.gz`, 20,748,254 B, SHA256 `4728f027de3d5e03729c35b3e0eb75029b8076c3692c77d269d69e1f35bf506d`, owner revision 576a507dd740ba73b75b7f27fc048101cffb73cb. 96 safe unique tar members, 87/87 exact file ledger (SHA 3ac503f3b70d0541cbf5f1b837f5c38848eb3bc54c8b8c2a2cacc4a4bdcd0084); all 60 original native input files byte-identical to previously verified nested original, five additional Git blobs independently checked at exact owner revision. Original nested native archive byte-identical to previous upload, all eight payloads plus bit and BL31 byte-identical to its accepted inventory. Original status M08_NPS1_OFFLINE_PACKAGE_PREFLIGHT_ONLY, actual native smoke PASS, all board/boot/ARM/release flags false. Smoke 104 B SHA 8c64a26c1699a2ea7dfef401a9ad1c34cc40056d88e543ea0ea541f714bea272, actual XSDB /home/dna/Vivado/2025.2/Vivado/bin/xsdb. Manifest SHA 349038dcf96b5589f754326225f7a14e4f7afdfd79e8e7d0362eb1c977796b33. Original Test4 runner SHA 9462a820097b7f0d29295925c4a3bf0844014456174b2797a75d30f508280cf7 exactly matches historical pin. Actual derived loader SHA f629173a5187aff10e134c6d70325a0c9504210d34a2379c87ffee722892c3ab; replayed actual archived derive using original runner payload rows and accepted new bytes, exact runner and manifest rows. Independently reran definitions-only Tcl with actual tclsh (exit 0, sole marker M085_QUALIFIED_TCL_SYNTAX_PASS, empty stderr). Diff retains exact original boot mode, PMU/FSBL download/verify, 60s staging wait, PL_DONE gate, six direct readbacks, 240s staging budget, exact stage record, single release, UART-only 90s tail. No target operation after release. Old Test4 gate procs remain unused definitions; old attempt not reused.
+
+## Alignment correction before physical release
+
+Actual m085_ddr_readback rejects non-word lengths; application DTB is 46310 bytes (FDT magic d00dfeed, actual header totalsize 46310), only non-word-aligned staged payload. Do not boot uncorrected original. Preserve exact bound DT SHA 2b71d813f292e9d5e779c6831b1ddf6a264cc1c23a3f8c7c1e68e318a242327e; append exactly two zero bytes outside FDT totalsize to transport copy, 46312 B SHA 539c7a50f4c5f0248a15f60e6f147007578c636c7959b06c3b1cd026b5b17c10. BL31 still measures original 46310-byte prefix, Linux sees unchanged FDT totalsize. Same address, no range overlap; six transport payloads 5477020 B. Independently derived actual loader by exactly one replacement of DT size/hash line, SHA 70139365ccb8c508bbc89c4cf8234bea2f35a6eae85d39acf18ac2d6321e04d1; no target sequence change. Original pack untouched. This is a corrected transport release candidate, not a new firmware build or reuse of old Test4 binaries.
+
+## One-shot physical implementation
+
+[Physical launcher](../scripts/m08_application_physical.py) requires both explicit CLI approval flags, exact package/source identities, exact owner native XSDB path, fresh M08 evidence directory and exclusive package-specific attempt reservation before board interaction. Derive aligned transport and exact runner locally, rerun definitions-only syntax, preserve original archive/runner, bound DT and private transport files; no raw Tcl launch by operator. Existing shared host owns 115200 8N1 UART and isolated controlling PTY, quiet prelaunch, no retries. Operator must verify intended KV260, cold JTAG mode and functioning cooling, keep other serial/debug tools closed, power off promptly on either outcome. One attempt even on failure once reservation written. No flash, warm recovery, post-release debugger access or allocation release. Verify three exact 136-byte M08W snapshots and six byte-identical readbacks including bound DT prefix and two zero padding bytes. Raw UART and XSDB logs, source ledger and attempt preserved; only successful host + staging + independent numerical review yields NPS1_TRACK_A_NUMERIC_REVIEW_COMPLETE_INDEPENDENT_ACCEPTANCE_REQUIRED. Incomplete/fault evidence not promoted; absence of ARM marker leaves ARM unknown.
+
+Actual original header parameter eligibility and selected pixel hash independently verified; scalar recurrence produces counts [0,25,0,0,0,0,0,0,0,0], first argmax 1 (reference prediction, not ground-truth label or physical result). No expected output staged. Review 1092 neuron/tick rows, 3276 fields, 27 commands, reported 329/162 bursts and 125696 bytes, exact 13172 B capture, retained allocation witness. No population accuracy, throughput, power or global drain claim. [Tests](../tests/test_m08_application_physical.py) cover wrong archive, exact padding, mutation/extent negatives, atomic guard and stage/readback rejection. Functional revision 97b3d5e74c31c724762b489378d40bcbd7e6d27d; CI pending at implementation. Assistant cannot run owner board.
+
+## Owner commands
+
+With board off, pull existing branch and run focused tests before powering up:
+
+```bash
+cd ~/Git/Thesis
+git status --short
+git branch --show-current
+git pull --ff-only origin agent/neuromorphic-accelerator-v1-m08-matched-experiments
+git log -1 --oneline
+cd Neuromorphic_Accelerator/v1
+export PYTHONDONTWRITEBYTECODE=1
+python3 -m unittest discover -s tests -p 'test_m08_application_physical.py' -v
+source "$HOME/Vivado/2025.2/Vivado/settings64.sh"
+command -v xsdb
+ls -l /dev/serial/by-id/
+```
+
+Expected four tests OK; stop on failure. Use same previously verified UART1 serial device as Test4, not arbitrary first port. Board off to set JTAG boot, cooling connected/operational, other UART/XSDB/Hardware Manager sessions closed, USB data connected. Cold power on, verify cooling; run exactly once with confirmed UART device:
+
+```bash
+BASE="$HOME/Thesis_Evidence/M08"
+OUT="$(mktemp -d "$BASE/m08_application_physical_XXXXXXXX")"
+read -rp 'Previously verified KV260 UART1 device path: ' UART
+python3 scripts/m08_application_physical.py --run-nps1 --approve-cold-nps1 --out "$OUT" --uart "$UART"
+```
+
+Power off immediately after either result. If cooling fails, power off and preserve logs. Do not retry, reset, remove attempt record or directly invoke Tcl. If archive generated:
+
+```bash
+(cd "$OUT/receipt" && sha256sum -c SHA256SUMS)
+sha256sum "$OUT/original_application_physical.tar.gz"
+cat "$OUT/receipt/application_session_result.json"
+echo "$OUT"
+```
+
+Upload original physical archive even on failure; if launcher refused before archive, preserve terminal output and do not retry automatically. M08.5.3 offline integration accepted with pinned transport correction, M08.5.4 active, physical inference not yet observed. Independent acceptance of actual owner physical archive required before expanding population or measuring performance.
