@@ -9,6 +9,7 @@ import argparse
 import json
 from pathlib import Path
 import shutil
+import stat
 import struct
 import sys
 
@@ -29,6 +30,11 @@ PADDED_SHA="539c7a50f4c5f0248a15f60e6f147007578c636c7959b06c3b1cd026b5b17c10"
 SMOKE_SHA="8c64a26c1699a2ea7dfef401a9ad1c34cc40056d88e543ea0ea541f714bea272"
 XSDB_PATH="/home/dna/Vivado/2025.2/Vivado/bin/xsdb"
 ATTEMPT="m08_application_physical_attempt_"+PACK_SHA+".json"
+RECOVERY_ATTEMPT="m08_application_prelaunch_recovery_"+PACK_SHA+".json"
+PRIOR_SESSION="m08_application_physical_1OaebMJL"
+PRIOR_LAUNCHER_REV="b73aadaab9d62d2f669f5ef39c82325587e7825f"
+UART_DEVICE=Path("/dev/ttyUSB1")
+UART_BY_ID=Path("/dev/serial/by-id/usb-Xilinx_ML_Carrier_Card_XFL1RK5M5ILQ-if01-port0")
 DIR_PREFIX="m08_application_physical_"
 ARCHIVE="original_application_physical.tar.gz"
 SELF="scripts/m08_application_physical.py"
@@ -117,12 +123,88 @@ def transport(d,m):
         "physical_acceptance":False,"allocation_release_authorized":False}
 
 
-def reserve(base,out,rev):
+def uart_preflight(path):
+    # Resolve the intended carrier/interface, not just any ttyUSB number.
+    # This is stat/fuser only; the shared host still acquires exclusive UART.
+    device=path.resolve(strict=True)
+    if device!=UART_BY_ID.resolve(strict=True) or not stat.S_ISCHR(device.stat().st_mode):
+        raise ValueError("UART must match the previously verified KV260 interface 01")
+    host.require_users(device,set())
+    return device
+
+
+def no_launch_receipt(records,guard,prior,d,m):
+    """Admit only the reported /ttyUSB1 ENOENT before UART open/XSDB start.
+
+    No generic failed-run exception: require exact historical source,
+    prepared bundle, original guard, exact terminal records and no extra
+    files (including even empty UART/XSDB logs or DDR/stage evidence).
+    """
+    rev=records["owner_revision.txt"].decode("ascii").strip()
+    expected_guard={"pack_sha256":PACK_SHA,"runner_sha256":TRANSPORT_RUNNER_SHA,
+                    "owner_revision":rev,"session":str(prior),"operator_approved_cold_nps1":True}
+    if records["attempt.json"]!=guard or json.loads(guard)!=expected_guard:
+        raise ValueError("original attempt guard mismatch")
+    expected_host={"status":"INCOMPLETE_OR_FAILED","xsdb_started":False,"xsdb_exit_code":None,
+        "arm_enabled":False,"physical_release":False,"pack_sha256":PACK_SHA,
+        "runner_sha256":TRANSPORT_RUNNER_SHA,"manifest_sha256":MANIFEST_SHA,
+        "debugger_staging_bytes":5477020,"cold_nps1_operator_approved":True,
+        "allocation_release_authorized":False,
+        "error":"[Errno 2] No such file or directory: '/ttyUSB1'"}
+    expected_result={"status":"INCOMPLETE_OR_FAILED","host_complete":False,
+        "physical_ddr_verified":False,"arm_observed":None,"attempt_reserved":True,
+        "physical_acceptance":False,"allocation_release_authorized":False,
+        "error":"host incomplete or failed; preserve original evidence"}
+    if (json.loads(records["host_session_result.json"])!=expected_host or
+        json.loads(records["application_session_result.json"])!=expected_result):
+        raise ValueError("not exact prelaunch missing-path refusal")
+    runner,values,tm=transport(d,m)
+    expected={"owner_revision.txt":(rev+"\n").encode(),"attempt.json":guard,
+        "host_session_result.json":records["host_session_result.json"],
+        "application_session_result.json":records["application_session_result.json"],
+        "manifest.json":d["manifest.json"],
+        "transport_manifest.json":(json.dumps(tm,indent=2)+"\n").encode(),
+        "original_"+q.RUNNER:d[q.RUNNER],q.RUNNER:runner,
+        "definitions_only.tcl":runner.split(b"if {[catch {m085_run} reason options]} {")[0]+
+            b'\nputs "M085_QUALIFIED_TCL_SYNTAX_PASS"\n',
+        "tcl_syntax_stdout.txt":b"M085_QUALIFIED_TCL_SYNTAX_PASS\n","tcl_syntax_stderr.txt":b"",
+        "bound_linux.dtb":d["payloads/linux.dtb"],
+        "verified_bundle/"+q.BIT:d[q.BIT]}
+    expected.update({"verified_bundle/payloads/"+n:v for n,v in values.items()})
+    original=q.exact(records["accepted_original_application_native_pack.tar.gz"],PACK_SHA,"first attempt package",PACK_BYTES)
+    expected["accepted_original_application_native_pack.tar.gz"]=original
+    for n in (*pack.INPUTS,SELF,TEST):
+        old=q.git_bytes(PRIOR_LAUNCHER_REV,n)
+        if q.git_bytes(rev,n)!=old:raise ValueError("first attempt source drift "+n)
+        expected["inputs/"+n]=old
+    if records!=expected:raise ValueError("first attempt receipt set/bytes differ; recovery refused")
+    return rev
+
+
+def recovery_evidence(base,d,m):
+    prior=base/PRIOR_SESSION
+    archive=prior/ARCHIVE
+    guard=base/ATTEMPT
+    if (not prior.is_dir() or prior.is_symlink() or not archive.is_file() or archive.is_symlink() or
+        not guard.is_file() or guard.is_symlink()):
+        raise ValueError("original failed session/archive/guard required")
+    raw=archive.read_bytes()
+    records=q.records(raw)
+    rev=no_launch_receipt(records,guard.read_bytes(),prior,d,m)
+    return raw,{"prior_session":str(prior),"prior_owner_revision":rev,
+        "prior_archive_sha256":q.sha(raw),"prior_attempt_sha256":q.sha(records["attempt.json"]),
+        "classification":"EXACT_PRELAUNCH_UART_PATH_ENOENT_NO_XSDB",
+        "independent_physical_acceptance":False}
+
+
+def reserve(base,out,rev,*,recovery=None):
     # Atomic exclusive reservation before any board interaction; never reset.
-    path=base/ATTEMPT
+    path=base/(RECOVERY_ATTEMPT if recovery is not None else ATTEMPT)
+    record={"pack_sha256":PACK_SHA,"runner_sha256":TRANSPORT_RUNNER_SHA,
+            "owner_revision":rev,"session":str(out),"operator_approved_cold_nps1":True}
+    if recovery is not None:record["prelaunch_recovery"]=recovery
     with path.open("x") as f:
-        json.dump({"pack_sha256":PACK_SHA,"runner_sha256":TRANSPORT_RUNNER_SHA,
-                   "owner_revision":rev,"session":str(out),"operator_approved_cold_nps1":True},f,indent=2)
+        json.dump(record,f,indent=2)
         f.write("\n")
     return path.read_bytes()
 
@@ -160,16 +242,24 @@ def check_staged(session,values,tm):
     return True
 
 
-def physical(base,archive,out,uart):
+def physical(base,archive,out,uart,*,recover_prelaunch=False):
     rev=q.current_revision();raw=archive.read_bytes()
     d,m=validate(raw,rev)
+    recovery=recovery_evidence(base,d,m) if recover_prelaunch else None
+    uart=uart_preflight(uart)
     session=out/"receipt";session.mkdir()
     result={"status":"INCOMPLETE_OR_FAILED","host_complete":False,
             "physical_ddr_verified":False,"arm_observed":None,
             "attempt_reserved":False,"physical_acceptance":False,"allocation_release_authorized":False}
     try:
         values,tm=prepare(d,raw,m,session,rev)
-        attempt=reserve(base,out,rev)
+        if recovery is not None:
+            prior_raw,metadata=recovery
+            q.write(session,"original_prelaunch_failure.tar.gz",prior_raw)
+            q.put_json(session,"prelaunch_recovery.json",metadata)
+        else:
+            metadata=None
+        attempt=reserve(base,out,rev,recovery=metadata)
         result["attempt_reserved"]=True
         q.write(session,"attempt.json",attempt)
         rc=host.run(archive,session,uart,
@@ -207,7 +297,9 @@ def main():
     p.add_argument("--run-nps1",action="store_true",required=True)
     p.add_argument("--approve-cold-nps1",action="store_true",required=True)
     p.add_argument("--out",type=Path,required=True)
-    p.add_argument("--uart",type=Path,required=True)
+    p.add_argument("--uart",type=Path,default=UART_DEVICE)
+    p.add_argument("--recover-prelaunch",action="store_true",
+        help="one cold recovery only for the exact archived /ttyUSB1 path refusal")
     a=p.parse_args()
     try:
         base=(Path.home()/"Thesis_Evidence/M08").resolve(strict=True)
@@ -215,13 +307,16 @@ def main():
         out=a.out.resolve(strict=True)
         if out.parent!=base or not out.name.startswith(DIR_PREFIX) or not out.is_dir() or any(out.iterdir()):
             raise ValueError("fresh NPS1 physical evidence directory required")
-        if (base/ATTEMPT).exists():raise ValueError("NPS1 attempt already consumed")
+        if (base/RECOVERY_ATTEMPT).exists():raise ValueError("NPS1 recovery already consumed")
+        if a.recover_prelaunch:
+            if not (base/ATTEMPT).is_file():raise ValueError("original consumed guard required")
+        elif (base/ATTEMPT).exists():raise ValueError("NPS1 attempt already consumed")
         xsdb=shutil.which("xsdb")
         if not xsdb or str(Path(xsdb).resolve())!=XSDB_PATH:
             raise ValueError("source exact reviewed Vivado 2025.2 XSDB")
         for tool in ("tclsh","sha256sum","cmp","fuser"):
             if not shutil.which(tool):raise ValueError("missing "+tool)
-        return physical(base,archive,out,a.uart)
+        return physical(base,archive,out,a.uart,recover_prelaunch=a.recover_prelaunch)
     except (Exception,KeyboardInterrupt) as exc:
         print("NPS1 gate refused:",exc,file=sys.stderr)
         print("Power off the KV260; do not retry automatically.",file=sys.stderr)
