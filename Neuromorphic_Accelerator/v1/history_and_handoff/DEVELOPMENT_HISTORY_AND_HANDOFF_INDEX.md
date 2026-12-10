@@ -23,7 +23,7 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 | Boundary | Revision / reference | Actual status | Outstanding work |
 | --- | --- | --- | --- |
-| Source | 48af1ad, [tests](../tests/test_m08_application_native_pack.py) | Four focused tests implemented; CI pending at implementation | Exact revision CI and owner targeted replay |
+| Source | 48af1ad, [tests](../tests/test_m08_application_native_pack.py) | Four focused methods PASS in actual PR M08 integration; 960 total, 959 pass, one inherited cross-assembly skip; push integration still running | Remaining exact CI and owner targeted replay |
 | Previous CI | ad1fe74 / 5b9a153 | 18/18 functional; owner documentation 17/18 (M08 push apt unavailable, not numerical failure) | Check new CI |
 | Native hardware/firmware | [protected FSBL/PMU](../docs/M08_5_3_APPLICATION_TFA_NATIVE_2026_12_10.md), [BL31/inventory](../docs/M08_5_3_APPLICATION_NATIVE_PACK_2026_12_10.md) | ACCEPTED offline originals; 5,477,018 B six staged DDR extents | No rebuild |
 | Native package / loader | 48af1ad | New source candidate; actual historical Tcl archive absent from assistant, owner derivation/syntax/vendor smoke NOT RUN | Owner offline preflight, independent original/derived Tcl and package review |
