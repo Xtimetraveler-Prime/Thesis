@@ -7,35 +7,36 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-10, America/Denver.  
-**Session mode:** Actual full1024 owner completion, partial UART timeout independently reviewed. Scheduling correction and bounded recovery gate source implemented; new Linux build pending.  
+**Session mode:** Actual scheduled recovery Linux independently accepted; BL31-only native package builder implemented. Owner native build pending.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94.  
-**Inspected starting HEAD / failed physical owner revision:** `fcc37661c9372c97a227495e78676dced28a8f40`  
-**Functional revision:** `b36ca4ce851edcbba3010254fb5468957f429a7d`  
-**Current milestone:** M08.5.4 active — one-/four-frame physical accepted; full1024 incomplete capture.
-**Next gate:** corrected native Linux, new binding/BL31/package and complete population capture without RCU stalls.
+**Inspected starting HEAD / recovery Linux owner revision:** `0a658051326ee4e2f9ff0288f957d46032bf1145`  
+**Functional revision:** `15676a9de82106d1a5006ceea728b5666bb30e6c`  
+**Current milestone:** M08.5.4 active — one-/four-frame physical accepted; full1024 incomplete capture; scheduled recovery Linux accepted.
+**Next gate:** actual recovery BL31 and offline package before distinct cold launch.
 
 ### Completed work and acceptance
 
-[Full1024 timeout and recovery record](../docs/M08_5_4_TRACK_A_POPULATION_TIMEOUT_2026_12_10.md) records actual original 43,546,004 B SHA 44f6ee40..., 123/123 ledger, exact nested accepted native package, six DDR readbacks and three stage snapshots. JTAG and boot/ARM successful. Owner reports 1024 frames/capture=1, but 300s XSDB timeout during UART hex transmission, no END or IDLE; exit 1. Independent partial decode 501 complete frames and 19 trailing bytes, 5010/5010 counts and 501/501 predictions exact, clocksource arch_sys_counter 99.99 MHz, median 284.080 ms and P95 284.393 ms preliminary prefix only; five RCU stalls in synchronous probe on single CPU PREEMPT_NONE. Not full-population physical acceptance or benchmark. Preserve exact failed archive/guard and all previous consumed guards.
+[Full1024 timeout record](../docs/M08_5_4_TRACK_A_POPULATION_TIMEOUT_2026_12_10.md): owner reported 1024 completed, timeout during UART, 501 complete records exact, preliminary median 284.080 ms, five RCU stalls. Preserve failed archive and consumed guard; no reuse. [Recovery Linux acceptance and native continuation](../docs/M08_5_4_TRACK_A_POPULATION_RECOVERY_NATIVE_2026_12_10.md): actual 6891821 B original SHA a8843710..., 81/81 ledger, 21 sources, same frozen weights/records/pool from actual owner.o and linked ELF. Actual two timer calls and subsequent __cond_resched linked, only effective owner changed; independent exact Image reconstruction, same footprint/DT/initrd/BL33. New canonical binding SHA 4b057c90... (only Image measurement changes). No new physical observations.
 
-New [recovery Linux builder](../scripts/m08_application_track_a_population_recovery_linux.py) validates exact failed original and guard, reuses exact prior workload from nested accepted package, only adds linux/sched.h and cond_resched() after each completed frame's timestamp serialization, outside timing. Retain all ownership, SMC, sentinel, deadline and publication protections. New structural gate 480s postrelease (future host backstop 840s), same UART cap, no runnable new loader yet. Source tests for scheduling delta and timeout capture gate. Native Linux build required, then fresh secure binding/BL31/package and distinct one-use guard. No hardware operation in this increment.
+New [native builder](../scripts/m08_application_track_a_population_recovery_native.py) pins exact Linux original, prior failure/guard and accepted nested package, verifies scheduling delta and calls, rebuilds BL31 only, requires unchanged machine instruction words and RW LOAD, derives loader with 480s observation and exact new payload identities. Prior Tcl partial transformation syntax PASS (old BL31 fixture only). Planned 840s host backstop, same UART cap and single release. No native build or physical execution by assistant.
 
 | Boundary | Actual status | Outstanding work |
 | --- | --- | --- |
 | One-/four-image physical | ACCEPTED | Preserve, do not repeat |
-| Full1024 original physical | Owner reports completion; partial 501 records exact; timeout + five RCU stalls | Preserve failed evidence; no reuse of consumed package |
-| Recovery Linux | b36ca4c source and three focused tests | Owner native build and actual compiled scheduling/timing verification |
-| Recovery BL31/package and physical | NOT RUN | Distinct package/guard, complete 1024 and no RCU stalls |
+| Original full1024 | 501/501 prefix exact; owner reports completion; timeout + stalls | Preserve original/guard |
+| Recovery Linux | ACCEPTED offline | No rebuild |
+| Recovery native package | 15676a9 source and three focused tests | Owner build and independent original review |
+| Recovery physical | NOT RUN | Distinct cold launcher, 1024 records, no RCU stalls |
 
 ### Constraints and next action
 
-- Follow [owner commands](../docs/M08_5_4_TRACK_A_POPULATION_TIMEOUT_2026_12_10.md#owner-verification--board-off): board off, pull same branch, run three focused tests `test_m08_application_track_a_population_recovery_linux.py`, then `m08_application_track_a_population_recovery_linux.py --out "$OUT"` with fresh recovery evidence directory. Requires exact failed original in its original directory and intact guard. Upload `original_application_track_a_population_recovery_linux.tar.gz` even on failure. Preserve native workspace.
-- Review linked scheduling call outside timer interval, exact workload, Image, DT/initrd; bind new BL31, derive bounded launcher. No FPGA, FSBL or PMU rebuild; no repeat accepted original workload generation, no TEST/retrain/merge. No automatic retry or deletion of guards. No speedup or full-population claim from the partial prefix.
+- Follow [owner commands](../docs/M08_5_4_TRACK_A_POPULATION_RECOVERY_NATIVE_2026_12_10.md#owner-verification--board-off): board off, pull same branch, run three focused tests `test_m08_application_track_a_population_recovery_native.py`; source Vivado 2025.2 and run `m08_application_track_a_population_recovery_native.py --out "$OUT"` with fresh evidence directory. Upload `original_application_track_a_population_recovery_native.tar.gz` even on failure. Preserve workspace and all earlier originals/guards.
+- Review actual linked new BL31 and loader before distinct one-use cold launcher; require 480s observation, 840s host backstop and strict no-RCU-stall timing acceptance. Preserve per-image timing boundary; report total span. No repeat Linux/Vivado/PMU/FSBL, no old package retry, no TEST/retrain/merge. No speedup or full-population acceptance until actual complete evidence.
 
 ### References for resumption
 
-[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [timeout and recovery](../docs/M08_5_4_TRACK_A_POPULATION_TIMEOUT_2026_12_10.md), [previous native package/physical gate](../docs/M08_5_4_TRACK_A_POPULATION_PHYSICAL_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint retained at fcc3766.
+[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [timeout record](../docs/M08_5_4_TRACK_A_POPULATION_TIMEOUT_2026_12_10.md), [recovery Linux/native package](../docs/M08_5_4_TRACK_A_POPULATION_RECOVERY_NATIVE_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint at 0a65805.
 
 ## Accepted engineering foundations
 
