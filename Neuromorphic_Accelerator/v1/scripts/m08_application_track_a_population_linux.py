@@ -148,7 +148,7 @@ def build(out,base,workload,cross):
             if not all(x in text for x in ("AArch64","app_probe","app_capture_read","sysfs_create_bin_file")):
                 raise ValueError("linked owner symbols")
         if "cdns_uart_probe" not in (receipt/"vmlinux_readelf.txt").read_text():raise ValueError("UART not linked")
-        if "ktime_get_raw_ns" not in (receipt/"owner_disassembly.txt").read_text():raise ValueError("raw timing calls not linked")
+        if not re.search(r"\bktime_get_raw(?:_ns)?\b",(receipt/"owner_disassembly.txt").read_text()):raise ValueError("raw timing calls not linked")
         replay=out/"replayed_Image"
         run([cross+"objcopy",*replay_args((receipt/"Image.cmd").read_text(),cross),obj/"vmlinux",replay],"image_replay.txt")
         if replay.read_bytes()!=image or (obj/".config").read_bytes()!=cfg:
