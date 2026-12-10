@@ -23,8 +23,8 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 | Boundary | Revision / reference | Actual status | Outstanding work |
 | --- | --- | --- | --- |
-| Source | 4b469b2, [tests](../tests/test_m08_application_boot_inputs.py) | Four new focused methods implemented; exact revision CI pending at implementation | Verify real CI logs, owner targeted replay |
-| Actual RTL / CI | e75423e | 18/18 workflows PASS, previous verified source export suites unchanged | No new RTL changes; check new functional CI separately |
+| Source | 4b469b2, [tests](../tests/test_m08_application_boot_inputs.py) | Four new focused methods PASS in both actual push and PR integration jobs (see technical record) | Owner targeted replay |
+| Actual RTL / CI | e75423e | 18/18 workflows PASS; new 4b469b2 both actual Icarus integration jobs PASS (948 tests, 947 pass, one inherited skip); 16/18 workflows successful at last inspection | No new RTL changes; check remaining CI conclusions |
 | Native export | [technical record](../docs/M08_5_3_APPLICATION_BOOT_INPUTS_2026_12_10.md) | ACCEPTED original archive, native exit 0, matching embedded bit, 100 MHz route +1.219/+0.015 ns | No repeat; original route HWH/PS init comparison replay on owner PC |
 | Native Linux | [route record](../docs/M08_5_3_APPLICATION_NATIVE_ROUTE_2026_12_10.md) | ACCEPTED exact original offline one-image Linux/disabled DT/PID1/BL33 | No rebuild; derive new DT only |
 | Native BSP / final DT | 4b469b2 | Source candidate only; no Vitis or actual DT replay in assistant session | Owner-local new boot-input receipt |
