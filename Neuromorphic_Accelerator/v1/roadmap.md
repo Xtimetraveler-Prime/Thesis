@@ -101,7 +101,7 @@ M08.5 and combined M08.6–7 remain the two broad parent acceptance gates. Sub-m
 
 Test4 originals must not be repeated. No physical MNIST, native optimized profile, measured DDR traffic, new native application synthesis/route, global drain proof or general safe warm reuse has been established for this accelerator. The general RTL is the baseline, not an optimized final implementation.
 
-**Next development action:** implement and verify exact NPS1 routed-checkpoint export and application-specific native boot package integration using the accepted original Linux and Vivado route receipts. Reuse unchanged artifacts; review new XSA/FSBL, final DT and TF-A/PMU binding before any physical gate. See [current handoff](history_and_handoff/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md#current-handoff).
+**Next development action:** verify the implemented [NPS1 offline exact-checkpoint export candidate](docs/M08_5_3_APPLICATION_NATIVE_EXPORT_2026_12_10.md) using the accepted original Linux and Vivado route receipts, then integrate the application-specific native boot package. Reuse unchanged artifacts; review new XSA/FSBL, final DT and TF-A/PMU binding before any physical gate. See [current handoff](history_and_handoff/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md#current-handoff).
 
 ## 6. Documentation and working method
 
