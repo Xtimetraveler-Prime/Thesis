@@ -7,49 +7,48 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-10, America/Denver.  
-**Session mode:** Source development; original protected FSBL/retained PMU and boot binding independently reviewed and accepted offline. Native application BL31/inventory candidate implemented; owner native verification pending. No physical launch.  
+**Session mode:** Source development; actual native application BL31/complete inventory independently accepted offline; distinct offline package preflight and host-only numerical reviewer implemented. No physical launch.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), verified open/draft/unmerged; preserve #93/#94.  
-**Inspected starting HEAD / protected FSBL owner revision:** `ebf5447bc4710c43b19ca3e214ed448e98d8c9db`  
-**Last functional revision (source and tests):** `ad1fe74508d8f512dc1d2deffc31f1daa2198648`  
-**Current milestone:** M08.5.3 active — one-image Track A Linux/route/bit/XSA, offline DT, baseline and protected FSBL, compatible retained PMU and exact binding accepted; application BL31 and final package outstanding.  
-**Next milestone:** M08.5.4 physical Option A Track A only after exact new package gate.
+**Inspected starting HEAD / native BL31 owner revision:** `5b9a153584b913d4bf9bc84639bc164b2a7ba9c9`  
+**Last functional revision (source and tests):** `48af1ad41bfcb05259c3053da4976353cd62cc43`  
+**Current milestone:** M08.5.3 active — all native Track A bit/firmware/Linux/DT/BL31 and payload identities accepted offline; exact package preflight and independent loader review pending.  
+**Next milestone:** M08.5.4 physical Option A Track A after exact new package accepted and distinct physical launcher bound.
 
 ### Objective and completed work
 
-[Protected firmware acceptance and native BL31 record](../docs/M08_5_3_APPLICATION_TFA_NATIVE_2026_12_10.md) records original archive (79/79 ledger, 51/51 exact Git blobs), native changed FSBL link, exact patch replay, independently extracted 443-word config in both linked FSBL and PMU LOAD, and exact regenerated boot binding. New native BL31 runner clones pinned TF-A vendor source into a fresh workspace, applies existing application-only overlay, audits real compile/link and LOADs, and creates an offline payload inventory without a loader or physical authority. No RTL, frozen workload or previous evidence changed.
+[Native BL31 acceptance and package record](../docs/M08_5_3_APPLICATION_NATIVE_PACK_2026_12_10.md) records 129/129 ledger, 60 exact source blobs (51 previously pinned nested + nine new), actual link, 10,584 instruction word comparison, two actual LOADs and embedded boot/binding structs byte-for-byte. New pack runner validates/replays native original and derives NPS1 loader from exact prior Test4 native archive, keeps historical transport aliases with new bytes, UART-only new tail, no launch mode. New independent host-only reviewer computes scalar recurrence and compares all trace/readout/traffic fields; no golden outputs staged. No native binaries/RTL/frozen model changes.
 
 ### Verification and acceptance
 
 | Boundary | Revision / reference | Actual status | Outstanding work |
 | --- | --- | --- | --- |
-| Source | ad1fe74, [tests](../tests/test_m08_application_tfa_native.py) | Four focused tests PASS in both integration jobs; 956 tests each (955 pass, one inherited cross-assembly skip); 17/18 workflows successful at last inspection, one running | Owner targeted replay and remaining CI |
-| Previous CI | 7137e7a / ebf5447 | Both 18/18 final workflows PASS | Check new functional CI |
-| Linux / route / export / DT | [export record](../docs/M08_5_3_APPLICATION_BOOT_INPUTS_2026_12_10.md), [Linux/route record](../docs/M08_5_3_APPLICATION_NATIVE_ROUTE_2026_12_10.md), [DT record](../docs/M08_5_3_APPLICATION_PROTECTED_FSBL_2026_12_10.md) | ACCEPTED offline originals | No rebuild |
-| Protected FSBL / PMU / binding | [native BL31 record](../docs/M08_5_3_APPLICATION_TFA_NATIVE_2026_12_10.md) | ACCEPTED offline changed native FSBL, exact config and compatible retained PMU, binding replay | No repeat |
-| Application BL31 / inventory | ad1fe74 | Source candidate only; actual new native build NOT RUN | Owner native build and independent linked/map/disassembly review |
-| Physical / measurement | [Original Test4](../docs/M08_5_TEST4_FULL_PHYSICAL_ACCEPTANCE_2026_12_02.md) | Accepted separate signed16 fixture only; NPS1 physical NOT RUN | Exact loader/package/preflight and later one-shot gate |
+| Source | 48af1ad, [tests](../tests/test_m08_application_native_pack.py) | Four focused tests implemented; CI pending at implementation | Exact revision CI and owner targeted replay |
+| Previous CI | ad1fe74 / 5b9a153 | 18/18 functional; owner documentation 17/18 (M08 push apt unavailable, not numerical failure) | Check new CI |
+| Native hardware/firmware | [protected FSBL/PMU](../docs/M08_5_3_APPLICATION_TFA_NATIVE_2026_12_10.md), [BL31/inventory](../docs/M08_5_3_APPLICATION_NATIVE_PACK_2026_12_10.md) | ACCEPTED offline originals; 5,477,018 B six staged DDR extents | No rebuild |
+| Native package / loader | 48af1ad | New source candidate; actual historical Tcl archive absent from assistant, owner derivation/syntax/vendor smoke NOT RUN | Owner offline preflight, independent original/derived Tcl and package review |
+| Physical / measurement | [Original Test4](../docs/M08_5_TEST4_FULL_PHYSICAL_ACCEPTANCE_2026_12_02.md) | Accepted separate signed16 fixture only; NPS1 physical NOT RUN | Distinct exact package launcher and cold supervised test |
 
 ### Outstanding issues and do-not-repeat constraints
 
-- Preserve original Linux/route/export/baseline/protected FSBL receipts and workspaces; do not repeat accepted builds or consumed physical Test4. Retained PMU is the accepted private SEAL/LIVE repair ELF, not later diagnostic PMU; no new live safety claim.
-- New BL31 runner requires exact original protected FSBL archive, previously accepted TF-A local source workspace and AArch64 tools; no old BL31 reuse. Preserve failed native logs, linked ELF and source workspace if post-build audit fails; no automatic repeat.
-- Actual native BL31 map/linked control flow, translation mappings, final payload/loader safety, exact offline package and preflight still required. No merge, retrain, TEST access, board operation or consumed guard changes.
+- Preserve originals and workspaces; no repeat accepted native build or consumed Test4. New package uses original native TF-A receipt and previously accepted Test4 native pack only as loader template, not its consumed physical receipt, guard, binaries or launch authority.
+- Owner offline package must demonstrate actual derived loader and vendor terminal smoke. No physical CLI yet; do not invoke Tcl manually or reuse Test4 launcher. Review exact readback/staging/release and UART-only post-release before binding distinct launcher.
+- New capture reviewer checks exact original input/weights, full-decay eligibility, 1,092 trace rows (3,276 fields), final ten counts/first argmax, 27 commands and reported 329/162/125696 transfer counters. No physical capture or global drain, no population accuracy or performance claim. No merge, retrain, TEST access, board operation or consumed guard changes.
 
 ### Next concrete development task
 
-**Goal:** obtain and independently review actual application BL31 native receipt and offline payload inventory, then implement the exact application loader/package gate.  
-**Relevant files:** [runner](../scripts/m08_application_tfa_native.py), [focused tests](../tests/test_m08_application_tfa_native.py), [application overlay](../scripts/m08_application_stage_native.py), [service](../firmware/tfa2025_2/m08_application_custom_svc.c), [static owner](../kernel/m08_application_static_owner.c).  
-**Sequence:** verify exact CI and owner tests; run new native BL31 build once; audit actual ELF/map/disassembly, mappings, service path and all payload extents; then implement distinct one-shot application loader and offline preflight. No new physical execution until exact new package accepted.  
-**Acceptance / stop:** `M08_NPS1_BL31_NATIVE_PAYLOAD_REVIEW_ONLY` is review-only; not a launchable package. Preserve actual partial outputs; no automatic retry.
+**Goal:** obtain and independently review actual NPS1 offline package receipt, then bind a distinct one-shot physical launcher to the exact accepted package.  
+**Relevant files:** [pack runner](../scripts/m08_application_native_pack.py), [UART reviewer](../scripts/m08_application_uart_review.py), [focused tests](../tests/test_m08_application_native_pack.py), [historical shared host](../scripts/m08_m085_startup_physical_session.py).  
+**Sequence:** check exact CI and owner tests; owner runs new offline preflight once; audit original/derived loader bytes, exact payload hashes/ranges, staging and one release, post-release no target access, syntax and XSDB smoke; implement fresh attempt guard, exact package gate, explicit operator cold CLI approval and host capture review. No physical execution until exact package accepted.  
+**Acceptance / stop:** `M08_NPS1_OFFLINE_PACKAGE_PREFLIGHT_ONLY` is review-only. Preserve failure archive; no automatic retry or board launch.
 
 ### Owner-local verification
 
-Use [exact owner commands](../docs/M08_5_3_APPLICATION_TFA_NATIVE_2026_12_10.md#owner-local-verification). Pull fast-forward only; run `python3 -m unittest discover -s tests -p 'test_m08_application_tfa_native.py' -v` (four expected tests). Run native application BL31 runner with exact protected FSBL archive into a new M08 evidence directory; upload `original_application_tfa_native.tar.gz` and SHA256 even on failure. Board off; no Vivado, Linux, FSBL, PMU rebuild.
+Use [exact owner commands](../docs/M08_5_3_APPLICATION_NATIVE_PACK_2026_12_10.md#owner-verification-board-off). Pull fast-forward only; run `python3 -m unittest discover -s tests -p 'test_m08_application_native_pack.py' -v` (four expected). Source Vivado 2025.2 for XSDB. Run new pack runner with exact native BL31 archive into fresh M08 evidence directory; upload `original_application_native_pack.tar.gz` and SHA256 even on failure. Board off; no synthesis, route, Linux or firmware rebuild.
 
 ### References for resumption
 
-[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [native BL31 record](../docs/M08_5_3_APPLICATION_TFA_NATIVE_2026_12_10.md), [protected FSBL record](../docs/M08_5_3_APPLICATION_PROTECTED_FSBL_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint retained in Git at ebf5447; no competing active entry.
+[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [native pack record](../docs/M08_5_3_APPLICATION_NATIVE_PACK_2026_12_10.md), [native BL31 candidate and protected acceptance](../docs/M08_5_3_APPLICATION_TFA_NATIVE_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint retained in Git at 5b9a153; no competing active entry.
 
 ## Accepted engineering foundations
 
