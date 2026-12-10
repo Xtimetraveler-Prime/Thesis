@@ -25,7 +25,7 @@ New [batch script](../scripts/m08_application_track_a_batch.py) admits only exac
 | --- | --- | --- |
 | Single-image physical pilot | ACCEPTED; original archive and independent trace match | Preserve, do not repeat |
 | Previous launcher f8cac88 | 18/18 CI PASS | None |
-| Four-frame continuation | 4606239 source/tests, CI pending at implementation | Four focused tests, owner original-pool replay |
+| Four-frame continuation | 4606239 both actual M08 integration jobs PASS, 975 tests each (974 pass, one inherited skip), all four focused methods pass | Owner original-pool replay and new Linux build |
 | New native Linux/PID1 | NOT RUN | Owner build and original archive review |
 | Four-frame physical / timing | NOT RUN | Distinct exact binding, BL31, package/launcher, cold test; no timing claim |
 
