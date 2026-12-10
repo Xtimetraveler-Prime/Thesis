@@ -100,8 +100,6 @@ module m08_application_native_pspl_top #(
     (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 M_AXI RREADY" *)
     output wire  m_axi_rready,
     output wire [31:0] active_generation,
-    output wire [63:0] admitted_begin,
-    output wire [63:0] admitted_end,
     output wire authority_live, initial_ack, authority_consumed, authority_fault, generation_seen,
     output wire publication_seen,
     output wire hp_quiet,hp_fault,
