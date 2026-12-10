@@ -51,3 +51,31 @@ echo "$OUT"
 ```
 
 Upload original physical archive even on failure; if launcher refused before archive, preserve terminal output and do not retry automatically. M08.5.3 offline integration accepted with pinned transport correction, M08.5.4 active, physical inference not yet observed. Independent acceptance of actual owner physical archive required before expanding population or measuring performance.
+
+## Owner-reported prelaunch refusal and narrowly scoped cold recovery
+
+Owner terminal output on 2026-12-10 identifies `m08_application_physical_1OaebMJL/original_application_physical.tar.gz`, original attempt reserved, host incomplete, XSDB not started/exit null, no UART opened due to exact error `[Errno 2] No such file or directory: '/ttyUSB1'`. Owner also reports J20 was not connected. Original archive is retained locally and not uploaded to assistant in this turn; this is not independently accepted hardware evidence. No inference result. Owner explicitly requested a corrected cold attempt.
+
+Functional revision `87cd1269267ef2225733ff9b7ebe13181b0ad5b2` changes only the launcher and tests. Default UART `/dev/ttyUSB1` must resolve to the exact owner-listed carrier interface `/dev/serial/by-id/usb-Xilinx_ML_Carrier_Card_XFL1RK5M5ILQ-if01-port0`; check character device and unused via fuser before reserving, retain original shared exclusive UART checks. New explicit `--recover-prelaunch` only admits the named original archive, complete safe ledger, exact original guard, source identity at historical launcher and original owner revisions, all exact prepared payloads and syntax files, both exact reported terminal records and no additional files (including UART/XSDB/stage/readbacks). It records the original archive and its computed SHA and prior guard hash, preserves the original guard and atomically creates a distinct one-use recovery guard. No general failed-attempt reset, no automatic retries, no firmware, Tcl, native build or package changes. Refuse if any evidence differs; preserve original and report. Tests include UART identity, exact prelaunch evidence and mutation rejection, distinct atomic guard. CI pending at implementation; actual local archive replay remains required.
+
+**Current owner commands supersede the initial launch command above.** Board off for setting J20 and JTAG mode, confirm cooling, close other UART/XSDB tools. Pull existing branch and run seven focused tests:
+
+```bash
+cd ~/Git/Thesis
+git pull --ff-only origin agent/neuromorphic-accelerator-v1-m08-matched-experiments
+cd Neuromorphic_Accelerator/v1
+export PYTHONDONTWRITEBYTECODE=1
+python3 -m unittest discover -s tests -p 'test_m08_application_physical.py' -v
+source "$HOME/Vivado/2025.2/Vivado/settings64.sh"
+ls -l /dev/ttyUSB1 /dev/serial/by-id/usb-Xilinx_ML_Carrier_Card_XFL1RK5M5ILQ-if01-port0
+```
+
+After tests pass, cold power on and verify cooling. Exactly one explicit recovery launch:
+
+```bash
+BASE="$HOME/Thesis_Evidence/M08"
+OUT="$(mktemp -d "$BASE/m08_application_physical_XXXXXXXX")"
+python3 scripts/m08_application_physical.py --run-nps1 --approve-cold-nps1 --recover-prelaunch --out "$OUT" --uart /dev/ttyUSB1
+```
+
+Power off after either result. Preserve both archives and guards; upload new physical archive even on failure or terminal refusal if no archive. Do not repeat automatically. M08.5.4 remains active; no physical inference observed yet.
