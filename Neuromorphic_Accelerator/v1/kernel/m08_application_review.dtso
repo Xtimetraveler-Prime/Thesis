@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: GPL-2.0-only
+// OFFLINE only, apply to clean exact KV260 base DTB (not Test4 overlay).
+// Disabled until exact new native package review. No live overlay.
+ /dts-v1/;
+/plugin/;
+/ {
+    fragment@0 {
+        target-path = "/reserved-memory";
+        __overlay__ {
+            #address-cells = <2>;
+            #size-cells = <2>;
+            ranges;
+            app_pool: nps1-ddr@7fe00000 {
+                compatible = "shared-dma-pool";
+                reg = <0 0x7fe00000 0 0x100000>;
+                no-map;
+            };
+            app_bl31: nps1-bl31@0 {
+                reg = <0 0 0 0x200000>;
+                no-map;
+            };
+        };
+    };
+    fragment@1 {
+        target-path = "/axi";
+        __overlay__ {
+            #address-cells = <2>;
+            #size-cells = <2>;
+            npc1@a4000000 {
+                compatible = "thesis,m08-npc1-static-owner";
+                reg = <0 0xa4000000 0 0x1000>;
+                memory-region = <&app_pool>;
+                status = "disabled";
+            };
+        };
+    };
+    fragment@2 { target-path = "/cpus/cpu@1"; __overlay__ { status = "disabled"; }; };
+    fragment@3 { target-path = "/cpus/cpu@2"; __overlay__ { status = "disabled"; }; };
+    fragment@4 { target-path = "/cpus/cpu@3"; __overlay__ { status = "disabled"; }; };
+    fragment@5 { target-path = "/firmware/zynqmp-firmware"; __overlay__ { status = "disabled"; }; };
+};

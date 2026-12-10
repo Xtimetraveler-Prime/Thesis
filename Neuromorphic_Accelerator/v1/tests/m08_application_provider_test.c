@@ -65,8 +65,8 @@ static int read32(void *ctx,uint32_t addr,uint32_t *out)
     case M085_HP0_BASE+M085_XMPU_POISON:v=M085_XMPU_POISON_ATTR;break;
     case M085_HP0_BASE+M085_XMPU_LOCK:v=1;break;
     case M085_HP0_BASE+M085_XMPU_ISR:v=0;break;
-    case M085_HP0_BASE+M085_XMPU_REGION(0):v=0x7fe;break;
-    case M085_HP0_BASE+M085_XMPU_REGION(0)+4:v=0x7fe;break;
+    case M085_HP0_BASE+M085_XMPU_REGION(0):v=0x7fe00;break;
+    case M085_HP0_BASE+M085_XMPU_REGION(0)+4:v=0x7fe00;break;
     case M085_HP0_BASE+M085_XMPU_REGION(0)+8:v=M085_XMPU_MID;break;
     case M085_HP0_BASE+M085_XMPU_REGION(0)+12:v=M085_XMPU_SECURE_RW;break;
     case M085_PROBE_STARTUP_DIAG:v=M085_PROBE_STARTUP_READY;break;
@@ -172,6 +172,8 @@ int main(void)
         init(&f,32,8,1);f.bad_addr=bad_pre[i];f.bad_value=(i==1 || i==5 || i==10)?1:0;
         assert(claim(&f)==-1 && !f.pl_reads && !f.arms);terminal(&f);negative++;
     }
+    init(&f,32,8,1);f.bad_addr=M085_HP0_BASE+M085_XMPU_REGION(0);f.bad_value=0x7fe;
+    assert(claim(&f)==-1 && !f.pl_reads && !f.arms);terminal(&f);negative++;
     init(&f,32,8,1);f.bad_addr=0xffd80048U;f.read_error=1;
     assert(claim(&f)==-1 && !f.pl_reads);terminal(&f);negative++;
     init(&f,32,8,1);f.barrier_error=1;

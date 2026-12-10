@@ -101,7 +101,8 @@ static inline int nps_health(struct nps_provider *s)
     unsigned i;
     const struct nps_binding *b=&s->binding;
     /* PS + locked HP0 policy before any PL access. Retain entire 1MiB
-     * permitted granule; the old Test4 64KiB allocation is insufficient. */
+     * permitted granule; the old Test4 64KiB allocation is insufficient.
+     * UG1087 ADDR[27:8]=PA[39:20], corrected physical Test4 encoding. */
     for(i=0;i<M085_PS_ROUTE_COUNT;i++){
         const struct m085_ps_check *c=&m085_ps_route_checks[i];
         if(!nps_expect(s,c->address,c->mask,c->expected))return 0;
@@ -112,8 +113,8 @@ static inline int nps_health(struct nps_provider *s)
        !nps_expect(s,M085_HP0_BASE+M085_XMPU_POISON,UINT32_MAX,M085_XMPU_POISON_ATTR) ||
        !nps_expect(s,M085_HP0_BASE+M085_XMPU_LOCK,UINT32_MAX,1) ||
        !nps_expect(s,M085_HP0_BASE+M085_XMPU_ISR,UINT32_MAX,0) ||
-       !nps_expect(s,M085_HP0_BASE+M085_XMPU_REGION(0),UINT32_MAX,(uint32_t)(b->base>>20)) ||
-       !nps_expect(s,M085_HP0_BASE+M085_XMPU_REGION(0)+4,UINT32_MAX,(uint32_t)((b->base+b->reservation-1)>>20)) ||
+       !nps_expect(s,M085_HP0_BASE+M085_XMPU_REGION(0),UINT32_MAX,(uint32_t)(b->base>>12)) ||
+       !nps_expect(s,M085_HP0_BASE+M085_XMPU_REGION(0)+4,UINT32_MAX,(uint32_t)((b->base+b->reservation-UINT64_C(0x100000))>>12)) ||
        !nps_expect(s,M085_HP0_BASE+M085_XMPU_REGION(0)+8,UINT32_MAX,M085_XMPU_MID) ||
        !nps_expect(s,M085_HP0_BASE+M085_XMPU_REGION(0)+12,UINT32_MAX,M085_XMPU_SECURE_RW))return 0;
     for(i=1;i<16;i++)
