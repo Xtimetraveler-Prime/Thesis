@@ -23,7 +23,7 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 | Boundary | Revision / reference | Actual status | Outstanding work |
 | --- | --- | --- | --- |
-| Source | 7137e7a, [tests](../tests/test_m08_application_protected_fsbl.py) | Four new focused test methods implemented; CI pending at implementation | Check exact revision jobs and owner targeted replay |
+| Source | 7137e7a, [tests](../tests/test_m08_application_protected_fsbl.py) | Four new focused tests PASS in both push/PR M08 integration jobs; 952 M08 tests each (951 pass, one inherited cross-assembly skip); 15/18 workflows passed, three running at last inspection | Owner targeted replay and remaining CI |
 | Previous CI | 4b469b2 / 2e7e2fa | 18/18 functional workflows; owner revision 17/18 (M05 push package install unable to locate iverilog, exit 100; PR succeeded) | Check new CI |
 | Native export / Linux | [export record](../docs/M08_5_3_APPLICATION_BOOT_INPUTS_2026_12_10.md), [Linux/route record](../docs/M08_5_3_APPLICATION_NATIVE_ROUTE_2026_12_10.md) | ACCEPTED offline originals | No repeat |
 | Native BSP / final DT | [protected FSBL record](../docs/M08_5_3_APPLICATION_PROTECTED_FSBL_2026_12_10.md) | ACCEPTED offline baseline link and actual DT after exact wrapper review; linked config 443 words matches prior | No baseline rebuild; preserve original refusal |
