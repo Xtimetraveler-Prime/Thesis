@@ -19,12 +19,13 @@ jobs:
         working-directory: Neuromorphic_Accelerator/v1
     steps:
       - uses: actions/checkout@v4
-      - name: Install local Icarus for the standalone M08 PL identity RTL
+      - name: Install local Icarus and device-tree compiler for M08 source tests
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq iverilog
+          sudo apt-get install -y -qq iverilog device-tree-compiler
           command -v iverilog
           command -v vvp
+          command -v dtc
       - name: Compile first-party M08 source
         run: python3 -m compileall -q src scripts tests
       - name: Confirm M08 PS/identity BD runner shell syntax (no vendor)

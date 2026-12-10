@@ -225,8 +225,9 @@ static inline int na_run(struct na_session *s,const na_u8 *pixels,unsigned bytes
 {
     unsigned t,i,frame,n;
     na_u32 before[3];
-    if(!s || !out || !s->started || s->failed || s->busy)return -1;
+    if(!out)return -1;
     memset(out,0,sizeof(*out));
+    if(!s || !s->started || s->failed || s->busy)return -1;
     n=s->model.hidden+10;
     if(!pixels || bytes!=NA_PIXELS || (capture?capture_rows!=NA_TICKS*n:capture_rows!=0) ||
        s->frame==0xffffffffU)return -1;

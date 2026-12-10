@@ -47,6 +47,7 @@ static const struct na_model model={
     app_records,sizeof(app_records)
 };
 static_assert(APP_FRAMES>=1 && APP_FRAMES<=APP_MAX_FRAMES);
+static_assert(APP_TRACE<=1 && (!APP_TRACE || APP_FRAMES<=16));
 static_assert(sizeof(app_pixels)==APP_FRAMES*784U);
 static_assert(APP_WINDOW<=APP_BYTES);
 static DEFINE_MUTEX(app_lock);
