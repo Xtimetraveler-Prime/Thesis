@@ -6,50 +6,67 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 ## Current handoff
 
-**As of:** 2026-12-10 America/Denver.  
-**Session:** development, new application native route only.  
-**Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94.  
-**Last functional revision:** `00996eebd21e7c17f979f6d176a61cf1080c7837` (initial wrapper/route 7a6239a; removed legacy debug ports).  
-**Current milestone:** M08.5.3 active — original Track A one-image native Linux build accepted, native PS/PL top and route-only candidate implemented.  
-**Next milestone:** M08.5.4 physical Option A Track A after M08.5.3 acceptance.
+**As of:** 2026-12-10, America/Denver.  
+**Session mode:** Verification/documentation and handoff-only completed; next chat may resume normal source/native development, not physical launch.  
+**Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
+**Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), verified open/draft/unmerged; preserve #93/#94.  
+**Inspected pre-handoff HEAD / native owner revision:** `5d9b6b9dedb77ddfd601ca5bb454602b6f293be1`  
+**Last functional revision:** `00996eebd21e7c17f979f6d176a61cf1080c7837`  
+**Current milestone:** M08.5.3 active — original one-image Track A Linux and native FPGA route accepted, exact export/boot package integration pending.  
+**Next milestone:** M08.5.4 physical Option A Track A after M08.5.3 and exact new-package gate acceptance.
 
-### Evidence and scope
+### Objective and completed work
 
-- Earlier NPS1, NPC1, scheduler, bulk and Python host owner-local PASS. C native runtime synthetic 3 frames/78 ticks/28,444 updates, 18 terminal faults, 56 provider negatives; earlier 936-test RTL job PASS with one inherited skip. [Pre-Vivado record](../docs/M08_5_3_APPLICATION_PRE_VIVADO_2026_12_10.md). Final dependency-corrected revision 7f89902 had 11 reported workflows all successful; docs revision 9e5d315 17/18 (M07 package install failed, unable to locate iverilog/dtc).
-- [Native Linux acceptance and application route record](../docs/M08_5_3_APPLICATION_NATIVE_ROUTE_2026_12_10.md): original owner archive `~/Thesis_Evidence/M08/m08_application_linux_kj9IBA/original_application_linux_build.tar.gz`, SHA256 `96746f8e35522c28b8edb4c73541cc478e8e7cc86b6b470731ae1e866063fabf`, 70 ledger files, 12 source pins, eight vendor pins, actual linked workload arrays and frozen effective weights verified. Original single selected image only. Linux/disabled DT/PID1/BL33 native build accepted; no deployed owner or allocation proof. Do not rebuild unchanged.
-- New NPS1 native interface, direct HP0/HPM0 wrapper and route-only runner at source revision above. Initial 7a6239a elaboration failed because two unused legacy lease outputs remained; removed. Corrected revision 00996ee: 18/18 CI workflows successful; actual [push RTL job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48583575680/job/149283673797) and [PR RTL job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48583593485/job/149283745313) each 940 tests, 939 PASS, one inherited cross-toolchain skip; all four new tests PASS. Synthetic 26-tick frame, 1092 neural updates, 27 commands, 125696 simulated AXI bytes; upper response ID rejection and default deny PASS. Native Vivado NOT RUN; no new bit/XSA/FSBL/TF-A or physical run. No timing/resource/energy/throughput claims.
-- Prior [Test4 physical acceptance](../docs/M08_5_TEST4_FULL_PHYSICAL_ACCEPTANCE_2026_12_02.md) unchanged; do not repeat or alter consumed guard. Original frozen checkpoint and complete population not separately inspected; no retraining/reselection or official TEST.
+Owner requested original route archive review and next-chat handoff, not next functional implementation. [Native route technical record](../docs/M08_5_3_APPLICATION_NATIVE_ROUTE_2026_12_10.md) now records the independently inspected original Vivado archive, exact source and Linux identity, timing/resources, direct HPM0/HP0/clock/reset/console/fan findings, warnings and bounded acceptance. No source changes in this checkpoint. Exact route is 32 hidden +10 readout, eight lanes, trace enabled, 4,608-byte NAP1 window, 1 MiB proposed protected reservation. Actual route meets 100 MHz constraints; preserve it.
 
-### Owner-local verification and offline Vivado route
+### Verification and acceptance
+
+| Boundary | Revision / reference | Actual status | Outstanding work |
+| --- | --- | --- | --- |
+| Earlier source/local | [Pre-Vivado record](../docs/M08_5_3_APPLICATION_PRE_VIVADO_2026_12_10.md) and [NPS1 provider](../docs/M08_5_3_APPLICATION_PROVIDER_2026_12_09.md) | Earlier scheduler/bulk/NPC1/Python/NPS1 owner-reported PASS. Native C RTL 3 synthetic frames, 28,444 updates, 18 terminal failures; corrected provider 56 negatives | No new local targeted test logs supplied |
+| Actual RTL | 00996ee, [push job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48583575680/job/149283673797), [PR job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48583593485/job/149283745313) | Both 940 tests, 939 pass, one inherited skip; four new native wrapper tests PASS | No changes requiring replay |
+| GitHub Actions | 00996ee and owner docs 5d9b6b9 | Both 18/18 PASS; new handoff docs commit CI not yet known at write time | Verify live HEAD/CI |
+| Native Linux | [Accepted Linux original](../docs/M08_5_3_APPLICATION_NATIVE_ROUTE_2026_12_10.md#accepted-offline-linux-build-not-physical) | ACCEPTED offline AArch64 build, exact original frozen weights and selected input linked, disabled DT/PID1/BL33 | Final DT/console and package |
+| Native FPGA | [Accepted native route](../docs/M08_5_3_APPLICATION_NATIVE_ROUTE_2026_12_10.md#accepted-offline-native-vivado-route--2026-12-10) | ACCEPTED offline route: 81 ledger entries, 13 source pins, Linux/workload matched; 100 MHz WNS +1.219 ns, WHS +0.015 ns; zero timing failures/DRC/methodology/route errors; 12,957 LUTs, 9,626 FF, 840 LUTRAM, no BRAM/URAM/DSP | DCP bytes owner-local; exact export and new platform/firmware |
+| Physical hardware | [Accepted Test4](../docs/M08_5_TEST4_FULL_PHYSICAL_ACCEPTANCE_2026_12_02.md) | Separate previously accepted signed16 workload only; NPS1 physical NOT RUN | New exact-package review and one-shot gate |
+| Application/measurement | [Comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) | One original image admitted in native Linux; no physical inference, accuracy, latency, energy or measured DDR traffic | M08.5.4, later matched studies |
+
+### Outstanding issues and do-not-repeat constraints
+
+- DCP file itself not included in uploaded archive. Verify owner-local original size/hash and project identity before export; do not blindly trust receipt or rerun implementation. Actual physical PS/HP protection, master identity, allocation, boot/PMU continuity, fan cooling and data parity not established. Small positive hold slack; keep exact checkpoint.
+- Route reports include prevalidation BD warning, synthesis declaration-order/unused-port notices and power-estimate warning; detailed scope in technical record. No reason to change accepted RTL simply for warning cleanup. No measured power claim.
+- Reuse unchanged accepted Linux and route; no repeat Test4, no change to consumed guard, no inherited signed16 physical authorization. Frozen checkpoint and complete population remain owner-local; no retrain, reselection or official TEST. No merge, board access or release in this handoff. Owner worktree not directly observable.
+
+### Next concrete development task
+
+**Goal:** implement a reproducible NPS1 exact-checkpoint export and application-specific native package integration flow, beginning with offline bitstream/XSA export from the accepted DCP without rerouting.
+
+**Relevant files:** [native route runner](../scripts/m08_application_native_route.py), [route Tcl](../scripts/m08_application_native_route.tcl), [earlier diagnostic export Tcl (reference only)](../scripts/m08_m085_export_diagnostic_bitstream.tcl), [application native staging](../scripts/m08_application_stage_native.py), [package input binding](../scripts/m08_application_prepare_inputs.py), [NPS1 service](../firmware/tfa2025_2/m08_application_custom_svc.c), [static Linux owner](../kernel/m08_application_static_owner.c), [technical record](../docs/M08_5_3_APPLICATION_NATIVE_ROUTE_2026_12_10.md).
+
+**Sequence:** verify live branch/CI and existing exact export/native boot mechanics; implement/test an application-specific offline exporter requiring exact original archive/DCP and project source identities, preserving accepted route and Linux outputs. Export bitstream and XSA only from accepted checkpoint/project, verify identities and record original evidence; then build new PS initialization/FSBL, final DT/console, application TF-A/PMU and exact payload binding using the verified static-kernel TCB. Review actual native build/link/map, memory overlap, boot ranges, XMPU/master route, loader and complete package. Do not simply reuse Test4 package/authorization. Preserve failure originals. Generate exact local commands from the new source when implemented.
+
+**Acceptance / stop:** no new physical launch until full package gate reviewed and M08.5.3 accepted. Stop if original DCP/project or artifact identity mismatches; recover original rather than automatically reroute. No export implementation or build performed in this handoff. Standing physical permission is bounded by current exact-package workflow in AGENTS, not authorization from this document.
+
+### Owner-local verification (documentation-only)
 
 ```bash
 cd ~/Git/Thesis
 git status --short
 git branch --show-current
+# Confirm active branch and preserve local changes.
 git pull --ff-only origin agent/neuromorphic-accelerator-v1-m08-matched-experiments
-git log -3 --oneline
-cd Neuromorphic_Accelerator/v1
-export PYTHONDONTWRITEBYTECODE=1
-python3 -m unittest discover -s tests -p 'test_m08_application_native_route.py' -v
+git log -1 --oneline
+
+ROUTE="$HOME/Thesis_Evidence/M08/m08_application_native_route_h0GdOY"
+sha256sum "$ROUTE/original_application_native_route.tar.gz"
+sha256sum "$ROUTE/project/nps1_application_route.runs/impl_1/nps1_application_route_wrapper_routed.dcp"
 ```
 
-Expected four tests, actual Icarus required. Stop on failure. If previous C/platform/provider suites were not run, run those targeted tests also. Vivado 2025.2 settings must already be sourced. No board connection required.
+Expected archive SHA256 `a7649aa2c45b3f65c523bbc7510b6b7d6475d05faaaef52bb513f974c38804e6`; expected DCP SHA256 `310ca2e775d1eea88c2dc0a63886cd3f1fd0b732d103706b982d3ce2a8ab193b`, size 9,008,493 bytes. DCP not independently inspected; owner check pending. Keep entire original project directory unchanged. Accepted original Linux archive `~/Thesis_Evidence/M08/m08_application_linux_kj9IBA/original_application_linux_build.tar.gz`, SHA256 `96746f8e35522c28b8edb4c73541cc478e8e7cc86b6b470731ae1e866063fabf`. No native tests or builds required merely to switch chats. On mismatch stop and preserve original evidence.
 
-```bash
-command -v vivado
-vivado -version
-LINUX="$HOME/Thesis_Evidence/M08/m08_application_linux_kj9IBA/original_application_linux_build.tar.gz"
-sha256sum "$LINUX"
-OUT=$(mktemp -d "$HOME/Thesis_Evidence/M08/m08_application_native_route_XXXXXX")
-python3 scripts/m08_application_native_route.py --linux-archive "$LINUX" --out "$OUT"
-echo "$OUT/original_application_native_route.tar.gz"
-```
+### References for resumption
 
-Exact Linux digest above mandatory. Expected route review marker `M08_APPLICATION_NATIVE_ROUTE_REVIEW_ONLY`, NOT native timing/DRC acceptance. Preserve/upload original archive even on failure and retain workspace/DCP unchanged. No programming output, no physical operation.
-
-### Next concrete task
-
-Inspect source CI and owner native route receipt, check actual direct links/addresses/widths/reset/clock, routed hierarchy, utilization, route status, setup/hold, unconstrained/CDC/DRC/methodology and A12 fan path. If a report/route fails, inspect original before rerun. After acceptance, exact checkpoint export and new XSA/PS init/FSBL, final DT console and route checks and application TF-A/PMU binding/native compile; review the complete package before M08.5.4. Do not inherit old Test4 authority, do not merge or launch hardware. Follow [AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) and [handoff protocol](../development/HANDOFF_PROTOCOL.md). For new chats use [stable continuation prompt](../development/templates/CONTINUATION_PROMPT.md).
+[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [native acceptance](../docs/M08_5_3_APPLICATION_NATIVE_ROUTE_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md), [stable continuation prompt](../development/templates/CONTINUATION_PROMPT.md). Previous checkpoint is preserved at exact Git parent; no competing current handoff or separate archive needed.
 
 ## Accepted engineering foundations
 
