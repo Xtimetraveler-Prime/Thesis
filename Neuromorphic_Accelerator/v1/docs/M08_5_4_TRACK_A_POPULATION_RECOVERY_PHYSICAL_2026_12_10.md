@@ -6,6 +6,13 @@ Actual BL31 ELF 655240 B SHA c7a5047431f8f6c1da826471f4fa43069db4a18202ce8559e5f
 
 [Dedicated launcher](../scripts/m08_application_track_a_population_recovery_physical.py) pins exact reviewed package, rechecks sources, binding, retained payloads and loader derivation. Board-off verification checks prior consumed guard against nested failed original, syntax and package identity, no UART/XSDB. Preserve all earlier guards, separate fsynced one-use guard after verified exclusive UART quiet check. Uses existing boot/serial capture workflow, 480s observation, 840s host backstop and unchanged UART cap. Reuses strict previous capture, clocksource and updated-DT readback checks. Records complete numerical review independently of scheduling warnings, rejects timing acceptance if RCU stall/starvation or lockup warnings present. Power off on host completion/failure before offline review. Functional revision 3814ac18cadff611f1e6fafc7cd57371655a1312, eight focused tests. Actual new launcher full positive owner-local path remains required before board run. No physical operation by assistant.
 
+
+## Actual prelaunch refusal and bounded two-NUL correction
+
+Owner original `original_application_track_a_population_recovery_physical.tar.gz`, 96,124,231 B SHA256 `ca7375c26440fb0e42756f477546185f8ad8a3a3fbe876a063a81734f07f8bc0`, owner revision `f484f6e8df10bd2fb5d2b7c42d21b2963643ff3f`. Independently inspected 131 unique safe tar entries and all 119/119 ledger entries (ledger SHA 99907f8514c5d604632aa88fb8ab81caa539f3918848e7950e4f22c27a911f0c). Nested recovery native pack SHA 11a540e7... exact; all 93 common archived inputs and eight verified-bundle payloads match the nested native pack byte-for-byte; actual loader identical, syntax PASS. The two additional archived launcher/test Git blobs match the owner revision (c0330d6b87dbeedbeb6134e7eb395f05a9b0cb4a, 2df40245f116ae6449fa2e9117fe8153ed72965b). Original consumed full1024 timeout guard SHA 15520d40... remains exactly preserved in the receipt. Actual host exclusive /dev/ttyUSB1, capture PID 501718, error "Unexpected prelaunch UART data; no XSDB launch", prelaunch_uart.bin exactly 00 00 (2 B), uart.log and xsdb.log empty, xsdb_started=false, xsdb_exit_code=null, no DDR/staging evidence, no new attempt.json, application attempt_reserved=false. Previous helper exited initial quiet observation on >1 byte, so capture does not prove subsequent silence or electrical origin. No boot-mode reads, target writes, inference, or evidence of J20 state. Preserve this original in its existing session directory; not a consumed scheduled recovery attempt.
+
+Functional correction `950708d087b853883f5a37961aec0ef675446975`: recovery launcher only, no change to pinned common/native code or package. New bounded capture accepts only 0–2 NUL bytes in the first complete 2s window, requires full second 2s of silence, preserves all captured bytes in separate prelaunch file; third NUL, any non-NUL, any second-window activity or UART disconnect refuses before reservation/XSDB. Chosen upper bound based on the observed two-byte transient, not a claim that it was harmless or a proof of board boot mode. Existing exclusive lock, JTAG mode verification, prior consumed guard, new package-specific atomic reservation, single release, 480s observation/840s host caps and numerical/timing gates unchanged. New receipt field prelaunch_initial_nul_bytes accurately records initial count. Two focused methods added (ten total); full CI not yet observed at implementation. No new native build, no new recovery guard, no bypass/deletion of guards. Reuse exact accepted recovery package for a fresh explicitly approved cold attempt only after local tests and verify-only succeed; if any guard already exists, stop and preserve it. Do not repeat automatically.
+
 ## Owner commands
 
 Board off for tests and offline verification. Check J20/JTAG while unpowered; close competing UART/debug sessions. Stop on any failed verification.
@@ -23,7 +30,7 @@ command -v xsdb
 ls -l /dev/ttyUSB1
 ```
 
-Expected eight focused tests OK and NPS1_TRACK_A_FULL1024_RECOVERY_EXACT_PACKAGE_OFFLINE_PASS. Cold power on, confirm working cooling, stay present, execute once:
+Expected ten focused tests OK and NPS1_TRACK_A_FULL1024_RECOVERY_EXACT_PACKAGE_OFFLINE_PASS. Preserve the previous failed archive in its original session directory (do not overwrite it). Cold power on, confirm working cooling, stay present, execute once in a fresh session:
 
 ```bash
 BASE="$HOME/Thesis_Evidence/M08"
