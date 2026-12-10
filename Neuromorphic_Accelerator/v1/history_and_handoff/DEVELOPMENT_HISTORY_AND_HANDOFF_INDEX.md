@@ -7,36 +7,57 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-10, America/Denver.  
-**Session mode:** Scheduled recovery native package accepted; actual unconsumed two-NUL prelaunch refusal reviewed and recovery-only bounded settling correction implemented.  
+**Session mode:** Acceptance review and handoff-only completed; no next functional increment begun in this chat. Normal development may resume in the next chat using the stable continuation prompt.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94.  
-**Inspected starting HEAD / recovery native owner revision:** `349e9c1c8add0f03953946c136b802d0dc9923cc`  
-**Functional revision:** `950708d087b853883f5a37961aec0ef675446975`  
-**Current milestone:** M08.5.4 active — one-/four-frame physical accepted; original full1024 incomplete; recovery Linux/native package accepted.
-**Next gate:** distinct recovery cold physical experiment with complete 1024 records and no RCU stalls.
+**Inspected starting HEAD / successful physical owner revision:** `03c87e9651f1d45544abdc383bea561ddc80db00`  
+**Last functional revision:** `950708d087b853883f5a37961aec0ef675446975` (two-NUL settling correction and tests); subsequent commits documentation-only.  
+**Current milestone:** M08.5.4 — physical Option A Track A baseline **ACCEPTED**, optimization work still active.  
+**Next gate:** source-first distinct trace-disabled Track A and residency optimization audit; M08.5.5 (Track B) follows the remaining Track A scope, not yet begun.
 
-### Completed work and acceptance
+### Objective and completed work
 
-[Full1024 timeout record](../docs/M08_5_4_TRACK_A_POPULATION_TIMEOUT_2026_12_10.md): owner reports completion, 501 complete records exact, preliminary median 284.080 ms, five RCU stalls. Preserve failed archive/guard. [Recovery Linux acceptance](../docs/M08_5_4_TRACK_A_POPULATION_RECOVERY_NATIVE_2026_12_10.md): linked two timer calls and subsequent cond_resched, exact workload. [Recovery native package acceptance and physical gate](../docs/M08_5_4_TRACK_A_POPULATION_RECOVERY_PHYSICAL_2026_12_10.md): original 93027862 B SHA 11a540e7..., 173/173 ledger, 93 source inputs, exact three nested originals. All 10584 BL31 instruction words and RW LOAD unchanged, actual linked binding exact, only Image and RX payload changed, actual loader syntax and XSDB smoke PASS. 480s observation, 840s host backstop. No rebuild or target operation required before owner cold run.
+[Full1024 physical acceptance](../docs/M08_5_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_2026_12_10.md) is the canonical result. Actual original 98,157,748 B SHA 676f5c700463796ae91a84d9c0427f073849744e7eb1e2bdbdce6ab814aa2cb4, 134/134 ledger, 95 source identities, exact accepted nested native package and six DDR readbacks, one release, complete UART, zero RCU/lockup warnings, XSDB exit 0. Independent full integer recurrence verified all 1024 epochs, 10,240 counts and 1024 predictions. Raw monotonic service median 284.213368 ms, P95 284.521445 ms, mean 284.223113 ms, first-start to last-end span 291.045889502 s, throughput 3.5183455 images/s. Reported 27,648 commands and 128,712,704 AXI bytes. Same trace-enabled PL, compact capture, 8 lanes and 100 MHz accepted route. Earlier sampled full traces accepted (1 and 4 frames). No ground-truth accuracy, external bus measurement, trace-off performance, repeatability or twin speedup claim.
 
-New [recovery physical launcher](../scripts/m08_application_track_a_population_recovery_physical.py) validates exact package, prior guard, source identities, transport and actual loader derivation. Board-off verify-only gate; separate fsynced one-use guard after exclusive UART quiet check. Reuses prior strict capture/clocksource/readbacks; preserves complete numerical review even if RCU/lockup warning rejects timing. Power off on host completion/failure before offline review. Actual new prelaunch original 96,124,231 B SHA ca7375c2...; 119/119 ledger, exact nested native package and prior guard. Two NUL bytes, no XSDB start or new reservation. Corrected recovery-only settling allows 0–2 NUL bytes during first complete 2s window, then requires full 2s silence; excess, text, continuing activity and disconnect refuse. Ten focused tests, CI pending at implementation. No changes to package, shared source, or old guards.
+### Verification and acceptance
 
-| Boundary | Actual status | Outstanding work |
-| --- | --- | --- |
-| One-/four-image physical | ACCEPTED | Preserve |
-| Original full1024 | 501/501 prefix exact; timeout + stalls | Preserve failed original/guard |
-| Recovery Linux/native package | ACCEPTED offline | No rebuild |
-| Recovery physical launcher | 950708d source + ten tests | Local tests and verify-only |
-| Recovery physical | Prelaunch refused; no XSDB or reservation | Fresh cold attempt with same exact package after local verification |
+| Boundary | Revision / evidence | Actual status and scope | Outstanding work |
+| --- | --- | --- | --- |
+| Source / real RTL / CI | 950708d, [push M08](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48661037661/job/149561703148), [PR M08](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48661049066/job/149561744552) | 18/18 workflows PASS; both M08 suites 1012 PASS + one inherited skip, real Icarus 12.0, all ten focused methods pass | New source/RTL checks for changed configuration only |
+| Native build/route | [Accepted recovery package](../docs/M08_5_4_TRACK_A_POPULATION_RECOVERY_PHYSICAL_2026_12_10.md), [native route](../docs/M08_5_3_APPLICATION_NATIVE_ROUTE_2026_12_10.md) | Exact accepted 100 MHz routed bit, scheduled Linux, bound BL31/PMU/FSBL and corrected DT | New route/native evidence if trace geometry/binding changes |
+| Owner-local and physical | Owner revision 03c87e9, [actual original review](../docs/M08_5_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_2026_12_10.md) | Complete physical execution; independent acceptance, no inferred generic release | None for baseline; do not repeat |
+| Application / measurement | Same accepted original | Full 1024 readout parity, sampled full trace parity, one complete timing distribution, zero warnings | Trace-off baseline; matched timing scope/labels at M08.7 |
 
-### Constraints and next action
+### Outstanding issues and do-not-repeat constraints
 
-- Follow [owner commands](../docs/M08_5_4_TRACK_A_POPULATION_RECOVERY_PHYSICAL_2026_12_10.md#owner-commands). Preserve latest prelaunch original in its own session directory. Board off for ten focused tests and `--verify-only`, require NPS1_TRACK_A_FULL1024_RECOVERY_EXACT_PACKAGE_OFFLINE_PASS. Set J20/JTAG unpowered, verify cooling and close other tools, cold execute once `--run-recovery-full1024 --approve-cold-nps1 --out "$OUT" --uart /dev/ttyUSB1`. Stay present, power off promptly at completion/failure or immediately on cooling failure. Upload original_application_track_a_population_recovery_physical.tar.gz or terminal refusal; no automatic retry. Existing recovery guard must be absent, never delete one.
-- Review actual full count parity, timestamps, population span, clock and RCU/lockup evidence; require complete 1024 records, 10240 counts and zero warnings. Trace-capable PL, compact capture; no speedup before matched timing scope audit. No repeat consumed experiments, merge, TEST or retraining.
+- Preserve accepted original under `~/Thesis_Evidence/M08/m08_application_track_a_population_recovery_physical_WDCuTXIQ/`; successful package-specific guard SHA 95b144f4... is consumed. Previous full1024 timeout original/guard, no-launch two-NUL original and all earlier one-/four-image and Test4 receipts/guards remain immutable. Recovery launcher commands are now historical. No new owner run, native build, or guard deletion for this handoff.
+- Prior [timeout record](../docs/M08_5_4_TRACK_A_POPULATION_TIMEOUT_2026_12_10.md) was incomplete 501 records and five RCU stalls; successful run has all records and no warnings. Do not pool partial timings with accepted distribution. Final prelaunch empty; two-NUL tolerance not physically exercised on success.
+- Trace-capable bit still generates/decodes trace pages even though wire capture is compact. No proof of trace-off performance, matched speedup, optimized residency, independent traffic measurement, general allocation release or global drain. Keep frozen weights/input order and twin unchanged; TEST sealed; no retrain, merge or new branch without direction. Owner-local worktree not observable. Follow AGENTS and current exact-package/one-shot cold workflow for any later physical configuration.
+
+### Next concrete development task
+
+**Goal:** source-first trace-disabled Option A Track A configuration with exact numerical/protection equivalence; assess actual hot-state residency and transfer costs before introducing additional optimization. Keep M08.5.4 active until this bounded scope is decided and validated.  
+**Relevant files:** [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [native route runner](../scripts/m08_application_native_route.py) and its Tcl, [population source](../scripts/m08_application_track_a_population.py), [scheduled recovery Linux builder](../scripts/m08_application_track_a_population_recovery_linux.py), `rtl/m08/m08_application_native_pspl_top.v`, `rtl/m08/m08_application_resident_scheduler.v`, `rtl/m08/m08_application_bulk_transport.v`, `kernel/m08_application_static_owner.c`, `kernel/m08_application_native.h`; inspect actual runtime/secure binding dependencies and relevant tests before edits.  
+**Sequence:** audit trace flag from workload/route through page layout, provider/owner/secure binding and counters; retain actual prior-spike routing, output counts, reset, deadline, inter-frame yield and protection; use distinct source/profile identity rather than modifying pinned old sources; establish trace-on/off independent output parity with actual RTL and native C runtime tests, including negative geometry and stale/invalid frame cases; derive expected transfer sizes, verify service timing scope; determine need for new native route/bit and compatible firmware only after source evidence. No physical launch until exact separate package reviewed.  
+**Acceptance / stop:** actual source/RTL parity and protection checks pass with explicit profile, geometry, timing/traffic expectations and local verification commands; stop on mismatch, identify unresolved native/physical prerequisites. No inherited route or physical authority. If optimized residency changes are not justified, document why and scope them to a later control; do not conflate compact capture and trace-off. Formal matched twin comparison at M08.7 after auditing original timing boundaries, labels and protection differences.
+
+### Owner-local verification
+
+Documentation-only handoff, no test rerun required. With board off, pull the updated record only if desired:
+
+```bash
+cd ~/Git/Thesis
+git status --short
+git branch --show-current
+git pull --ff-only origin agent/neuromorphic-accelerator-v1-m08-matched-experiments
+git log -1 --oneline
+```
+
+Confirm existing active branch before pulling; if dirty or diverged, preserve work and reconcile rather than force. No owner native build or physical command is outstanding. The next instance supplies exact tests/commands for the changed source increment.
 
 ### References for resumption
 
-[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [timeout record](../docs/M08_5_4_TRACK_A_POPULATION_TIMEOUT_2026_12_10.md), [recovery physical gate](../docs/M08_5_4_TRACK_A_POPULATION_RECOVERY_PHYSICAL_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint at f484f6e.
+[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [accepted full1024 baseline](../docs/M08_5_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_2026_12_10.md), [four-frame full trace](../docs/M08_5_4_TRACK_A_POPULATION_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md), [stable continuation prompt](../development/templates/CONTINUATION_PROMPT.md). Prior checkpoint at 03c87e9 is retained in Git; no competing active handoff.
 
 ## Accepted engineering foundations
 
@@ -47,6 +68,7 @@ New [recovery physical launcher](../scripts/m08_application_track_a_population_r
 | M07 cache/scheduler and model controls | [Acceptance](../docs/M07_ACCEPTANCE_REVIEW_2026_11_10.md), [prior-art configurations](../docs/M07_PRIOR_ART_CONFIGURATION_COMPARISON.md) |
 | M08.1–4 physical bring-up and host paging | [Phased plan](../docs/M08_PHASED_HARDWARE_PLAN.md), [successful bitstream methods](../docs/M08_KV260_SUCCESSFUL_BITSTREAM_METHODS_2026_11_20.md), [raw FIFO physical](../docs/M08_D3D2E_OWNER_PHYSICAL_ACCEPTANCE_2026_11_20.md), [M08.4 accepted original](../docs/M08_4_FIRST_OWNER_PAGED_NEURAL_PHYSICAL_2026_11_20.md) |
 | M08.5 protected real DDR | [Kernel ownership strategy](../docs/M08_5_KERNEL_DMA_OWNERSHIP_STRATEGY_2026_11_20.md), [secure authority](../docs/M08_5_SECURE_AUTHORITY_2026_11_30.md), [volatile boot and route acceptance](../docs/M08_5_VOLATILE_BOOT_AND_ROUTE_ACCEPTANCE_2026_11_30.md), [Test2 and provider](../docs/M08_5_PHYSICAL_TEST2_ACCEPTANCE_AND_TEST3_PROVIDER_2026_12_01.md), [Test3 accepted](../docs/M08_5_TEST3_PASS_TEST4_FULL_INFERENCE_2026_12_02.md), [Test4 full original acceptance](../docs/M08_5_TEST4_FULL_PHYSICAL_ACCEPTANCE_2026_12_02.md) |
+| M08.5.4 physical MNIST | [One-image full trace](../docs/M08_5_4_TRACK_A_PHYSICAL_ACCEPTANCE_2026_12_10.md), [four-image full trace](../docs/M08_5_4_TRACK_A_POPULATION_2026_12_10.md), [accepted full1024 timed baseline](../docs/M08_5_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_2026_12_10.md) |
 | Measurement candidates | [Original six-cell experiment contract](../docs/M08_5_MATCHED_EXPERIMENT_CONTRACT.md), [activity baseline and passive monitor](../docs/M08_5_MEASUREMENT_BASELINE_2026_12_02.md). Source monitor test repaired at 643c86a, not deployed; detailed measurements deferred to M08.7 |
 
 **Original Test4:** archive path and SHA256, 169/169 ledger, 135/135 source identities, 75 commands/25 captures, 71,936B, 512/512 and 63,744 sentinel checks are in its acceptance document. 128 input-current checks were host-coalesced, 384 neural checks PL-computed. Original recorded false pre-review flags are immutable; independent acceptance scoped to the tested retained single-use workload. Expected 19,200 DDR bytes are not measured traffic; 5,427,972 debugger staging bytes are not workload traffic. No new physical test is needed.
