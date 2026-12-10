@@ -309,7 +309,8 @@ module m08_application_hpm_control #(
         .b_payload(hp_b_payload),.r_payload(hp_r_payload),
         .aw_open(),.w_beats(),.r_remaining(),.fault(hp_fault),.quiet(hp_quiet),.counts(hp_counts)
     );
-    m08_m085_secure_authority #(
+    m08_application_secure_authority #(
+        .HIDDEN(HIDDEN),.LANES(LANES),.TRACE(TRACE),.POOL_BASE(POOL_BASE),.WINDOW_BYTES(WINDOW_BYTES),
         .ENABLE_REVIEWED_MASTER(ENABLE_REVIEWED_MASTER && ENABLE_APPLICATION && ENABLE_NORMAL_MASTER && CONFIG_OK),.USER_WIDTH(USER_WIDTH),
         .ID_WIDTH(ID_WIDTH),.MASTER_MASK(MASTER_MASK),.MASTER_VALUE(MASTER_VALUE),
         .EXPOSURE_STATUS(1),.EXPLICIT_STARTUP_QUALIFY(EXPLICIT_STARTUP_QUALIFY)

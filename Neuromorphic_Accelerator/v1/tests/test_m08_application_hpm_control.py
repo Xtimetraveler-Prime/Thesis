@@ -24,7 +24,7 @@ class ApplicationHPMTests(unittest.TestCase):
             for key,val in (("HIDDEN",hidden),("LANES",lanes),("TRACE",int(trace)),("FRAMES",frames),
                             ("NEGATIVE",int(negative)),("ENABLE",int(enable))):
                 cmd+=["-P",f"{top}.{key}={val}"]
-            cmd.extend(str(RTL/n) for n in ("m08_m085_normal_control_bridge.v","m08_m085_secure_authority.v",
+            cmd.extend(str(RTL/n) for n in ("m08_m085_normal_control_bridge.v","m08_application_secure_authority.v",
                 "m08_m085_axi_retained_observer.v","m08_m085_axi128_retained_page_engine.v",
                 "m08_application_resident_scheduler.v","m08_application_bulk_transport.v",
                 "m08_application_control.v","m08_application_hpm_control.v","tb_m08_application_hpm_control.sv"))

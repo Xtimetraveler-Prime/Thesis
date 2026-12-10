@@ -216,7 +216,20 @@ module tb_m08_application_host_rpc #(
             resetn=1;cycle;end
     endtask
     task grant;
-        begin qualify;write_word(SECURE,1,SECURE_USER,3'b001,16'hf,0);
+        begin qualify;
+            // Test4's ARM word must never authorize an application image.
+            write_word(SECURE,1,SECURE_USER,3'b001,16'hf,3);
+            if(authority_live || authority_consumed || active_generation)$fatal(1,"legacy ARM accepted");
+            read_word(SECURE+40'h20,SECURE_USER,3'b001,32'h3153504e,0);
+            read_word(SECURE+40'h30,SECURE_USER,3'b001,32'h00010000,0);
+            read_word(SECURE+40'h40,SECURE_USER,3'b001,(HIDDEN<<16)|(LANES<<8)|TRACE,0);
+            read_word(SECURE+40'h50,SECURE_USER,3'b001,SIZE,0);
+            read_word(SECURE+40'h60,SECURE_USER,3'b001,BASE[31:0],0);
+            read_word(SECURE+40'h70,SECURE_USER,3'b001,BASE[63:32],0);
+            read_word(SECURE+40'h80,SECURE_USER,3'b001,32'h00010100,0);
+            read_word(SECURE+40'h20,NORMAL_USER,3'b011,0,3);
+            write_word(SECURE+40'h20,1,SECURE_USER,3'b001,16'hf,3);
+            write_word(SECURE,32'h4e504101,SECURE_USER,3'b001,16'hf,0);
             if(!ready || fault || result_valid || !authority_live || active_generation!=1 ||
                !generation_seen || !authority_consumed)$fatal(1,"valid grant");
             normal_read(0,32'h3143504e);normal_read(4,32'h00010000);

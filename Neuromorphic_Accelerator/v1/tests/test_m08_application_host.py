@@ -232,7 +232,7 @@ class HostRuntimeTests(unittest.TestCase):
             cmd=["iverilog","-g2012","-s",top,"-o",str(exe)]
             for k,v in (("HIDDEN",hidden),("LANES",lanes),("TRACE",int(trace))):
                 cmd+=["-P",f"{top}.{k}={v}"]
-            cmd.extend(str(RTL/n) for n in ("m08_m085_normal_control_bridge.v","m08_m085_secure_authority.v",
+            cmd.extend(str(RTL/n) for n in ("m08_m085_normal_control_bridge.v","m08_application_secure_authority.v",
                 "m08_m085_axi_retained_observer.v","m08_m085_axi128_retained_page_engine.v",
                 "m08_application_resident_scheduler.v","m08_application_bulk_transport.v",
                 "m08_application_control.v","m08_application_hpm_control.v","tb_m08_application_host_rpc.sv"))
