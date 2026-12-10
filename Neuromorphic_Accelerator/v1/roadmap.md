@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-10 (America/Denver)  
 **Current gate:** M08.5.4 — physical Option A Track A  
-**Next gate:** independent acceptance of the first physical Track A pilot before expanding workload/measurement
+**Next gate:** four-frame Track A physical correctness before full-population/measurement
 
 This is the authoritative current research plan, not a chronological lab notebook. Read the [architecture and comparison contract](docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) for terminology and design decisions and the [development history and handoff index](history_and_handoff/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md) for implementation details, original evidence, troubleshooting and resumption instructions. Dated records are historical unless the current roadmap explicitly identifies them as active.
 
@@ -63,7 +63,7 @@ The protected DDR-backed signed16 Test4 is accepted. The remaining M08.5 work ex
 | M08.5.1 | Shared PC numerical model and exact frozen twin reference semantics; host-current/event-indexed parity | Source CI PASS; original trained checkpoint comparison not separately confirmed |
 | M08.5.2 | General signed24 RTL reference plus exact workload-specialized neural profile; compare arithmetic, emitted spikes and state/readout; assess lane/pipeline candidates | Complete (source): general and specialized real RTL CI PASS, owner reports local PASS |
 | M08.5.3 | Performance-oriented memory hierarchy and scheduler; protected DDR transport, variable geometry, partial pages, live prior-tick spikes, validated current ingress and native integration | ACCEPTED OFFLINE — prior NPS1/host/HPM owner-local PASS; native C runtime live RTL PASS, static owner/TF-A and native build candidate sources implemented; original Track A one-image native Linux, 100 MHz native Vivado route and exact bit/XSA export accepted; native boot-input DT and baseline BSP/FSBL accepted after exact header-refusal audit; protected FSBL, compatible retained PMU and exact binding accepted offline; native application BL31/inventory accepted offline; exact native package preflight accepted; two-byte DT transport alignment correction pinned before physical release |
-| M08.5.4 | Physical Option A Track A; frozen model, per-tick and readout parity; support optimized residency where safe | ACTIVE — [one-shot cold pilot gate](docs/M08_5_4_APPLICATION_PHYSICAL_PILOT_2026_12_10.md) implemented; physical inference and independent acceptance pending |
+| M08.5.4 | Physical Option A Track A; frozen model, per-tick and readout parity; support optimized residency where safe | ACTIVE — [first one-image physical inference ACCEPTED](docs/M08_5_4_TRACK_A_PHYSICAL_ACCEPTANCE_2026_12_10.md), 3,276/3,276 trace fields, 27 commands, exact reported counters; four-frame expansion underway, full population/timing pending |
 | M08.5.5 | Physical Option A Track B; larger network, bounded allocation and frame reset, original matched validation population | Planned |
 
 ### M08.6 — FPGA-side synaptic processing
@@ -101,7 +101,7 @@ M08.5 and combined M08.6–7 remain the two broad parent acceptance gates. Sub-m
 
 Test4 originals must not be repeated. No physical MNIST, native optimized profile, measured DDR traffic, new native application synthesis/route, global drain proof or general safe warm reuse has been established for this accelerator. The general RTL is the baseline, not an optimized final implementation.
 
-**Next development action:** run the [one-shot cold NPS1 physical pilot](docs/M08_5_4_APPLICATION_PHYSICAL_PILOT_2026_12_10.md) only after owner focused tests pass and explicit cold approval/cooling/serial setup. Exact original pack accepted; aligned transport and distinct attempt guard pinned. Preserve actual physical archive even on failure, power off, no retry. Independent acceptance required before expansion or timing claims. See [current handoff](history_and_handoff/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md#current-handoff).
+**Next development action:** prepare the [four-frame Track A continuation](docs/M08_5_4_TRACK_A_PHYSICAL_ACCEPTANCE_2026_12_10.md) from the accepted physical pilot and exact original 1024 TRAIN-derived pixel pool; build new offline Linux/PID1, then review linked payloads and generate new binding/BL31/package. Reuse accepted bitstream, FSBL and PMU; no repeat consumed pilot or route. No new physical release or timing claims yet. See [current handoff](history_and_handoff/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md#current-handoff).
 
 ## 6. Documentation and working method
 
