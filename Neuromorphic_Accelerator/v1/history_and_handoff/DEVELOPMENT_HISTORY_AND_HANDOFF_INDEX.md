@@ -7,35 +7,36 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-10, America/Denver.  
-**Session mode:** Four-frame native BL31/offline package independently accepted. Distinct cold four-frame physical launcher implemented; owner hardware execution pending.  
+**Session mode:** Actual four-frame physical Track A independently accepted. Full original 1024 compact-timed workload and separate native Linux builder implemented; owner-local preparation/build pending.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94.  
-**Inspected starting HEAD / new original native package owner revision:** `b0e32e073f5fccea98bf72e7e6f5ee2dc7fa56ce`  
-**Functional revision:** `02dcf828a735a51470cd9e2c31cfda5967bfe421`  
-**Current milestone:** M08.5.4 active — first one-image Option A Track A accepted; four-frame native package accepted offline.  
-**Next gate:** actual four-frame physical archive and independent numerical acceptance before full population/timing.
+**Inspected starting HEAD / four-frame physical owner revision:** `8f933a9fdc95278f8f688beffd89d383f2ac5201`  
+**Functional revision:** `ae299f1014bfc6ee737d63f5d02348ae7b5d6701`  
+**Current milestone:** M08.5.4 active — one- and four-frame Option A Track A physical accepted.  
+**Next gate:** full1024 compact-timed native Linux and exact binding/BL31/package, then distinct cold physical experiment.
 
 ### Completed work and acceptance
 
-[First physical acceptance](../docs/M08_5_4_TRACK_A_PHYSICAL_ACCEPTANCE_2026_12_10.md): exact single-image original, 3,276/3,276 fields. [Four-frame native Linux acceptance](../docs/M08_5_4_TRACK_A_BATCH_NATIVE_2026_12_10.md): exact original weights/records and four pixels linked, reference predictions 1,2,1,7. [Four-frame native package and physical gate](../docs/M08_5_4_TRACK_A_BATCH_PHYSICAL_2026_12_10.md): actual original 27,292,579 B SHA e4ecd743...; 160/160 ledger, 80 source identities, exact nested originals; actual BL31 link, 10,584 instruction words identical to pilot and ELF, only boot/binding tables and timestamp changed in RX, RW identical. New aligned loader diff only title, capture extent and three payload identities; actual Tcl syntax and vendor smoke pass. No rebuild needed.
+[Four-frame physical acceptance and population contract](../docs/M08_5_4_TRACK_A_POPULATION_2026_12_10.md) records actual original 31,980,656 B SHA 82187bc5...; 118/118 ledger, 82 source identities; correct JTAG boot, six exact DDR readbacks, three M08W snapshots, qualified startup, CLAIM/ARM/retained owner, exact UART capture. All 13,104 fields, four epochs and ten-count vectors independently matched; predictions 1,2,1,7, first frame byte-identical to accepted single-image pilot. Reported 108 commands, 1316/648/502784 traffic; no timing or population accuracy. Preserve all consumed guards and originals.
 
-New [physical launcher](../scripts/m08_application_track_a_batch_physical.py) admits exact accepted native package, checks sources, payload binding, aligned staging, and uses accepted two-window isolated-NUL UART and PTY sequence. Distinct fsynced one-use guard after quiet check, before launch. Strict host-only four-frame capture parser and independent existing recurrence check; exact six readbacks and three staging snapshots. Preserve prior single-image physical and both no-launch originals/guards. No allocation release or post-release debugger. New tests cover exact gate, capture/faults, guard and prelaunch refusal.
+New [population source](../scripts/m08_application_track_a_population.py) and [native Linux builder](../scripts/m08_application_track_a_population_linux.py) admit exact original full TRAIN-derived pool with four-frame prefix, retain trace-enabled bit/geometry, transform only workload and static owner for compact 84-byte readout/timestamps. Same neural kernel/secure protections; no full trace copies, no golden staged outputs. Raw monotonic kernel nanoseconds bracket reset/encoding/PS+PL work, secure live check and compact result commit, excluding initial ARM and terminal sentinel/publication/UART. Not raw cycles or trace-off hardware. Independent full readout/timing reviewer; no new physical observations yet.
 
 | Boundary | Actual status | Outstanding work |
 | --- | --- | --- |
-| Single-image physical pilot | ACCEPTED | Preserve, do not repeat |
-| Four-frame input, Linux and BL31/native package | ACCEPTED offline | No rebuild |
-| Four-frame physical launcher | 02dcf82 source and four focused tests; CI pending at implementation | Owner local tests and one cold run |
-| Four-frame physical / timing | NOT RUN | Actual original archive, independent acceptance; no timing claim |
+| One- and four-image physical | ACCEPTED | Preserve, do not repeat |
+| Full1024 workload/timing source | ae299f1, four focused tests, CI pending at implementation | Owner pool admission and build |
+| Full1024 native Linux | NOT RUN | Verify linked arrays, timestamp calls, capture/DT/BL33/layout |
+| Full1024 BL31/package/physical | NOT RUN | New binding and bounded distinct launcher after actual native review |
 
 ### Constraints and next action
 
-- Use [owner commands](../docs/M08_5_4_TRACK_A_BATCH_PHYSICAL_2026_12_10.md#owner-commands). Board off for pull/tests; four focused methods. J20/JTAG while unpowered, functioning cooling, close UART/debug sessions. Source exact Vivado 2025.2. Cold power on, verify cooling, use `m08_application_track_a_batch_physical.py --run-four-frame --approve-cold-nps1 --out "$OUT" --uart /dev/ttyUSB1` once with fresh directory. Preserve all prior guards. Power off promptly either outcome; upload `original_application_track_a_batch_physical.tar.gz` even on failure or terminal refusal. No automatic retry.
-- Expected 4 frames, predictions [1,2,1,7], 52,688 B capture, 108 commands, 13,104 trace fields, reported 1316/648/502784 counters. No observed four-frame result yet. Next independently review actual physical original, compare consecutive frames and first-image anchor; then design full-population correctness and service timing. No merge, retrain, TEST access or repeated accepted native/physical run.
+- [Owner commands](../docs/M08_5_4_TRACK_A_POPULATION_2026_12_10.md#owner-verification-board-off): pull same branch, four focused tests `test_m08_application_track_a_population.py`. Board off. Use original pool `$HOME/Thesis_Evidence/p08_a3_2_stage1024_20261019T003150Z/p07_a4_pixels_raw.bin`. Run `m08_application_track_a_population.py --out "$POP" --pixels "$PIXELS"`, then only on pass `m08_application_track_a_population_linux.py --out "$LINUX" --workload "$POP/receipt/workload"`. Upload both original population inputs and Linux archives even on failure; preserve workspace.
+- Expected 1024 images/26624 ticks/27648 commands, reported 336896/165888/128712704 counters, 86016 B compact capture. Expected only. Full population readout parity, not full trace parity. Raw-ns timing boundary as documented; no comparison speedup before auditing twin scopes. No trace-off claim, no TEST, no retrain.
+- Next independently review actual new Linux and input archives, check runtime footprint, DT/initrd extent and native timing calls; generate new binding/BL31/offline package, retain accepted bit/FSBL/PMU where exact, design bounded observation policy and distinct guard. No board operation now, no old launcher or repeat accepted run, no merge.
 
 ### References for resumption
 
-[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [four-frame physical gate](../docs/M08_5_4_TRACK_A_BATCH_PHYSICAL_2026_12_10.md), [four-frame Linux acceptance](../docs/M08_5_4_TRACK_A_BATCH_NATIVE_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint retained at b0e32e0; no competing active entry.
+[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [four-frame acceptance/population contract](../docs/M08_5_4_TRACK_A_POPULATION_2026_12_10.md), [four-frame package](../docs/M08_5_4_TRACK_A_BATCH_PHYSICAL_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint retained in Git at 8f933a9; no competing active entry.
 
 ## Accepted engineering foundations
 
