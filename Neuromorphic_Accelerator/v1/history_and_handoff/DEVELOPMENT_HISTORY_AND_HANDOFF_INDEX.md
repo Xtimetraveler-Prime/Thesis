@@ -7,36 +7,37 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-10, America/Denver.  
-**Session mode:** Both actual original prelaunch failure archives reviewed (first nested): first missing /dev/ prefix, second exclusive UART received one isolated NUL; XSDB never started in either. Application-only isolated-NUL settling and exact one-use recovery implemented. No physical result or assistant board access.  
+**Session mode:** Actual first physical NPS1 Track A pilot independently accepted. Four-frame continuation input generator, numerical reviewer and structural UART gate implemented; owner new Linux/PID1 build pending.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94.  
-**Inspected starting HEAD / package owner revision:** `576a507dd740ba73b75b7f27fc048101cffb73cb`  
-**Functional revision:** `f8cac88c72791b4c4152f6b76d546129a4f4330f`  
-**Current milestone:** M08.5.4 active — first physical Option A Track A single-image cold pilot. M08.5.3 offline integration accepted.  
-**Next gate:** actual owner physical archive and independent acceptance before expanding workload or measuring performance.
+**Inspected starting HEAD / successful physical owner revision:** `1908c725828bfc7113fa9785db3af7023735b77e`  
+**Functional revision:** `4606239778e39be61eec1c5d3b5df04c11416eea`  
+**Current milestone:** M08.5.4 active — first one-image physical Option A Track A accepted; expand within exact original matched population.  
+**Next gate:** four-frame native Linux/PID1 and new exact package, physical correctness before full population or timing.
 
 ### Completed work and acceptance
 
-[Physical pilot gate record](../docs/M08_5_4_APPLICATION_PHYSICAL_PILOT_2026_12_10.md) documents actual offline package review (87/87 ledger, 65 exact Git sources, all native bytes, actual derived loader and native XSDB smoke). Actual original loader rejects unaligned lengths, DTB 46310 bytes. Physical launcher derives exact 46312-byte zero-padded transport and single hash/size substitution in runner; bound DTB and every firmware binary unchanged. Actual original/derived Tcl independently compared and definitions-only syntax rerun. New runner checks exact source/package and owner XSDB path, creates private staging bundle, atomically consumes distinct package-specific attempt before target interaction, invokes unchanged shared cold host, compares six actual readbacks and three stage snapshots, then independent numeric review. No board access by assistant. 
+[First physical acceptance and four-frame continuation](../docs/M08_5_4_TRACK_A_PHYSICAL_ACCEPTANCE_2026_12_10.md) records actual original 72,582,449-byte archive SHA 4941ee2c... (106/106 ledger, 67 source identities, all three earlier original receipts), correct JTAG boot modes, single release, exact six DDR readbacks (5,477,020 B), three M08W snapshots, startup/XMPU/CLAIM/ARM/retained owner, successful UART capture. Independent recomputation of actual input/weights matched all 3,276 trace fields and ten counts, prediction 1, 27 commands, reported 329 reads/162 writes/125696 bytes. This is accepted one-image physical inference, not population accuracy, measured AXI traffic, latency, global drain or energy. No repeat consumed pilot or delete its guards.
+
+New [batch script](../scripts/m08_application_track_a_batch.py) admits only exact accepted pilot and full pinned original 1024 raw pool, preserves actual weights/records and first four contiguous pixels, emits standard workload header/manifest and exact four-frame structural gate. Independent capture reviewer compares consecutive frame numbers, fresh per-frame trace and readout/counters; no golden outputs supplied. Existing offline Linux runner builds changed kernel/PID1, then subsequent increment reuses accepted bit/FSBL/PMU and builds new binding/BL31/package.
 
 | Boundary | Actual status | Outstanding work |
 | --- | --- | --- |
-| Native hardware/firmware | All accepted offline; no rebuild | None for this candidate |
-| Actual offline package | ACCEPTED, with pinned alignment transport correction | Owner focused tests; corrected definitions check before attempt |
-| Physical launcher | 87cd126 both M08 integration jobs PASS; new f8cac88 isolated-NUL correction CI pending | Eleven focused tests, exact archive/guard replay, one cold recovery |
-| NPS1 physical inference | Actual second archive 93/93, nested first 89/89; no XSDB start, one NUL, no boot mode read | Exact pinned second archive and both guards, one cold recovery |
-| Prior signed16 Test4 | Separate accepted regression; consumed | Do not repeat |
+| Single-image physical pilot | ACCEPTED; original archive and independent trace match | Preserve, do not repeat |
+| Previous launcher f8cac88 | 18/18 CI PASS | None |
+| Four-frame continuation | 4606239 source/tests, CI pending at implementation | Four focused tests, owner original-pool replay |
+| New native Linux/PID1 | NOT RUN | Owner build and original archive review |
+| Four-frame physical / timing | NOT RUN | Distinct exact binding, BL31, package/launcher, cold test; no timing claim |
 
 ### Constraints and next action
 
-- Use only new [physical launcher](../scripts/m08_application_physical.py) bound to exact original archive, explicit owner cold CLI approval, verified intended KV260/JTAG boot and functional cooling, exclusive previously verified UART1. Never manually invoke Tcl, reuse old Test4 launcher/guard, flash, warm reset/retry or remove attempt record. Power off after either outcome. No post-release debugger access or allocation free.
-- Exact expected original one-image Track A capture: 13172 B, 27 commands, 1092 rows/3276 trace fields, ten counts and first argmax; expected reported 329/162/125696 transfer counters. Physical acceptance and global drain false until actual evidence; no latency/accuracy/power conclusions.
-- Use [superseding UART NUL recovery procedure](../docs/M08_5_4_APPLICATION_PHYSICAL_PILOT_2026_12_10.md#second-prelaunch-refusal-actual-original-review-and-isolated-nul-settling-correction): fast-forward pull, eleven focused tests, J20/JTAG mode while unpowered, cooling, exclusive verified /dev/ttyUSB1. Use `--recover-uart-nul` once and both explicit cold flags; requires exact original second archive SHA 2f24e10e... and both prior guards. Preserve all originals. Separate raw prelaunch capture permits empty or one NUL in first 2s, requires silent second 2s, then reserves fresh one-use guard before XSDB start; boot-mode checks before target writes unchanged. No retry if preflight refuses or target fails; send actual new archive or terminal refusal.
-- Next session independently review actual original physical logs, attempt, transport, stage/readbacks, owner/PMU/protection and numerical evidence. Only then decide whether to expand original TRAIN-derived workload or troubleshoot actual terminal failure. Preserve frozen model/twin, no TEST, no merge.
+- Use [owner commands](../docs/M08_5_4_TRACK_A_PHYSICAL_ACCEPTANCE_2026_12_10.md#owner-verification-board-off). Board off. Fast-forward pull; targeted `test_m08_application_track_a_batch.py` (four methods). Prepare first four original frames using `$HOME/Thesis_Evidence/p08_a3_2_stage1024_20261019T003150Z/p07_a4_pixels_raw.bin` SHA 739006f0...; then existing `m08_application_build_linux.py` with generated workload. Upload both `original_application_track_a_batch_inputs.tar.gz` and `original_application_linux_build.tar.gz`, even on failure; preserve workspace.
+- New expected capture 52,688 bytes, 4,368 rows/13,104 fields, 108 commands, reported 1,316/648/502,784 counters. Expectations only, not physical observations. Same geometry 32 hidden / 10 output, eight lanes, trace.
+- Review actual new Linux linked workload/receipt and compare DT/BL33 with accepted bytes; generate new binding/BL31 and package. No Vivado rebuild or FSBL/PMU rebuild; no reuse of old BL31 against changed measured payload, old physical launcher/guards, or physical launch yet. No retraining, TEST access, merge, population/timing claim until actual evidence. Prior Test4 separate accepted regression, consumed.
 
 ### References for resumption
 
-[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [physical pilot record](../docs/M08_5_4_APPLICATION_PHYSICAL_PILOT_2026_12_10.md), [native package record](../docs/M08_5_3_APPLICATION_NATIVE_PACK_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint retained in Git at 576a507; no competing active entry.
+[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [physical acceptance](../docs/M08_5_4_TRACK_A_PHYSICAL_ACCEPTANCE_2026_12_10.md), [original physical pilot procedure](../docs/M08_5_4_APPLICATION_PHYSICAL_PILOT_2026_12_10.md) (historical consumed), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint retained in Git at 1908c72; no competing active entry.
 
 ## Accepted engineering foundations
 
