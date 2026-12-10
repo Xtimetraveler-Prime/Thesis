@@ -134,6 +134,7 @@ def new_binding(l,protected,bit):
     validate_ranges(used,memory,reserved)
     if plan["kernel_entry"]!=0x02000000 or plan["image_size"]!=len(d["linux_Image_padded.bin"]):
         raise ValueError("new Image layout")
+    plan["dma_reserved"]=list(linux.WINDOW)
     outer={"bitstream":q.sha(bit),"pmu":q.sha(d["accepted_test3_pmufw.elf"]),"fsbl":q.sha(d["protected_fsbl.elf"])}
     hdr,binding,digest=native.prep.package_header(native.prep.fmt.Layout(32,8,True),
         {n:d[k] for n,k in native.PAYLOADS.items()},outer,q.sha(d["m08_application_workload.h"]))
