@@ -25,7 +25,7 @@ New [native runner](../scripts/m08_application_track_a_batch_native.py) verifies
 | --- | --- | --- |
 | Single-image physical pilot | ACCEPTED | Preserve, do not repeat |
 | Four-frame input and native Linux/PID1 | ACCEPTED offline | No repeat build |
-| Four-frame BL31/package | 4cc1ba1 source and four focused tests, CI pending at implementation | Owner native build and archive review |
+| Four-frame BL31/package | 4cc1ba1 both M08 integration jobs PASS, 979 tests each (978 pass, one inherited skip); all four focused tests PASS | Owner native build and archive review |
 | Four-frame physical / timing | NOT RUN | Distinct exact cold launcher, actual numerical capture, no timing claim |
 
 ### Constraints and next action
