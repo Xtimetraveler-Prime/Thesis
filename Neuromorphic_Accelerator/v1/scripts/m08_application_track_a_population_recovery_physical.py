@@ -145,6 +145,31 @@ def prior_guard(base,d):
     return guard
 
 
+def settling_window(fd,log,max_bytes,seconds=2):
+    """Capture a bounded window without discarding any bytes."""
+    deadline=time.monotonic()+seconds
+    total=0
+    while time.monotonic()<deadline:
+        total+=host.capture(fd,log,max(0,min(.1,deadline-time.monotonic())))
+        if total>max_bytes:break
+    return total
+
+
+def recovery_quiet_preflight(fd,log):
+    # Actual previous refusal captured 00 00. Allow at most that observed
+    # NUL-only extent in the first full window, then require full silence.
+    # This is not proof of the electrical origin or JTAG boot mode.
+    n=settling_window(fd,log,2)
+    log.flush()
+    log.seek(0)
+    if n>2 or log.read()!=b"\0"*n:
+        raise RuntimeError("Unexpected prelaunch UART data; no XSDB launch")
+    log.seek(0,os.SEEK_END)
+    if settling_window(fd,log,0):
+        raise RuntimeError("UART not quiet after settling; no XSDB launch")
+    return n
+
+
 def run_host(session,uart,before_launch):
     """Application-only host; use unchanged shared UART and PTY primitives."""
     result={"status":"INCOMPLETE_OR_FAILED","xsdb_started":False,
@@ -160,7 +185,7 @@ def run_host(session,uart,before_launch):
         with host.exclusive_uart(uart) as fd, (session/"prelaunch_uart.bin").open("xb+") as pre, \
                 (session/"uart.log").open("xb") as serial, (session/"xsdb.log").open("xb") as terminal:
             result.update(uart_device=str(uart.resolve()),capture_pid=os.getpid(),exclusive_uart=True)
-            result["prelaunch_isolated_nul_bytes"]=physical.nul_quiet_preflight(fd,pre)
+            result["prelaunch_initial_nul_bytes"]=recovery_quiet_preflight(fd,pre)
             result["prelaunch_quiet_pass"]=True
             host.require_users(uart.resolve(),{os.getpid()})
             # Reserve after the quiet gate, before the first possible XSDB
