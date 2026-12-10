@@ -7,35 +7,35 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-10, America/Denver.  
-**Session mode:** Actual full1024 input/native Linux originals independently accepted; new exact binding and BL31/offline package runner implemented, owner native build pending.  
+**Session mode:** Actual full1024 native package independently accepted. Distinct full1024 physical launcher and board-off package gate implemented; owner local verification and physical run pending.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94.  
-**Inspected starting HEAD / new originals owner revision:** `34e015a729e8aa83c98033f70f6669ad76a0b6eb`  
-**Functional revision:** `a976ecdf2cecafaa86f952f652b0ccef16a03594`  
-**Current milestone:** M08.5.4 active — one- and four-frame Option A Track A physical accepted; full1024 inputs/Linux accepted offline.  
-**Next gate:** actual native BL31 and exact offline package before distinct full1024 cold launch.
+**Inspected starting HEAD / new native package owner revision:** `dcfde32839af41c72d4f04443a1dc1c0c0f448d1`  
+**Functional revision:** `80af6d95e111c974bed24a8389233b26564e291b`  
+**Current milestone:** M08.5.4 active — one- and four-frame Option A Track A physical accepted; full1024 native package accepted offline.  
+**Next gate:** full1024 compact readout physical parity and raw timing acceptance.
 
 ### Completed work and acceptance
 
-[Four-frame physical acceptance](../docs/M08_5_4_TRACK_A_POPULATION_2026_12_10.md): 13,104/13,104 fields, first frame byte-identical to prior physical pilot. Both runs consumed; preserve archives and guards. [Full1024 native Linux acceptance and package continuation](../docs/M08_5_4_TRACK_A_POPULATION_NATIVE_2026_12_10.md): actual inputs 285095 B SHA a3a66e0a... (8/8 ledger), Linux 6871523 B SHA 932dc72b... (73/73); source and vendor identities, full original 802816 pixel bytes, all four arrays directly checked in linked ELF and owner.o; independent exact Image reconstruction and linked raw timing calls, PID1 86016 B capture. Same trace-enabled PL; readout-only population parity expected, not full trace or trace-off timing. Prior population source CI 18/18 PASS.
+[Four-frame acceptance](../docs/M08_5_4_TRACK_A_POPULATION_2026_12_10.md): 13,104/13,104 fields, first frame byte-identical to prior pilot. [Population Linux acceptance](../docs/M08_5_4_TRACK_A_POPULATION_NATIVE_2026_12_10.md): full frozen pool and linked arrays/timing calls accepted. [Full1024 native package and physical gate](../docs/M08_5_4_TRACK_A_POPULATION_PHYSICAL_2026_12_10.md): actual 38,517,404 B original SHA 24cb7046..., 167/167 ledger, 87 sources, nested originals exact. 10584 BL31 machine words identical to prior, only binding/boot table and timestamp bytes changed, RW identical. Actual updated DT one intended byte, exact Image/initramfs, same bit/PMU/FSBL/BL33. Actual loader syntax and smoke PASS. No rebuild.
 
-New [native runner](../scripts/m08_application_track_a_population_native.py) replays accepted physical and new native inputs, updates only one bound DT byte (initrd extent 3332 vs 3356), preserves transport pad and hardware/firmware. Canonical new binding SHA 294760da...; kernel footprint 6160384, expected staging 6394500 B if same BL31 LOADs. Build new BL31 only, verify linked binding and derive exact loader with 1024 marker/1344 hex lines, bounded 300s post-release UART observation and 262144 B size gate, original 240s staging and single release unchanged. Actual previous Tcl partial transformation syntax and synthetic structural fixture PASS (old BL31 offline fixture); no new linked BL31 or physical run yet.
+New launcher `scripts/m08_application_track_a_population_physical.py` pins exact package and source/transport/model identities; board-off `--verify-only` gate, one-use guard after exclusive verified UART and isolated-NUL settling. Same single release and UART-only observation, 300s postrelease cap/262144 B UART and 660s host backstop. Actual updated DT readback, stage snapshots, compact full-population readout and timestamps; check reported arch_sys_counter/99.99 MHz timer. Power off at host completion/failure before offline CPU review. No target operation by assistant, no allocation release/global drain claim.
 
 | Boundary | Actual status | Outstanding work |
 | --- | --- | --- |
-| One- and four-image physical | ACCEPTED | Preserve, do not repeat |
-| Full1024 inputs/native Linux | ACCEPTED offline | No rebuild |
-| New BL31/package | a976ecd both M08 integration jobs PASS, 991 tests each (990 pass, one inherited skip); four focused tests PASS | Owner build and archive review |
-| Full1024 physical/timing | NOT RUN | Distinct exact launcher, actual compact readout/timing review |
+| One-/four-image physical | ACCEPTED | Preserve consumed originals and guards |
+| Full1024 inputs/Linux/BL31/package | ACCEPTED offline | No rebuild |
+| Full1024 launcher | 80af6d9 source + six focused tests, CI pending at implementation | Owner local focused tests and exact positive package gate |
+| Full1024 physical timing/readout | NOT RUN | One cold run and independent original acceptance |
 
 ### Constraints and next action
 
-- [Owner commands](../docs/M08_5_4_TRACK_A_POPULATION_NATIVE_2026_12_10.md#owner-verification--board-off): board off, pull same branch, four focused `test_m08_application_track_a_population_native.py` methods, source Vivado 2025.2, run `m08_application_track_a_population_native.py --out "$OUT"` in fresh evidence dir. Upload `original_application_track_a_population_native.tar.gz` even on failure; preserve workspace. No rerun of native Linux, route, FSBL or PMU.
-- Next independently verify actual new BL31/loader and exact package; bind distinct one-shot cold launcher. 300s observation budget is a cap, not measured latency; supervised cooling/explicit cold approval and no retry. Expected 1024 records, 27648 commands, 336896/165888/128712704 reported counters. Compare all ten counts and timestamp order, physical clocksource; no full trace parity or trace-off claim. Audit service boundaries before speedup. No TEST/retraining/merge.
+- Follow [owner commands](../docs/M08_5_4_TRACK_A_POPULATION_PHYSICAL_2026_12_10.md#owner-commands). Board off for pull/tests and `--verify-only`, require NPS1_TRACK_A_FULL1024_EXACT_PACKAGE_OFFLINE_PASS. Then J20/JTAG configured unpowered, close other tools, verify cooling, cold launch once with `--run-full1024 --approve-cold-nps1 --out "$OUT" --uart /dev/ttyUSB1`. Power off promptly on host completion/failure, no retry. Upload original physical archive even on failure or terminal refusal if no archive. Preserve all older guards.
+- Expected 1024 frames, 10240 counts, 27648 commands, reported 336896/165888/128712704 counters, 86016 B capture. Expected only. Review actual physical capture, clocksource and raw timing distributions. Trace-capable PL, compact readout only; no full-population trace-off claim, no speedup without matched timing scope, no TEST/retrain/merge.
 
 ### References for resumption
 
-[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [four-frame acceptance/population contract](../docs/M08_5_4_TRACK_A_POPULATION_2026_12_10.md), [native Linux acceptance/package continuation](../docs/M08_5_4_TRACK_A_POPULATION_NATIVE_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint retained in Git at 34e015a; no competing active entry.
+[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [full1024 physical gate](../docs/M08_5_4_TRACK_A_POPULATION_PHYSICAL_2026_12_10.md), [native Linux acceptance](../docs/M08_5_4_TRACK_A_POPULATION_NATIVE_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint at dcfde32; no competing active entry.
 
 ## Accepted engineering foundations
 
