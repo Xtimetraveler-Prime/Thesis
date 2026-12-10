@@ -2,6 +2,7 @@
 import hashlib
 from pathlib import Path
 import subprocess
+import struct
 import sys
 import tempfile
 import unittest
@@ -9,6 +10,7 @@ from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 import m08_application_native_pack as p
+import m08_application_uart_review as review
 
 
 def fixture():
@@ -61,6 +63,34 @@ class PackTests(unittest.TestCase):
                     text.replace("NPS1 op=3","NPS1 op=2")):
             with self.subTest(sample=bad[:250]):
                 self.assertNotEqual(tcl_accept(bad).returncode,0)
+
+    def test_independent_scalar_trace_and_capture(self):
+        # One always-active pixel drives one hidden neuron; only next-tick
+        # hidden events may drive output, including tick 25 drain.
+        a=[0]*(32*784);b=[0]*(10*32);pixels=bytes([255])+bytes(783)
+        a[0]=33;b[0]=9
+        expected=review.reference(a,b,pixels)
+        counts,pred,rows=expected
+        self.assertEqual(counts,(25,)+(0,)*9)
+        self.assertEqual(rows[0],(1,1,0))
+        self.assertEqual(rows[32],(0,0,0))
+        self.assertEqual(rows[42+32],(1,1,0))
+        self.assertEqual(rows[25*42],(25,0,0))
+        self.assertEqual(rows[-10],(25,1,0))
+        raw=struct.pack("<17I",1,pred,*counts,*review.COUNTERS,1)
+        raw+=b"".join(struct.pack("<IIi",*row) for row in rows)
+        self.assertEqual(len(raw),review.CAPTURE_BYTES)
+        self.assertEqual(review.compare(raw,expected)["trace_fields"],3276)
+        text=fixture()
+        begin=text.index("M08_APPLICATION_CAPTURE_BEGIN\n")+len("M08_APPLICATION_CAPTURE_BEGIN\n")
+        end=text.index("M08_APPLICATION_CAPTURE_END\n")
+        hexdata=raw.hex()
+        text=text[:begin]+"\n".join(hexdata[i:i+128] for i in range(0,len(hexdata),128))+"\n"+text[end:]
+        self.assertEqual(review.capture(text.encode()),raw)
+        for offset in (4,48,52,68,72,76,len(raw)-1):
+            mutated=bytearray(raw);mutated[offset]^=1
+            with self.assertRaises(ValueError):review.compare(mutated,expected)
+        with self.assertRaises(ValueError):review.capture((text+"NPS1 op=2 rc=0 state=4 seq=300\n").encode())
 
     def test_loader_transform_exact_anchors(self):
         old={n:{"name":n,"bytes":1,"sha256":hashlib.sha256(n.encode()).hexdigest()} for n in p.NAMES}
