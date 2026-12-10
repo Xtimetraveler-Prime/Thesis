@@ -7,48 +7,36 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-10, America/Denver.  
-**Session mode:** Source development; actual native application BL31/complete inventory independently accepted offline; distinct offline package preflight and host-only numerical reviewer implemented. No physical launch.  
+**Session mode:** Owner requested first physical inference. Actual offline package independently accepted, exact two-byte DT transport correction and distinct one-shot physical launcher implemented. No physical operation executed by assistant.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
-**Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), verified open/draft/unmerged; preserve #93/#94.  
-**Inspected starting HEAD / native BL31 owner revision:** `5b9a153584b913d4bf9bc84639bc164b2a7ba9c9`  
-**Last functional revision (source and tests):** `48af1ad41bfcb05259c3053da4976353cd62cc43`  
-**Current milestone:** M08.5.3 active — all native Track A bit/firmware/Linux/DT/BL31 and payload identities accepted offline; exact package preflight and independent loader review pending.  
-**Next milestone:** M08.5.4 physical Option A Track A after exact new package accepted and distinct physical launcher bound.
+**Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94.  
+**Inspected starting HEAD / package owner revision:** `576a507dd740ba73b75b7f27fc048101cffb73cb`  
+**Functional revision:** `97b3d5e74c31c724762b489378d40bcbd7e6d27d`  
+**Current milestone:** M08.5.4 active — first physical Option A Track A single-image cold pilot. M08.5.3 offline integration accepted.  
+**Next gate:** actual owner physical archive and independent acceptance before expanding workload or measuring performance.
 
-### Objective and completed work
+### Completed work and acceptance
 
-[Native BL31 acceptance and package record](../docs/M08_5_3_APPLICATION_NATIVE_PACK_2026_12_10.md) records 129/129 ledger, 60 exact source blobs (51 previously pinned nested + nine new), actual link, 10,584 instruction word comparison, two actual LOADs and embedded boot/binding structs byte-for-byte. New pack runner validates/replays native original and derives NPS1 loader from exact prior Test4 native archive, keeps historical transport aliases with new bytes, UART-only new tail, no launch mode. New independent host-only reviewer computes scalar recurrence and compares all trace/readout/traffic fields; no golden outputs staged. No native binaries/RTL/frozen model changes.
+[Physical pilot gate record](../docs/M08_5_4_APPLICATION_PHYSICAL_PILOT_2026_12_10.md) documents actual offline package review (87/87 ledger, 65 exact Git sources, all native bytes, actual derived loader and native XSDB smoke). Actual original loader rejects unaligned lengths, DTB 46310 bytes. Physical launcher derives exact 46312-byte zero-padded transport and single hash/size substitution in runner; bound DTB and every firmware binary unchanged. Actual original/derived Tcl independently compared and definitions-only syntax rerun. New runner checks exact source/package and owner XSDB path, creates private staging bundle, atomically consumes distinct package-specific attempt before target interaction, invokes unchanged shared cold host, compares six actual readbacks and three stage snapshots, then independent numeric review. No board access by assistant. 
 
-### Verification and acceptance
+| Boundary | Actual status | Outstanding work |
+| --- | --- | --- |
+| Native hardware/firmware | All accepted offline; no rebuild | None for this candidate |
+| Actual offline package | ACCEPTED, with pinned alignment transport correction | Owner focused tests; corrected definitions check before attempt |
+| Physical launcher | 97b3d5e source/test candidate, CI pending at implementation | Exact integration CI and owner run |
+| NPS1 physical inference | NOT RUN | One cold supervised attempt and original evidence |
+| Prior signed16 Test4 | Separate accepted regression; consumed | Do not repeat |
 
-| Boundary | Revision / reference | Actual status | Outstanding work |
-| --- | --- | --- | --- |
-| Source | 48af1ad, [tests](../tests/test_m08_application_native_pack.py) | Both actual M08 push/PR integration jobs PASS (960 each, 959 pass and one inherited cross-assembly skip); M07 push apt package installation failed after source tests, remaining workflows pending | Owner targeted replay and remaining CI |
-| Previous CI | ad1fe74 / 5b9a153 | 18/18 functional; owner documentation 17/18 (M08 push apt unavailable, not numerical failure) | Check new CI |
-| Native hardware/firmware | [protected FSBL/PMU](../docs/M08_5_3_APPLICATION_TFA_NATIVE_2026_12_10.md), [BL31/inventory](../docs/M08_5_3_APPLICATION_NATIVE_PACK_2026_12_10.md) | ACCEPTED offline originals; 5,477,018 B six staged DDR extents | No rebuild |
-| Native package / loader | 48af1ad | New source candidate; actual historical Tcl archive absent from assistant, owner derivation/syntax/vendor smoke NOT RUN | Owner offline preflight, independent original/derived Tcl and package review |
-| Physical / measurement | [Original Test4](../docs/M08_5_TEST4_FULL_PHYSICAL_ACCEPTANCE_2026_12_02.md) | Accepted separate signed16 fixture only; NPS1 physical NOT RUN | Distinct exact package launcher and cold supervised test |
+### Constraints and next action
 
-### Outstanding issues and do-not-repeat constraints
-
-- Preserve originals and workspaces; no repeat accepted native build or consumed Test4. New package uses original native TF-A receipt and previously accepted Test4 native pack only as loader template, not its consumed physical receipt, guard, binaries or launch authority.
-- Owner offline package must demonstrate actual derived loader and vendor terminal smoke. No physical CLI yet; do not invoke Tcl manually or reuse Test4 launcher. Review exact readback/staging/release and UART-only post-release before binding distinct launcher.
-- New capture reviewer checks exact original input/weights, full-decay eligibility, 1,092 trace rows (3,276 fields), final ten counts/first argmax, 27 commands and reported 329/162/125696 transfer counters. No physical capture or global drain, no population accuracy or performance claim. No merge, retrain, TEST access, board operation or consumed guard changes.
-
-### Next concrete development task
-
-**Goal:** obtain and independently review actual NPS1 offline package receipt, then bind a distinct one-shot physical launcher to the exact accepted package.  
-**Relevant files:** [pack runner](../scripts/m08_application_native_pack.py), [UART reviewer](../scripts/m08_application_uart_review.py), [focused tests](../tests/test_m08_application_native_pack.py), [historical shared host](../scripts/m08_m085_startup_physical_session.py).  
-**Sequence:** check exact CI and owner tests; owner runs new offline preflight once; audit original/derived loader bytes, exact payload hashes/ranges, staging and one release, post-release no target access, syntax and XSDB smoke; implement fresh attempt guard, exact package gate, explicit operator cold CLI approval and host capture review. No physical execution until exact package accepted.  
-**Acceptance / stop:** `M08_NPS1_OFFLINE_PACKAGE_PREFLIGHT_ONLY` is review-only. Preserve failure archive; no automatic retry or board launch.
-
-### Owner-local verification
-
-Use [exact owner commands](../docs/M08_5_3_APPLICATION_NATIVE_PACK_2026_12_10.md#owner-verification-board-off). Pull fast-forward only; run `python3 -m unittest discover -s tests -p 'test_m08_application_native_pack.py' -v` (four expected). Source Vivado 2025.2 for XSDB. Run new pack runner with exact native BL31 archive into fresh M08 evidence directory; upload `original_application_native_pack.tar.gz` and SHA256 even on failure. Board off; no synthesis, route, Linux or firmware rebuild.
+- Use only new [physical launcher](../scripts/m08_application_physical.py) bound to exact original archive, explicit owner cold CLI approval, verified intended KV260/JTAG boot and functional cooling, exclusive previously verified UART1. Never manually invoke Tcl, reuse old Test4 launcher/guard, flash, warm reset/retry or remove attempt record. Power off after either outcome. No post-release debugger access or allocation free.
+- Exact expected original one-image Track A capture: 13172 B, 27 commands, 1092 rows/3276 trace fields, ten counts and first argmax; expected reported 329/162/125696 transfer counters. Physical acceptance and global drain false until actual evidence; no latency/accuracy/power conclusions.
+- Run [owner commands](../docs/M08_5_4_APPLICATION_PHYSICAL_PILOT_2026_12_10.md#owner-commands): fast-forward pull, targeted `test_m08_application_physical.py` four tests, source exact Vivado 2025.2, confirm UART, cold power on with cooling, run `m08_application_physical.py --run-nps1 --approve-cold-nps1 --out "$OUT" --uart "$UART"` exactly once. Upload `original_application_physical.tar.gz` even on failure, or terminal refusal if no archive. Do not retry automatically.
+- Next session independently review actual original physical logs, attempt, transport, stage/readbacks, owner/PMU/protection and numerical evidence. Only then decide whether to expand original TRAIN-derived workload or troubleshoot actual terminal failure. Preserve frozen model/twin, no TEST, no merge.
 
 ### References for resumption
 
-[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [native pack record](../docs/M08_5_3_APPLICATION_NATIVE_PACK_2026_12_10.md), [native BL31 candidate and protected acceptance](../docs/M08_5_3_APPLICATION_TFA_NATIVE_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint retained in Git at 5b9a153; no competing active entry.
+[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [physical pilot record](../docs/M08_5_4_APPLICATION_PHYSICAL_PILOT_2026_12_10.md), [native package record](../docs/M08_5_3_APPLICATION_NATIVE_PACK_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint retained in Git at 576a507; no competing active entry.
 
 ## Accepted engineering foundations
 
