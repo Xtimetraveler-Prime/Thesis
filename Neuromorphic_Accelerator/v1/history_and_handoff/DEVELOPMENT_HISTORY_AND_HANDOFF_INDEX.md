@@ -23,7 +23,7 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 | Boundary | Revision / reference | Actual status | Outstanding work |
 | --- | --- | --- | --- |
-| Source | ad1fe74, [tests](../tests/test_m08_application_tfa_native.py) | Four focused test methods implemented; CI pending at implementation | Check exact integration logs and owner targeted replay |
+| Source | ad1fe74, [tests](../tests/test_m08_application_tfa_native.py) | Four focused tests PASS in both integration jobs; 956 tests each (955 pass, one inherited cross-assembly skip); 17/18 workflows successful at last inspection, one running | Owner targeted replay and remaining CI |
 | Previous CI | 7137e7a / ebf5447 | Both 18/18 final workflows PASS | Check new functional CI |
 | Linux / route / export / DT | [export record](../docs/M08_5_3_APPLICATION_BOOT_INPUTS_2026_12_10.md), [Linux/route record](../docs/M08_5_3_APPLICATION_NATIVE_ROUTE_2026_12_10.md), [DT record](../docs/M08_5_3_APPLICATION_PROTECTED_FSBL_2026_12_10.md) | ACCEPTED offline originals | No rebuild |
 | Protected FSBL / PMU / binding | [native BL31 record](../docs/M08_5_3_APPLICATION_TFA_NATIVE_2026_12_10.md) | ACCEPTED offline changed native FSBL, exact config and compatible retained PMU, binding replay | No repeat |
