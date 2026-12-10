@@ -19,7 +19,7 @@ class NativeTraceOffTests(unittest.TestCase):
         top.write_bytes(n.profile.live_top((n.ROOT/n.profile.TOP).read_bytes()))
         exe=Path(tmp)/"sim"
         cmd=["iverilog","-g2012","-s","tb_nps1_native_route","-P",
-             f"tb_nps1_native_route.ENABLE={enable}","-o",str(exe),
+             f"tb_nps1_native_route.ENABLE={enable}","-P","tb_nps1_native_route.TRACE=0","-o",str(exe),
              *[str(top if s==n.profile.TOP else n.ROOT/s) for s in n.route.SOURCES],str(tb)]
         r=subprocess.run(cmd,capture_output=True,text=True,timeout=60)
         self.assertEqual(r.returncode,0,r.stdout+r.stderr)

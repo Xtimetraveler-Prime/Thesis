@@ -7,45 +7,43 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-10, America/Denver.  
-**Session mode:** Development — trace-off source preparation and focused tests committed; exact-head CI and owner replay pending. No native or physical run authorized by this increment.  
+**Session mode:** Development — distinct trace-off native route and kernel-only build candidates committed. New source CI and owner replay pending; no native results yet.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94.  
-**Inspected starting HEAD:** `bcf119ee25b4d51c7746d4821c7353f9174be388`; successful physical owner revision remains `03c87e9651f1d45544abdc383bea561ddc80db00`.  
-**Source profile revision:** `4fb169f2acbb013a0450474ac8c7cfecd4941fba`, followed by this checkpoint's synthetic test fixture correction (explicit APP_TRACE define). Previous physical-path functional revision `950708d087b853883f5a37961aec0ef675446975` remains unchanged.  
-**Current milestone:** M08.5.4 — physical Option A Track A baseline **ACCEPTED**, optimization work still active.  
-**Next gate:** verify focused trace-off C/RTL tests; integrate distinct offline trace-off route and native binding/package only after source parity. M08.5.5 (Track B) not yet begun.
+**Inspected starting HEAD:** `c002f03f4bd92694604ee3c7cc527ffe5dac0ae5`. Prior physical owner revision `03c87e9651f1d45544abdc383bea561ddc80db00`.  
+**New native candidate source:** `a8f4d844af44e3c728336923476d52efec7c7f55`, plus this checkpoint's testbench TRACE=0 parameter correction.  
+**Current milestone:** M08.5.4 — physical Option A Track A trace-on baseline accepted; trace-off optimization active.  
+**Next gate:** focused native-top source tests and exact-head CI, then one fresh offline route and one kernel-only native build. M08.5.5 not begun.
 
 ### Objective and completed work
 
-[Full1024 physical acceptance](../docs/M08_5_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_2026_12_10.md) is the canonical result. Actual original 98,157,748 B SHA 676f5c700463796ae91a84d9c0427f073849744e7eb1e2bdbdce6ab814aa2cb4, 134/134 ledger, 95 source identities, exact accepted nested native package and six DDR readbacks, one release, complete UART, zero RCU/lockup warnings, XSDB exit 0. Independent full integer recurrence verified all 1024 epochs, 10,240 counts and 1024 predictions. Raw monotonic service median 284.213368 ms, P95 284.521445 ms, mean 284.223113 ms, first-start to last-end span 291.045889502 s, throughput 3.5183455 images/s. Reported 27,648 commands and 128,712,704 AXI bytes. Same trace-enabled PL, compact capture, 8 lanes and 100 MHz accepted route. Earlier sampled full traces accepted (1 and 4 frames). No ground-truth accuracy, external bus measurement, trace-off performance, repeatability or twin speedup claim.
+[Trace-off native candidate](../docs/M08_5_4_TRACK_A_TRACE_OFF_NATIVE_2026_12_10.md) implements two distinct offline modes on the exact accepted scheduled Linux original. Route changes only TRACE and profile/geometry report strings, retains all protection, fixed fan and direct interface validation. Kernel rebuild changes only APP_TRACE and matching scheduled owner assertion; retains original config, DT (disabled), initramfs, BL33 if boot layout unchanged. New real native-top RTL tests and synthetic refusal tests committed. No bit/XSA, BL31 binding or physical launcher produced.
 
 ### Verification and acceptance
 
-New [trace-off source increment and residency audit](../docs/M08_5_4_TRACK_A_TRACE_OFF_SOURCE_2026_12_10.md) provides a separate staged header/top/scheduled owner and expected binding geometry. Original source chain intact. Trace-off reduces meaningful result payload but retains the same 256-byte page traffic, 27 commands and resident live banks; no performance or physical claim. New four-method focused test file covers source identity, actual paired C/HPM RTL with three synthetic frames per mode, opposite geometry, and five synthetic C-boundary result faults. **NOT RUN locally by assistant; GitHub CI pending; no trained physical or native verification.** First committed synthetic fixture lacked an APP_TRACE define, corrected in this checkpoint before claiming any pass.
-
 | Boundary | Revision / evidence | Actual status and scope | Outstanding work |
 | --- | --- | --- | --- |
-| Source / real RTL / CI | 950708d, [push M08](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48661037661/job/149561703148), [PR M08](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48661049066/job/149561744552) | 18/18 workflows PASS; both M08 suites 1012 PASS + one inherited skip, real Icarus 12.0, all ten focused methods pass | New source/RTL checks for changed configuration only |
-| Native build/route | [Accepted recovery package](../docs/M08_5_4_TRACK_A_POPULATION_RECOVERY_PHYSICAL_2026_12_10.md), [native route](../docs/M08_5_3_APPLICATION_NATIVE_ROUTE_2026_12_10.md) | Exact accepted 100 MHz routed bit, scheduled Linux, bound BL31/PMU/FSBL and corrected DT | New route/native evidence if trace geometry/binding changes |
-| Owner-local and physical | Owner revision 03c87e9, [actual original review](../docs/M08_5_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_2026_12_10.md) | Complete physical execution; independent acceptance, no inferred generic release | None for baseline; do not repeat |
-| Application / measurement | Same accepted original | Full 1024 readout parity, sampled full trace parity, one complete timing distribution, zero warnings | Trace-off baseline; matched timing scope/labels at M08.7 |
+| Prior trace-off C/RTL source | c002f03, [push](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48666211825/job/149579926879), [PR](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48666223769/job/149579967344) | 18/18 CI; each real RTL suite 1016 PASS + one inherited skip, all four focused tests PASS; owner reports local PASS | Do not repeat just to resume |
+| New native top / offline runner | a8f4d84 plus testbench correction in current checkpoint | New tests committed, not executed in assistant environment; exact-head CI pending | Verify four focused methods and actual CI logs |
+| Native / physical | [Accepted trace-on baseline](../docs/M08_5_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_2026_12_10.md) | Trace-on full1024 10,240 counts and 1024 predictions exact; median 284.213 ms, P95 284.521 ms; no new hardware measurement | New route and kernel original, exact review; then bit/XSA and firmware binding |
+| Application / measurement | [Trace-off source audit](../docs/M08_5_4_TRACK_A_TRACE_OFF_SOURCE_2026_12_10.md) | Fixed 125696 bytes/frame and 27 commands expected in both profiles; no inferred speedup | Trace-off physical timing and comparative scope later |
 
 ### Outstanding issues and do-not-repeat constraints
 
-- Preserve accepted original under `~/Thesis_Evidence/M08/m08_application_track_a_population_recovery_physical_WDCuTXIQ/`; successful package-specific guard SHA 95b144f4... is consumed. Previous full1024 timeout original/guard, no-launch two-NUL original and all earlier one-/four-image and Test4 receipts/guards remain immutable. Recovery launcher commands are now historical. No new owner run, native build, or guard deletion for this handoff.
-- Prior [timeout record](../docs/M08_5_4_TRACK_A_POPULATION_TIMEOUT_2026_12_10.md) was incomplete 501 records and five RCU stalls; successful run has all records and no warnings. Do not pool partial timings with accepted distribution. Final prelaunch empty; two-NUL tolerance not physically exercised on success.
-- Trace-capable bit still generates/decodes trace pages even though wire capture is compact. No proof of trace-off performance, matched speedup, optimized residency, independent traffic measurement, general allocation release or global drain. Keep frozen weights/input order and twin unchanged; TEST sealed; no retrain, merge or new branch without direction. Owner-local worktree not observable. Follow AGENTS and current exact-package/one-shot cold workflow for any later physical configuration.
+- Accepted original full1024 physical archive and consumed guard (95b144f4...) in `~/Thesis_Evidence/M08/m08_application_track_a_population_recovery_physical_WDCuTXIQ/` immutable. Preserve timeout and two-NUL refusal, earlier physical originals and guards; no old run/build replay. Retain new failed outputs if any.
+- Distinct native route requires independent raw timing/DRC/methodology/clock/PS init/HWH review before export. New kernel needs actual linked model arrays, timing/yield and layout review. No inherited image authority; no new BL31, protected FSBL compatibility or physical release yet. Source preparation uses exact original recovery Linux receipt (not the consumed physical timeout).
+- Keep twin, frozen model/inputs and TEST partition untouched, no retrain/merge, no new branch. No global drain or warm reuse claim; follow AGENTS and exact cold workflow.
 
 ### Next concrete development task
 
-**Goal:** finish source verification of the distinct trace-off profile, then implement distinct offline route and scheduled native Linux/secure-binding package integration. Keep M08.5.4 active.  
-**Relevant files:** [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [native route runner](../scripts/m08_application_native_route.py) and its Tcl, [population source](../scripts/m08_application_track_a_population.py), [scheduled recovery Linux builder](../scripts/m08_application_track_a_population_recovery_linux.py), `rtl/m08/m08_application_native_pspl_top.v`, `rtl/m08/m08_application_resident_scheduler.v`, `rtl/m08/m08_application_bulk_transport.v`, `kernel/m08_application_static_owner.c`, `kernel/m08_application_native.h`; inspect actual runtime/secure binding dependencies and relevant tests before edits.  
-**Sequence:** inspect exact current-head CI and focused test logs; owner replay below. Review and correct any failure without rerunning physical work. Source staging uses the accepted full1024 header and existing source hashes; actual original input invocation remains owner-local. Develop separate route Tcl/runner and native scheduled Linux/profile-specific TF-A binding/bit/XSA admission, with exact staged hashes and positive/negative tests. Do not use accepted trace-on route or BL31 binding as new authorization. Retain previous timing scope, protection and frame yield. No physical launch until exact separate package reviewed.  
-**Acceptance / stop:** actual source/RTL parity and protection checks pass with explicit profile, geometry, timing/traffic expectations and local verification commands; stop on mismatch, identify unresolved native/physical prerequisites. No inherited route or physical authority. If optimized residency changes are not justified, document why and scope them to a later control; do not conflate compact capture and trace-off. Formal matched twin comparison at M08.7 after auditing original timing boundaries, labels and protection differences.
+**Goal:** accept actual new native trace-off route and scheduled Linux build if they pass.  
+**Relevant files:** [runner](../scripts/m08_application_track_a_trace_off_native.py), [tests](../tests/test_m08_application_track_a_trace_off_native.py), [native record](../docs/M08_5_4_TRACK_A_TRACE_OFF_NATIVE_2026_12_10.md), old native route/export and recovery native scripts.  
+**Sequence:** review actual exact-head CI logs; owner runs new tests and offline commands below; inspect originals, ledger, source/overlay deltas, DCP and full route reports; compare generated PS init/HWH to accepted firmware inputs before deciding reuse; review linked ELF arrays, timing/yield, config and kernel layout. If accepted, implement exact new export and secure binding, only then package/one-shot physical candidate.  
+**Stop:** no bit/XSA or physical command yet. On any failure preserve new original and workspace, diagnose actual output; do not repeat successful native build merely due to review failure.
 
 ### Owner-local verification
 
-With board off, run only the new focused tests. No accepted native or physical test rerun:
+With board off, confirm branch and preserve work before pulling:
 
 ```bash
 cd ~/Git/Thesis
@@ -54,16 +52,16 @@ git branch --show-current
 git pull --ff-only origin agent/neuromorphic-accelerator-v1-m08-matched-experiments
 git log -1 --oneline
 cd Neuromorphic_Accelerator/v1
-command -v cc iverilog vvp
 export PYTHONDONTWRITEBYTECODE=1
-python3 -m unittest discover -s tests -p 'test_m08_application_track_a_trace_off.py' -v
+command -v cc iverilog vvp
+python3 -m unittest discover -s tests -p 'test_m08_application_track_a_trace_off_native.py' -v
 ```
 
-Confirm active branch before pulling; preserve dirty/diverged work. Expected (not observed): four methods OK, M08_TRACK_A_TRACE_MODES_NATIVE_RTL_PASS and M08_TRACK_A_LIVE_RESULT_REJECTION_PASS. Stop on failure; retain output. No owner native build or physical command outstanding.
+Expected four methods OK and M08_TRACK_A_TRACE_OFF_NATIVE_TOP_RTL_PASS, not observed at publication. After focused and exact-head CI pass, execute the two fresh offline commands in the [native record](../docs/M08_5_4_TRACK_A_TRACE_OFF_NATIVE_2026_12_10.md); preserve original archives and route workspace. No owner-local hardware test outstanding.
 
 ### References for resumption
 
-[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [accepted full1024 baseline](../docs/M08_5_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_2026_12_10.md), [four-frame full trace](../docs/M08_5_4_TRACK_A_POPULATION_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md), [stable continuation prompt](../development/templates/CONTINUATION_PROMPT.md). Prior checkpoint at 03c87e9 is retained in Git; no competing active handoff.
+[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [native trace-off candidate](../docs/M08_5_4_TRACK_A_TRACE_OFF_NATIVE_2026_12_10.md), [accepted full1024 baseline](../docs/M08_5_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Prior checkpoints preserved in Git; no competing active handoff.
 
 ## Accepted engineering foundations
 
