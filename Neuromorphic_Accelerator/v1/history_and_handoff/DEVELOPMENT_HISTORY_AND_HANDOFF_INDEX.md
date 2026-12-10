@@ -25,7 +25,7 @@ New [native runner](../scripts/m08_application_track_a_population_native.py) rep
 | --- | --- | --- |
 | One- and four-image physical | ACCEPTED | Preserve, do not repeat |
 | Full1024 inputs/native Linux | ACCEPTED offline | No rebuild |
-| New BL31/package | a976ecd source + four focused tests, CI pending at implementation | Owner build and archive review |
+| New BL31/package | a976ecd both M08 integration jobs PASS, 991 tests each (990 pass, one inherited skip); four focused tests PASS | Owner build and archive review |
 | Full1024 physical/timing | NOT RUN | Distinct exact launcher, actual compact readout/timing review |
 
 ### Constraints and next action
