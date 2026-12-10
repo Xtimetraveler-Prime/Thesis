@@ -62,7 +62,7 @@ The protected DDR-backed signed16 Test4 is accepted. The remaining M08.5 work ex
 | --- | --- | --- |
 | M08.5.1 | Shared PC numerical model and exact frozen twin reference semantics; host-current/event-indexed parity | Source CI PASS; original trained checkpoint comparison not separately confirmed |
 | M08.5.2 | General signed24 RTL reference plus exact workload-specialized neural profile; compare arithmetic, emitted spikes and state/readout; assess lane/pipeline candidates | Complete (source): general and specialized real RTL CI PASS, owner reports local PASS |
-| M08.5.3 | Performance-oriented memory hierarchy and scheduler; protected DDR transport, variable geometry, partial pages, live prior-tick spikes, validated current ingress and native integration | ACTIVE — scheduler, bulk, NPC1 and Python host owner-local PASS at prior boundaries; distinct NPS1 secure RTL/provider core CI PASS; new local replay, real platform/owner binding and native C backend/integration pending |
+| M08.5.3 | Performance-oriented memory hierarchy and scheduler; protected DDR transport, variable geometry, partial pages, live prior-tick spikes, validated current ingress and native integration | ACTIVE — prior NPS1/host/HPM owner-local PASS; native C runtime live RTL PASS, static owner/TF-A and native build candidate sources implemented; original Track A inputs and native Linux build pending before Vivado |
 | M08.5.4 | Physical Option A Track A; frozen model, per-tick and readout parity; support optimized residency where safe | Planned |
 | M08.5.5 | Physical Option A Track B; larger network, bounded allocation and frame reset, original matched validation population | Planned |
 
@@ -95,11 +95,12 @@ M08.5 and combined M08.6–7 remain the two broad parent acceptance gates. Sub-m
 | M08.5.3 bulk transport | Four synthetic frames, 104 ticks / 29,536 updates, 108 frame/tick commands, 27 negative cases plus default deny; real retained AXI + resident scheduler Icarus PASS; [technical record](docs/M08_5_3_BULK_APPLICATION_TRANSPORT_2026_12_09.md); owner-reported local PASS, no physical DDR claim |
 | M08.5.3 NPC1 HPM control | Three synthetic frames, 78 ticks / 28,444 updates, 81 commands, 15 negative cases plus default deny; real HPM + retained AXI Icarus PASS (push); [technical record](docs/M08_5_3_APPLICATION_HPM_CONTROL_2026_12_09.md); owner-reported local PASS; physical ownership/provider not established |
 | M08.5.3 host runtime | Actual Python host over HPM RTL, 3 synthetic frames, 78 ticks, 28,444 updates, 81 commands, 17 terminal faults; both RTL CI PASS; [technical record](docs/M08_5_3_APPLICATION_HOST_RUNTIME_2026_12_09.md); owner-reported local PASS; physical backend not established |
-| M08.5.3 NPS1 provider | Separate secure ARM/descriptor, portable C provider 3 layouts/55 negatives, changed HPM and host suites both RTL CI PASS; [technical record](docs/M08_5_3_APPLICATION_PROVIDER_2026_12_09.md); real platform binding and physical allocation not established |
+| M08.5.3 NPS1 provider | Separate secure ARM/descriptor, portable C provider 3 layouts/55 negatives, changed HPM and host suites both RTL CI PASS; [technical record](docs/M08_5_3_APPLICATION_PROVIDER_2026_12_09.md); owner-reported local PASS at prior boundary; corrected XMPU encoding in next increment; physical allocation not established |
+| M08.5.3 pre-Vivado native application | C host runtime real RTL PASS, 3 synthetic frames / 78 ticks / 28,444 updates, 18 terminal faults; static owner, TF-A service and offline native build candidate sources; [technical record](docs/M08_5_3_APPLICATION_PRE_VIVADO_2026_12_10.md); native Linux build, original input and final CI pending |
 
 Test4 originals must not be repeated. No physical MNIST, native optimized profile, measured DDR traffic, new native application synthesis/route, global drain proof or general safe warm reuse has been established for this accelerator. The general RTL is the baseline, not an optimized final implementation.
 
-**Next development action:** verify NPS1 provider and changed HPM/host suites locally and review exact CI; implement actual application-specific trusted platform/owner binding and bounded native C host backend, then prepare reviewed native integration. See [current handoff](history_and_handoff/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md#current-handoff).
+**Next development action:** replay new targeted tests, prepare frozen Track A input header, perform offline native Linux build and review original receipt; then Vivado integration and package-specific TF-A build/route review. See [current handoff](history_and_handoff/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md#current-handoff).
 
 ## 6. Documentation and working method
 

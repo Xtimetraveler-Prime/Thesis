@@ -6,76 +6,55 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 ## Current handoff
 
-**As of:** 2026-12-09, America/Denver.  
-**Session mode:** Development; NPS1 application-specific secure identity and portable C provider verified at source/RTL boundaries. Prior host runtime owner-reported local PASS; new provider and changed HPM/host regressions local pending.  
-**Repository:** `Xtimetraveler-Prime/Thesis`  
-**Project:** `Neuromorphic_Accelerator/v1/`  
-**Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95) open, draft, unmerged. Preserve earlier PRs #93/#94.  
-**Inspected HEAD / last functional revision:** `02f6a11c5fa19e2fda15a0ed63ecfc12de95006e` (parent of this checkpoint).  
-**Current milestone:** M08.5.3 — performance-oriented memory hierarchy and scheduler; NPS1 provider core and secure application RTL verified; real trusted platform binding, native C host backend and native integration outstanding.  
-**Next milestone:** M08.5.4 — physical Option A Track A, after M08.5.3 acceptance.
+**As of:** 2026-12-10 America/Denver.  
+**Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95) open/draft/unmerged. Preserve PRs #93/#94.  
+**Functional/source revision:** `7f8990214060edac27a7ebc13216fb2adbb2825a`. Initial increment `94672710f09d6f21c5731c9f69a97fcde98ee7fc`; offline Linux builder `b1c49ac1e0a3d47919e61e1ae74a330784f58e7e`; final dependency correction above.  
+**Current milestone:** M08.5.3, active. Consolidated pre-Vivado candidate sources implemented, native acceptance pending.  
+**Next milestone:** M08.5.4 physical Option A Track A only after M08.5.3 acceptance.
 
-### Objective and completed work
+### Completed / verification
 
-New [NPS1 secure endpoint](../rtl/m08/m08_application_secure_authority.v) replaces the previously shared signed16 authority instance ONLY in the application HPM top. Distinct ARM word, immutable secure descriptor (version, geometry, exact NAP1 size, static base, profile); legacy ARM rejected. [Portable C provider](../firmware/tfa2025_2/m08_application_provider.h) implements bounded CLAIM/ARM/LIVE, private reviewed package binding, independent platform/owner callback contract, PS/XMPU and descriptor checks, one-shot terminal retention. Proposed whole HP0 1 MiB reservation at 0x7fe00000; exact logical NAP1 window remains much smaller. Candidate is NOT a physical allocation. Actual platform callbacks and registered TF-A dispatch absent; no physical authority. Host/HPM tests updated because secure RTL changed. [Technical record](../docs/M08_5_3_APPLICATION_PROVIDER_2026_12_09.md) describes scope and prerequisites.
+- Owner reports prior NPS1 provider, HPM and Python host tests all passed locally Dec 10. Prior functional 02f6a11 and docs 0781767 both 18/18 CI PASS. Earlier scheduler and bulk owner-local PASS remain accepted.
+- [Technical record](../docs/M08_5_3_APPLICATION_PRE_VIVADO_2026_12_10.md): native C host runtime, static Linux owner, output-only PID1, disabled dedicated DT, NPS1 custom TF-A service and pinned source overlay generator, original Track A input admission and offline Linux builder. Corrected XMPU field 0x7fe00; old Test4 source unchanged.
+- [Initial push RTL job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48578617212/job/149265839237) 934 tests, one inherited skip; [offline builder revision push RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48579928204/job/149270562089) 936 tests, one inherited skip. Actual C live RTL: 3 synthetic frames/78 ticks/28,444 updates, 18 terminal faults, 56 provider negatives; merged DT and dispatch checks PASS. Initial four broad M07/M08 jobs failed missing dtc; corrected prerequisites. Intermediate M06 job exit 100 after test passes; final CI pending, not a full CI acceptance yet.
+- Native Linux, TF-A, original trained population, Vivado and physical application NOT RUN. No actual allocation, measured speed/traffic/energy or physical authority. Previous [Test4 physical acceptance](../docs/M08_5_TEST4_FULL_PHYSICAL_ACCEPTANCE_2026_12_02.md) remains distinct; do not repeat or alter consumed guard.
 
-### Verification and acceptance
-
-| Boundary | Revision / run / original reference | Actual status and scope | Outstanding work |
-| --- | --- | --- | --- |
-| M08.5.2 | `5522cbcc1c718ef4d02488d0f1d98ffaf286a692` | 18/18 CI PASS, owner reported local PASS | Original trained model/pixels remain unconfirmed |
-| Resident scheduler | `ea66d6be5e4e1117e11dc33b1f85b2fdae53687e`; docs `dc218a0a73392cc81b2a6eb1bc62b197330f7470` | Both 18/18 CI PASS; owner-reported local PASS; 312 ticks, 113,776 updates, 58 negatives | Native RAM mapping not verified |
-| Bulk transport | `0f44cade53315a9177469e69616d9d3b8b8c1482`; docs `b36084708923d4ac3883c75eb900bc04b2fe8a9e` | Both 18/18 CI PASS; owner-reported local PASS; four synthetic frames, 104 ticks, 29,536 updates, 27 negatives plus default deny | Native and physical not run |
-| NPC1 HPM | `87ed5774cd985f3ba6e0da228f9d149f08e67804`; docs `82f693b92599a370b7ad94baf2c61721e8bad322` | Both 18/18 CI PASS; owner-reported local PASS at prior secure interface; new secure endpoint regression CI PASS | Native/provider not established |
-| Host runtime | `37b04403b25adece57f5348574ff78b2aed33a1f`; docs `dc18b77ff13b5e100c541c534b244f4993ead14f` | Both 18/18 CI PASS; owner-reported local PASS; new secure endpoint co-simulation CI PASS | Actual backend/provider and trained model pending |
-| NPS1 provider and changed RTL | `02f6a11c5fa19e2fda15a0ed63ecfc12de95006e`, [push job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48468302426/job/148885844288), [PR job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48468312391/job/148885877628) | Both logs inspected: C provider 3 layouts/55 negatives, isolation PASS, updated HPM 3 tests and host 4 tests PASS; both 927 tests (926 pass, one inherited cross-toolchain skip) | Platform witnesses simulated; real registered provider/owner and local replay pending |
-| GitHub Actions | Provider functional revision above | 17/18 workflows completed successfully; 1 not yet confirmed successful | Check remaining CI and docs-head status |
-| Owner-local | New provider and changed HPM/host tests | PENDING; prior host reported PASS, no raw logs supplied | Run targeted tests below |
-| Native build/route | [Accepted Test4 native](../docs/M08_5_TEST4_FULL_PHYSICAL_AUTHORIZATION_2026_12_02.md) | Accepted signed16 package only | New application native build NOT RUN |
-| Physical hardware | [Test4 acceptance](../docs/M08_5_TEST4_FULL_PHYSICAL_ACCEPTANCE_2026_12_02.md), owner revision `3aeead9e7f5a1ca0bb75a56ea39e73e33fb03afc` | ACCEPTED — protected single-use DDR workload, 75 commands, 25 captures, 512 checks (128 host input, 384 PL neural), 63,744 sentinel bytes | No physical application or new image authority |
-| Application / measurement | [Comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) | Synthetic parity only; no original population accuracy, measured speed, physical DDR traffic, resources or energy | M08.7 |
-
-### Outstanding issues and do-not-repeat constraints
-
-- Original frozen trained model/pinned population remain unconfirmed; no retraining, regeneration, official TEST or frozen twin edits. Track B synthetic geometry is not trained Track B.
-- NPS1 C provider is not linked or registered in TF-A. Candidate FID must be checked against actual dispatch. Boot/image/owner identity, PMU lifetime and real exact allocation callbacks mandatory; no stub success or inherited Test4 authorization. Candidate full-granule reservation needs DT/native owner and overlap/other-master/DP/route audit. Descriptor is configuration identity, not cryptographic attestation. No physical cache-maintenance, allocation/ownership, observed HP cut or global drain proof. No release/free/rearm.
-- General signed24 path remains separate. Native memory mapping/timing/lane selection unverified; fixed 256B transfers not yet packed or measured on board.
-- Preserve original Test4 and consumed guard. Do not repeat Tests 1–4 or rebuild accepted Test4 solely to resume. Follow [AGENTS.md](../AGENTS.md) for new reviewed package and bounded cold supervised one-shot workflow. No merge or branch change.
-
-### Next concrete development task
-
-**Goal:** implement actual application-specific platform/owner binding and bounded native C host backend against NPS1/NPC1/NAP1; source verification before native build.
-
-**Relevant files:** [provider](../firmware/tfa2025_2/m08_application_provider.h), [NPS1 RTL](../rtl/m08/m08_application_secure_authority.v), [HPM wrapper](../rtl/m08/m08_application_hpm_control.v), [Python runtime](../src/neuromorphic_accelerator_v1/m08_application_host.py), [previous static owner](../kernel/m08_m085_full_static_owner.c), [Linux backend](../kernel/m08_m085_full_linux_backend.h), [previous platform provider](../firmware/tfa2025_2/m085_test3_platform.h), [technical record](../docs/M08_5_3_APPLICATION_PROVIDER_2026_12_09.md).
-
-**Implementation/verification sequence:** verify exact CI and owner local targeted tests. Inspect pinned native TF-A dispatch/boot/PMU and kernel source/build scripts; implement distinct application profile with mandatory private expected package/route/owner binding, reviewed secure dispatch, lifetime continuity and independent exact whole-granule reserved allocation. Define static Linux owner and real coherent DMA synchronization, no arbitrary MMIO/pointer or runtime reconfiguration, terminal retained state. Implement native C host inference against verified Python semantics, real prior hidden spikes, complete token/counter checks, source differential tests and actual RTL co-simulation. If needed divide into coherent source increments, not a claim of completed native integration. Review native memory overlap, route, startup, timing/DRC, actual ownership before physical release. Do not link the old Test4 provider into a new image without distinct application checks. No new board attempt.
-
-**Acceptance / stop condition:** no advancement on failed local/source checks. Actual platform callbacks and native host path must be implemented and verified; no fabricated physical identity, allocation or authority. Native and physical gates remain separate.
-
-### Owner-local verification
-
-Linux VS Code, real `cc`, `iverilog`, `vvp` required. Repeat HPM and host suites only because the underlying secure interface changed.
+### Owner-local verification before Vivado
 
 ```bash
 cd ~/Git/Thesis
 git status --short
 git branch --show-current
-# Confirm active branch and no conflicting local work before pulling:
 git pull --ff-only origin agent/neuromorphic-accelerator-v1-m08-matched-experiments
-git log -2 --oneline
+git log -4 --oneline
 cd Neuromorphic_Accelerator/v1
 export PYTHONDONTWRITEBYTECODE=1
-command -v cc && command -v iverilog && command -v vvp
+command -v cc && command -v iverilog && command -v vvp && command -v dtc && command -v fdtoverlay && command -v fdtput
+python3 -m unittest discover -s tests -p 'test_m08_application_native*.py' -v
+python3 -m unittest discover -s tests -p 'test_m08_application_platform.py' -v
 python3 -m unittest discover -s tests -p 'test_m08_application_provider.py' -v
-python3 -m unittest discover -s tests -p 'test_m08_application_hpm_control.py' -v
-python3 -m unittest discover -s tests -p 'test_m08_application_host.py' -v
 ```
 
-Expected 2, 3, 4 tests respectively, all OK. Provider markers `M08_APPLICATION_PROVIDER_PASS layouts=3 negatives=55`, `M08_APPLICATION_PROVIDER_ISOLATION_PASS`; changed HPM and host usual PASS markers. Stop on failure, preserve output. No Vivado or board commands.
+Expected 6, 3, 2 tests respectively. Stop on failure. Original frozen inputs only, no retrain or substitute synthetic images.
 
-### References for resumption
+```bash
+cd ~/Git/Thesis
+source .venv-p08/bin/activate
+cd Neuromorphic_Accelerator/v1
+WORK=$(mktemp -d "$HOME/Thesis_Evidence/M08/m08_application_inputs_XXXXXX")
+python3 scripts/m08_application_prepare_inputs.py track-a \
+ --checkpoint ../../Loihi_Digital_Twin/v3/artifacts/p06_a3_candidate_seed20261013 \
+ --pixels "$HOME/Thesis_Evidence/p08_a3_2_stage1024_20261019T003150Z/p07_a4_pixels_raw.bin" \
+ --out "$WORK/workload" --lanes 8 --trace --first 0 --frames 1
+OUT=$(mktemp -d "$HOME/Thesis_Evidence/M08/m08_application_linux_XXXXXX")
+python3 scripts/m08_application_build_linux.py --workload "$WORK/workload" --out "$OUT"
+```
 
-[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [technical record](../docs/M08_5_3_APPLICATION_PROVIDER_2026_12_09.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md), [stable continuation prompt](../development/templates/CONTINUATION_PROMPT.md). Prior host checkpoint at `dc18b77ff13b5e100c541c534b244f4993ead14f`; preserve stable historical navigation below.
+8 lanes and trace-on one-image candidate, not a measured optimal design. Original path may need locating exact matching artifact if missing; no regeneration. Preserve/upload `$OUT/original_application_linux_build.tar.gz` even on failure. Builder requires pinned local vendor workspace and accepted console original plus cross toolchain. Expected M08_APPLICATION_LINUX_BUILD_ONLY_PASS; inspect actual receipt before claiming native success. No board access.
+
+### Next development task / stop conditions
+
+Review final CI and owner tests and offline Linux receipt. Proceed to Vivado block design/native route and timing only after acceptance. Final DT console route, actual generated PS init/FSBL/PMU/bitstream and package-specific TF-A binding/build/link/map require new native artifacts. Never reuse Test4 physical authorization. Source stage alone does not prove allocator, physical protection or cryptographic attestation; trust boundary includes reviewed static kernel and supervised loader. No physical release/retry/reset/free, no golden spikes, no frozen model edits, no branch merge. Follow [AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md).
 
 ## Accepted engineering foundations
 

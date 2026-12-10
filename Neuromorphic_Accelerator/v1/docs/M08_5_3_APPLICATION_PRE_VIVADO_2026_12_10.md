@@ -90,10 +90,14 @@ Actual compiled C runtime tested via existing live HPM RTL RPC, independent
 frozen oracle and byte-for-byte NAP1 input pages. Fault injection against
 actual C state machine; boot SHA256 against hashlib; generated package
 binding and actual dtc compilation of disabled overlay; source integration
-checks. CI results to be recorded. The platform source and actual vendor
+checks. Initial 9467271 RTL push and PR workflows passed; inspected push log 149265839237 reports 934 tests (933 pass, one inherited skip). Later b1c49ac push RTL job 149270562089 reports 936 tests (935 pass, one inherited skip), including the new merged-DT and dispatch checks. C live RTL: 3 frames/78 ticks/28,444 updates, 18 terminal faults, 56 provider negatives, 13 boot hash vectors/6 mutations. Initial four broad M07/M08 workflow failures were missing dtc; dependencies corrected in b1c49ac and 7f89902. Intermediate M06 job failed with exit 100 after passing tests. Final 7f89902 CI pending at checkpoint. The platform source and actual vendor
 source transformations are not native build evidence. Need real pinned
 Linux/TF-A build/link/map validation, exact complete merged DT and memory
 overlap audit, original trained input preparation, new Vivado block design
 and route/clock/master/HP0 observer/DRC/timing review, and final new
 package/one-shot physical gate. No old Test4 replay. User requested stop
 before Vivado. No generic physical authorization or M08.5.3 closure.
+
+## Offline native Linux build
+
+`m08_application_build_linux.py` clones the pinned local vendor source from the accepted archive workspace, checks exact accepted console config and source blobs, builds Image/static owner/PID1/BL33, replays objcopy, validates the disabled merged DT and memory ranges, archives receipt with checksums even on failure. Native build has NOT been run here. Final board DT, console/clock/route and TF-A payload binding depend on Vivado results. No live DT overlay or board access. Owner-local commands in current handoff.
