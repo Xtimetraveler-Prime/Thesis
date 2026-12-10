@@ -25,7 +25,8 @@ PASS="M08_NPS1_OFFLINE_PACKAGE_PREFLIGHT_ONLY"
 SELF="scripts/m08_application_native_pack.py"
 TEST="tests/test_m08_application_native_pack.py"
 INPUTS=tuple(dict.fromkeys((*native.INPUTS,SELF,TEST,
-    "scripts/m08_m085_test4_full_physical.py","scripts/m08_m085_startup_physical_session.py")))
+    "scripts/m08_m085_test4_full_physical.py","scripts/m08_m085_startup_physical_session.py",
+    "scripts/m08_application_uart_review.py")))
 NAMES={"pmufw.elf":"pmufw.elf","fsbl.elf":"fsbl.elf",
        "bl31_load0.bin":"bl31_load0.bin","bl31_load1.bin":"bl31_load1.bin",
        "bl33_load0.bin":"bl33.bin","linux_Image.bin":"linux_Image_padded.bin",
