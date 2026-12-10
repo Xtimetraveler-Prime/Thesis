@@ -1,5 +1,6 @@
 """No-board tests for exact package gate, transport, attempt and readbacks."""
 import hashlib
+import json
 from pathlib import Path
 import struct
 import sys
@@ -62,6 +63,71 @@ class PhysicalTests(unittest.TestCase):
             first=p.reserve(base,out,"rev")
             with self.assertRaises(FileExistsError):p.reserve(base,out,"rev")
             self.assertEqual((base/p.ATTEMPT).read_bytes(),first)
+
+    def test_uart_preflight_before_reservation(self):
+        self.assertEqual(p.UART_DEVICE,Path("/dev/ttyUSB1"))
+        with patch.object(p,"UART_BY_ID",Path("/dev/null")),patch.object(p.host,"require_users") as users:
+            self.assertEqual(p.uart_preflight(Path("/dev/null")),Path("/dev/null"))
+            users.assert_called_once_with(Path("/dev/null"),set())
+            with self.assertRaises(ValueError):p.uart_preflight(Path("/dev/zero"))
+            with self.assertRaises(FileNotFoundError):p.uart_preflight(Path("/missing-kv260-uart"))
+            self.assertEqual(users.call_count,1)
+
+    def test_recovery_guard_is_distinct_and_single_use(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base=Path(tmp);out=base/"first"
+            first=p.reserve(base,out,"rev")
+            recovery={"prior_archive_sha256":"example"}
+            second=p.reserve(base,base/"next","rev",recovery=recovery)
+            self.assertEqual((base/p.ATTEMPT).read_bytes(),first)
+            self.assertEqual(json.loads(second)["prelaunch_recovery"],recovery)
+            with self.assertRaises(FileExistsError):p.reserve(base,base/"third","rev",recovery=recovery)
+            with self.assertRaises(FileExistsError):p.reserve(base,base/"third","rev")
+
+    def test_recovery_accepts_only_exact_no_launch_receipt(self):
+        d,m,pins=fixture()
+        raw=b"original pack fixture";d["manifest.json"]=b"manifest";d[p.q.BIT]=b"bit"
+        pins.update(PACK_SHA=p.q.sha(raw),PACK_BYTES=len(raw))
+        enc=lambda v:(json.dumps(v,indent=2)+"\n").encode()
+        with patch.multiple(p,**pins),patch.object(p.q,"git_bytes",side_effect=lambda rev,n:n.encode()):
+            prior=Path("/evidence")/p.PRIOR_SESSION
+            rev="fixture-revision"
+            guard=enc({"pack_sha256":p.PACK_SHA,"runner_sha256":p.TRANSPORT_RUNNER_SHA,
+                "owner_revision":rev,"session":str(prior),"operator_approved_cold_nps1":True})
+            host={"status":"INCOMPLETE_OR_FAILED","xsdb_started":False,"xsdb_exit_code":None,
+                "arm_enabled":False,"physical_release":False,"pack_sha256":p.PACK_SHA,
+                "runner_sha256":p.TRANSPORT_RUNNER_SHA,"manifest_sha256":p.MANIFEST_SHA,
+                "debugger_staging_bytes":5477020,"cold_nps1_operator_approved":True,
+                "allocation_release_authorized":False,
+                "error":"[Errno 2] No such file or directory: '/ttyUSB1'"}
+            result={"status":"INCOMPLETE_OR_FAILED","host_complete":False,
+                "physical_ddr_verified":False,"arm_observed":None,"attempt_reserved":True,
+                "physical_acceptance":False,"allocation_release_authorized":False,
+                "error":"host incomplete or failed; preserve original evidence"}
+            runner,values,tm=p.transport(d,m)
+            records={"owner_revision.txt":(rev+"\n").encode(),"attempt.json":guard,
+                "host_session_result.json":enc(host),"application_session_result.json":enc(result),
+                "manifest.json":d["manifest.json"],"transport_manifest.json":enc(tm),
+                "original_"+p.q.RUNNER:d[p.q.RUNNER],p.q.RUNNER:runner,
+                "definitions_only.tcl":runner+b'\nputs "M085_QUALIFIED_TCL_SYNTAX_PASS"\n',
+                "tcl_syntax_stdout.txt":b"M085_QUALIFIED_TCL_SYNTAX_PASS\n","tcl_syntax_stderr.txt":b"",
+                "bound_linux.dtb":d["payloads/linux.dtb"],"verified_bundle/"+p.q.BIT:d[p.q.BIT],
+                "accepted_original_application_native_pack.tar.gz":raw}
+            records.update({"verified_bundle/payloads/"+n:v for n,v in values.items()})
+            records.update({"inputs/"+n:n.encode() for n in (*p.pack.INPUTS,p.SELF,p.TEST)})
+            self.assertEqual(p.no_launch_receipt(records,guard,prior,d,m),rev)
+            for n,v in (("xsdb_started",True),("xsdb_exit_code",0),("error","different failure"),
+                        ("exclusive_uart",True),("arm_enabled",True)):
+                bad=dict(records);bad["host_session_result.json"]=enc(dict(host,**{n:v}))
+                with self.subTest(field=n),self.assertRaises(ValueError):
+                    p.no_launch_receipt(bad,guard,prior,d,m)
+            for n in ("uart.log","xsdb.log","stage_before.bin","ddr_readbacks/linux.dtb"):
+                with self.subTest(extra=n),self.assertRaises(ValueError):
+                    p.no_launch_receipt(dict(records,**{n:b""}),guard,prior,d,m)
+            for n in ("inputs/"+p.SELF,"verified_bundle/"+p.q.BIT,"transport_manifest.json"):
+                bad=dict(records);bad[n]+=b"x"
+                with self.assertRaises(ValueError):p.no_launch_receipt(bad,guard,prior,d,m)
+            with self.assertRaises(ValueError):p.no_launch_receipt(records,guard+b" ",prior,d,m)
 
     def test_exact_readbacks_and_stage(self):
         d,m,pins=fixture()
