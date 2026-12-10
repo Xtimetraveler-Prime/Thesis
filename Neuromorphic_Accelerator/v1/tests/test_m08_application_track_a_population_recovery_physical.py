@@ -1,6 +1,7 @@
 """Full1024 physical launcher regression; all target operations mocked."""
 from contextlib import contextmanager
 import json
+import io
 from pathlib import Path
 import sys
 import tempfile
@@ -84,6 +85,36 @@ class RecoveryPhysicalTests(unittest.TestCase):
             for n in (p.physical.ATTEMPT,p.physical.RECOVERY_ATTEMPT,p.physical.NUL_ATTEMPT,p.prior.ATTEMPT,p.native.previous.prior_physical.ATTEMPT):
                 self.assertEqual((base/n).read_bytes(),n.encode())
 
+    def test_bounded_initial_nul_and_second_quiet_window(self):
+        # Drive the actual bounded-window loop with a deterministic clock.
+        # Every byte is retained even on refusal.
+        cases=(([],b"",0),([b"\0"],b"",1),([b"\0\0"],b"",2),
+               ([b"\0",b"\0"],b"",2),([b"\0\0\0"],b"",None),
+               ([b"\0",b"\0",b"\0"],b"",None),([b"\0A"],b"",None),
+               ([b"boot"],b"",None),([b"\0\0"],b"\0",None),([],b"boot",None))
+        for first,second,expected in cases:
+            with self.subTest(first=first,second=second):
+                clock=[0.0];pending=list(first);late=[second]
+                log=io.BytesIO()
+                def capture(fd,stream,timeout):
+                    data=(pending.pop(0) if pending else b"") if clock[0]<2 else (late.pop(0) if late else b"")
+                    clock[0]+=timeout
+                    stream.write(data)
+                    return len(data)
+                with patch.object(p.time,"monotonic",side_effect=lambda:clock[0]), \
+                     patch.object(p.host,"capture",side_effect=capture):
+                    if expected is None:
+                        with self.assertRaises(RuntimeError):p.recovery_quiet_preflight(123,log)
+                    else:
+                        self.assertEqual(p.recovery_quiet_preflight(123,log),expected)
+                        self.assertGreaterEqual(clock[0],4)
+                self.assertEqual(log.getvalue(),b"".join(first)+(second if not late else b""))
+
+    def test_uart_disconnect_refuses(self):
+        with patch.object(p.host,"capture",side_effect=RuntimeError("UART disconnected or EOF")):
+            with self.assertRaisesRegex(RuntimeError,"UART disconnected"):
+                p.recovery_quiet_preflight(123,io.BytesIO())
+
     def test_uart_refusal_before_reservation_and_launch(self):
         @contextmanager
         def uart(path):
@@ -96,7 +127,7 @@ class RecoveryPhysicalTests(unittest.TestCase):
             with patch.object(p.shutil,"which",return_value=p.physical.XSDB_PATH), \
                  patch.object(p.Path,"resolve",lambda self,**kw:self), \
                  patch.object(p.host,"exclusive_uart",uart), \
-                 patch.object(p.physical,"nul_quiet_preflight",side_effect=refuse), \
+                 patch.object(p,"recovery_quiet_preflight",side_effect=refuse), \
                  patch.object(p.host,"launch_terminal") as launch:
                 def reserve():self.fail("attempt consumed before quiet check")
                 self.assertEqual(p.run_host(session,Path("/dev/ttyUSB1"),reserve),1)
