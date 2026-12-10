@@ -79,3 +79,28 @@ python3 scripts/m08_application_physical.py --run-nps1 --approve-cold-nps1 --rec
 ```
 
 Power off after either result. Preserve both archives and guards; upload new physical archive even on failure or terminal refusal if no archive. Do not repeat automatically. M08.5.4 remains active; no physical inference observed yet.
+
+## Second prelaunch refusal: actual original review and isolated-NUL settling correction
+
+Actual uploaded owner archive `m08_application_physical_s2vYxm7W/original_application_physical.tar.gz`, 47,185,046 B, SHA256 `2f24e10e38959b22f5509fba389a53242b9c540cec2b0ef7460471857e33e115`, owner revision `11c6764f7f7a1b3e38779b7ce0338d18ad850cdd`. 103 safe unique members; 93/93 ledger (SHA 3e013bce749f39a9b38b5ac23d7ab494fc39b410e4dc27a5beb1c61cef296e91). Nested first original 23,599,765 B SHA 551b000d967544ed0a1c1fe695d3748452a4a364c247b42f2b698801b1eb820e, 89/89 ledger; original native pack 87/87 and exact previously accepted SHA. All 65 common archived sources match across both failed receipts and original pack. The two changed launcher/test Git blobs independently matched at owner revision (784cd35c23c54091b461e12b629dc2aceb557e28 and cbf5cdbcee518f43eff190fc63f353b50125b17c). All verified-bundle bytes identical across failed attempts; same accepted transport runner SHA, no native payload changes. First guard SHA 57fe85d2b491094dc69928b8a0166e0db1e74b89fc81304caec3fd99f4828095; second d277e7dd1912d24235e72b38bbf65141682ced9c0e934cba6382fbc22c997fd4.
+
+Actual second host opened /dev/ttyUSB1 exclusively, capture PID 421238, then failed with “Unexpected prelaunch UART bytes; retained without truncation; no XSDB launch”. UART raw exactly one byte 00 (SHA 6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d), XSDB log empty, xsdb_started false, exit null, no DDR or staging records, no release or numerical result. Actual shared host rejects ANY bytes during two-second quiet check. A single NUL is compatible with startup noise/break but does not prove its electrical cause or J20 position; actual boot-mode reads were never reached. First failure likewise before any XSDB. Neither run establishes physical inference or boot-mode failure.
+
+New source revision `f8cac88c72791b4c4152f6b76d546129a4f4330f` adds application-only `--recover-uart-nul`, pins exact reviewed second archive including nested first and requires both original guard bytes. No old guard deletion. Separate one-use guard reserved atomically (fsync) after exclusive UART two-window check and before XSDB invocation. First two-second window permits only empty or one isolated NUL; full additional two-second window must be silent; any other bytes, repeat NUL, disconnect or ownership failure stops. Raw prelaunch bytes saved separately as prelaunch_uart.bin; boot uart.log begins empty (actual loader requires this). Shared UART locking, PTY, child and capture primitives unchanged; original exact Tcl still reads BOOT_MODE_USER and BOOT_MODE_POR and requires both zero before first target write. No relaxation of boot mode, PMU/FSBL, PL_DONE, staging/readback, release or numerical gate. No native rebuild. Preserve actual prelaunch failures; no automatic repeat even if third guard was not reserved. Explicit cold approval required, check J20/JTAG mode unpowered, actual cooling and exclusive UART. New tests (11 total in focused file) cover allowed NUL/silence, rejected boot text/repeat/second-window bytes, refusal before reservation/launch, distinct guard and wrong archive. CI pending at implementation; native board still NOT RUN.
+
+**Superseding owner procedure:** with board off, pull same branch and run focused tests. Connect J20 and verify JTAG boot configuration while unpowered. Close other serial/XSDB tools. Source Vivado 2025.2, cold power on, verify cooling, run once:
+
+```bash
+cd ~/Git/Thesis
+git pull --ff-only origin agent/neuromorphic-accelerator-v1-m08-matched-experiments
+cd Neuromorphic_Accelerator/v1
+export PYTHONDONTWRITEBYTECODE=1
+python3 -m unittest discover -s tests -p 'test_m08_application_physical.py' -v
+source "$HOME/Vivado/2025.2/Vivado/settings64.sh"
+ls -l /dev/ttyUSB1 /dev/serial/by-id/usb-Xilinx_ML_Carrier_Card_XFL1RK5M5ILQ-if01-port0
+BASE="$HOME/Thesis_Evidence/M08"
+OUT="$(mktemp -d "$BASE/m08_application_physical_XXXXXXXX")"
+python3 scripts/m08_application_physical.py --run-nps1 --approve-cold-nps1 --recover-uart-nul --out "$OUT" --uart /dev/ttyUSB1
+```
+
+Stop on test/preflight failure. Power off promptly after any outcome; upload new original physical archive or terminal refusal; preserve both earlier originals/guards. M08.5.4 active, physical inference still not observed. No population or performance claims.
