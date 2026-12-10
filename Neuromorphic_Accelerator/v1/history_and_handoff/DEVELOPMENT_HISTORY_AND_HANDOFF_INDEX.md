@@ -7,32 +7,32 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-10, America/Denver.  
-**Session mode:** Source development; offline export candidate implemented; owner-native validation pending. No physical launch.  
+**Session mode:** Development resumed; exact-revision source CI verified, native export blocked on owner-local originals and Vivado. No physical launch.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), verified open/draft/unmerged; preserve #93/#94.  
-**Inspected starting HEAD:** `21160ba4f19325e164befe674f79599a78bd5b93`  
+**Inspected starting HEAD:** `a632e6a3fe8efbe479edb2a6fa5cdf88526d7405` (documentation checkpoint)  
 **Last functional revision / pre-handoff HEAD:** `c783dd2ddc985619c9daefd3b34095c8eb815160`  
 **Current milestone:** M08.5.3 active — one-image Track A native Linux/route accepted; offline exact export source implemented, native export and package integration pending.  
 **Next milestone:** M08.5.4 physical Option A Track A only after exact new package gate.
 
 ### Objective and completed work
 
-Implemented a distinct [NPS1 exact-checkpoint offline export candidate](../docs/M08_5_3_APPLICATION_NATIVE_EXPORT_2026_12_10.md) with runner, Tcl and source validation tests. It requires the original accepted route and Linux archives, owner-local DCP and archived project pins, copies the project, checks relocation and native route reports, then exports bitstream and fixed XSA with embedded-bit and accepted HWH checks. No new synthesis/implementation, firmware or board action was run. Existing source and frozen models untouched.
+Implemented a distinct [NPS1 exact-checkpoint offline export candidate](../docs/M08_5_3_APPLICATION_NATIVE_EXPORT_2026_12_10.md) with runner, Tcl and source validation tests. It requires the original accepted route and Linux archives, owner-local DCP and archived project pins, copies the project, checks relocation and native route reports, then exports bitstream and fixed XSA with embedded-bit and accepted HWH checks. No new synthesis/implementation, firmware or board action was run. Existing source and frozen models untouched. Subsequent review independently confirmed all four export source tests and exact functional/checkpoint CI; see [technical verification record](../docs/M08_5_3_APPLICATION_NATIVE_EXPORT_2026_12_10.md#exact-revision-ci-verification--2026-12-10). No functional edit in this review.
 
 ### Verification and acceptance
 
 | Boundary | Revision / reference | Actual status | Outstanding work |
 | --- | --- | --- | --- |
-| Source | c783dd2, [targeted tests](../tests/test_m08_application_native_export.py) | Four source tests implemented, NOT RUN in assistant sandbox (no checkout) | Exact-head CI / owner local |
-| Actual RTL | 00996ee, [push job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48583575680/job/149283673797), [PR job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48583593485/job/149283745313) | Both 940 tests, 939 pass, one inherited skip; unchanged RTL | No new RTL rerun required for export |
-| GitHub Actions | 21160ba | 18/18 PASS (9 push, 9 PR); c783dd2 in progress at inspection ([push](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48624583507), [PR](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48624600286)) | Check actual final conclusions and targeted test logs |
+| Source | c783dd2, [targeted tests](../tests/test_m08_application_native_export.py) | Four source tests PASS in actual push and PR CI at both functional and inspected documentation revisions | Owner-local targeted replay |
+| Actual RTL | a632e6a, [push job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48624845655/job/149432654617), [PR job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48624862361/job/149432714919) | Both 944 M08 tests, 943 PASS, one inherited cross-assembler skip; Icarus 12.0, unchanged RTL | No new RTL rerun required for export |
+| GitHub Actions | c783dd2 and a632e6a | Both 18/18 PASS (9 push, 9 PR); targeted logs independently verified | Later documentation-only CI not yet assessed; no functional changes |
 | Owner-local | [Native route record](../docs/M08_5_3_APPLICATION_NATIVE_ROUTE_2026_12_10.md) | Prior scheduler/bulk/NPC1/Python/NPS1 owner-reported PASS; new local export NOT RUN | Run targeted tests and offline export |
 | Native Linux / FPGA | [Accepted originals](../docs/M08_5_3_APPLICATION_NATIVE_ROUTE_2026_12_10.md) | ACCEPTED offline Linux; 100 MHz native route +1.219/+0.015 ns, zero DRC/methodology; DCP itself not uploaded | Exact local DCP and project verification; native export pending |
 | Physical / measurement | [Original Test4](../docs/M08_5_TEST4_FULL_PHYSICAL_ACCEPTANCE_2026_12_02.md) | Accepted separate signed16 fixture only. NPS1 physical NOT RUN; no new application measurements | Exact package and later one-shot gate |
 
 ### Outstanding issues and do-not-repeat constraints
 
-- DCP and original project bytes owner-local; XPR historical hash unavailable. New export tests use synthetic files, not Vivado. Project relocation, XSA export compatibility and byte-identical embedded bit/HWH must be observed natively; a mismatch is a stop, not permission to weaken identity checks or reroute.
+- No owner-local export receipt, original route/Linux archives, DCP/project or Vivado executable available in this session. If export already performed, supply its existing original archive rather than repeat. DCP and original project bytes owner-local; XPR historical hash unavailable. New export tests use synthetic files, not Vivado. Project relocation, XSA export compatibility and byte-identical embedded bit/HWH must be observed natively; a mismatch is a stop, not permission to weaken identity checks or reroute.
 - Reuse original accepted Linux and 100 MHz route; no repeat Test4 or change to consumed guard. No change to frozen models or official TEST, no merge or physical release. New PS initialization/FSBL, final DT/console, TF-A/PMU, payload binding and protection/lifetime review still required.
 - Route warnings and small positive hold margin are accepted within their original offline scope; see native record. No new physical master, ownership, drain, cooling or parity proof.
 
@@ -40,16 +40,16 @@ Implemented a distinct [NPS1 exact-checkpoint offline export candidate](../docs/
 
 **Goal:** obtain and review the exact offline bitstream/XSA export receipt, then integrate application-specific native boot/package sources.  
 **Relevant files:** [export runner](../scripts/m08_application_native_export.py), [export Tcl](../scripts/m08_application_native_export.tcl), [application native staging](../scripts/m08_application_stage_native.py), [package input binding](../scripts/m08_application_prepare_inputs.py), [NPS1 service](../firmware/tfa2025_2/m08_application_custom_svc.c), [static Linux owner](../kernel/m08_application_static_owner.c).  
-**Sequence:** verify CI and run targeted owner source tests, perform offline export once on a copied exact route; review original archive, actual bit/XSA/PS handoff and ledger. Then build new PS initialization/FSBL, final DT and application TF-A/PMU and bind exact accepted Linux/payloads; review memory overlap, XMPU/master route and startup. No Test4 package reuse or hardware launch solely from export marker.  
+**Sequence:** exact functional and inspected checkpoint CI verified; run targeted owner source tests if not already done, perform offline export once on a copied exact route; review original archive, actual bit/XSA/PS handoff and ledger. Then build new PS initialization/FSBL, final DT and application TF-A/PMU and bind exact accepted Linux/payloads; review memory overlap, XMPU/master route and startup. No Test4 package reuse or hardware launch solely from export marker.  
 **Acceptance / stop:** export marker is review-only; stop and retain any mismatch/failure receipt. Do not reroute or regenerate accepted Linux solely to recover export. Full M08.5.3 package gate still pending.
 
 ### Owner-local verification
 
-Use exact commands in [export technical record](../docs/M08_5_3_APPLICATION_NATIVE_EXPORT_2026_12_10.md#owner-local-commands). Confirm active branch, pull fast-forward only, run `python3 -m unittest discover -s tests -p 'test_m08_application_native_export.py' -v` from project directory. Expected four tests OK (not yet observed). After success, source Vivado 2025.2 settings and run the new offline exporter in a fresh M08 evidence directory, then provide original export archive and SHA. No native route/Linux rerun, no physical launch. Stop on any failed check; preserve original evidence.
+Use exact commands in [export technical record](../docs/M08_5_3_APPLICATION_NATIVE_EXPORT_2026_12_10.md#owner-local-commands). Confirm active branch, pull fast-forward only, run `python3 -m unittest discover -s tests -p 'test_m08_application_native_export.py' -v` from project directory. Expected four tests OK (observed in CI, not yet on owner PC). After success, source Vivado 2025.2 settings and run the new offline exporter in a fresh M08 evidence directory, then provide original export archive and SHA. No native route/Linux rerun, no physical launch. Stop on any failed check; preserve original evidence.
 
 ### References for resumption
 
-[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [native acceptance](../docs/M08_5_3_APPLICATION_NATIVE_ROUTE_2026_12_10.md), [export candidate](../docs/M08_5_3_APPLICATION_NATIVE_EXPORT_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Prior checkpoint retained at 21160ba; no competing current entry.
+[AGENTS.md](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [native acceptance](../docs/M08_5_3_APPLICATION_NATIVE_ROUTE_2026_12_10.md), [export candidate](../docs/M08_5_3_APPLICATION_NATIVE_EXPORT_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Prior checkpoint retained at a632e6a; no competing current entry.
 
 ## Accepted engineering foundations
 
