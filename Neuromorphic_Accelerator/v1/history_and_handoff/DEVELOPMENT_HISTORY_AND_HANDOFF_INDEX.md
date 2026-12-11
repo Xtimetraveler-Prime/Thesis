@@ -7,43 +7,41 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-11, America/Denver.  
-**Session mode:** Development — packed-live source C/RTL acceptance verified from both CI logs; distinct native route/kernel runner and profile-aware reviewer committed. New CI and owner replay pending.  
+**Session mode:** Development — packed-live native route and Linux originals independently accepted offline; exact export/binding-input runner committed, new CI and local verification pending.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94.  
-**Inspected starting HEAD / accepted packed source CI revision:** `727b93c98910da7a618b3ddacb82d49cefc7f9f1`; trace-off physical owner `917265cbe1d5aeb231d5e235689370f7eae8fb6c`; trace-on physical owner `03c87e9651f1d45544abdc383bea561ddc80db00`.  
-**New native runner functional revision:** `5ac0eb14442eba3db4428b6c6f6e5c3f526aad3f` plus this checkpoint's missing struct import correction.  
-**Current milestone:** M08.5.4 — both trace-on/trace-off physical controls accepted; packed-live source C/RTL accepted; native integration active.  
-**Next gate:** new exact-HEAD CI and owner focused tests, board-off distinct route and Linux builds; review both original archives before exact checkpoint bit/XSA export. M08.5.5 not begun.
+**Inspected starting HEAD / packed route/Linux owner:** `eb4f1b29321a901fc735009492bfbf973d6d9991`; trace-off physical owner `917265cbe1d5aeb231d5e235689370f7eae8fb6c`; trace-on physical owner `03c87e9651f1d45544abdc383bea561ddc80db00`.  
+**New export functional revision:** `5b5f26452fda812083da33f3fd5df20c77afac9e`.  
+**Current milestone:** M08.5.4 — both trace controls physically accepted; packed-live source and native route/Linux accepted offline.  
+**Next gate:** new CI/focused tests, exact checkpoint bit/XSA export and binding-input review. M08.5.5 not begun.
 
 ### Objective and completed work
 
-[Trace-off physical acceptance](../docs/M08_5_4_TRACK_A_TRACE_OFF_PHYSICAL_ACCEPTANCE_2026_12_11.md): exact physical original SHA 27779e25aafbc87e8a222211d749cb15d6743b1a2d4e6de202a76cb69dd46245, 143/143 ledger, all 10240 counts and 1024 predictions exact. Median 284.483990 ms/P95 284.781868 ms/3.5149425 images/s versus trace-on 284.213368 ms/284.521445 ms/3.5183455 images/s, no measured latency benefit, unchanged device-reported 125696 B/frame. Route LUT -15.39%, LUTRAM -80%, FF -6.05%. Both one-session controls retained. No energy/repeatability claim.
+[Packed native acceptance](../docs/M08_5_4_TRACK_A_PACKED_LIVE_NATIVE_ACCEPTANCE_2026_12_11.md) records actual originals: route 923890 B SHA 4ae26fbc319d6a392abe03ca7b315bc77d7eee96e2d548d49473b341b5f00e20 (129/129 ledger); Linux 7203539 B SHA 01acfdc73eb9ebb707b2a2d2121a7e4f34c099d6b28b6257de09105dbb60efb7 (94/94 ledger). All 43 archived source blobs match owner tree and both receipts, exact four generator outputs replayed, six candidate files identical. Compared actual accepted trace-off originals: only bulk/control/route Tcl changes, only effective runtime header changes, eight upstream and all retained inputs/config unchanged. Actual 100 MHz routed 17702/17702 nets, +1.091/+0.013/+3.500 ns setup/hold/pulse, zero DRC/methodology/timing failures. 14212 LUT (+29.64% vs trace-off), 11969 FF (+32.34%), 168 LUTRAM, no BRAM/URAM/DSP; accept extra resources for controlled traffic experiment, no inferred speedup. DCP 10299695 B SHA 47fc0be1b4c8264d885eed627d92034004237fa1a6520c7d58da35c3b355d4d7 (actual bytes owner-local); HWH SHA c8d059eb07c3463fc0c4bdd9b4de501b56f64c9b6df7060fb1768e36204e31b3, actual full XML semantically equal trace-off ignoring root timestamp/indentation, all PS init exact. Actual Linux Image 5500936 B SHA 450f7cc0310ab9c0dd37e5cd3d8fb08d5758207d7f943d78a254b1cfd2e448a5, padded 6160384 B SHA 77db12c00083f9dd51406d8c50343ab628f13d244a81d6e4604781b921d28f6e. Independently reconstructed Image from vmlinux; all four frozen arrays exact in owner.o and linked vmlinux, config/layout/owner unchanged, timing and cond_resched relocations verified; no build warnings. 
 
-[Packed-live source](../docs/M08_5_4_TRACK_A_PACKED_LIVE_SOURCE_2026_12_11.md) actual 18/18 exact-head CI, two independent real Icarus/C integration jobs 1040 PASS + one inherited skip, all five focused methods and actual marker M08_TRACK_A_PACKED_LIVE_C_RTL_PASS frames=2 bytes_per_frame=56576. Exact two-frame 42-row/tick oracle and independent BFM bus accounting 194 reads/27 writes per frame; old/new ABI mismatch, corrupt results/readback/default deny pass. Simulated traffic reduction 54.99%, not native performance.
-
-[Native runner](../docs/M08_5_4_TRACK_A_PACKED_LIVE_NATIVE_2026_12_11.md) pins accepted trace-off physical archive, both consumed guards, accepted trace-off route/Linux receipts and source revision. Replays archived source identities; route changes only bulk/control against trace-off, keeps top/PS topology/fan/clock/authority. Distinct normal ABI 0x10001, secure ABI/geometry unchanged. Kernel changes only effective native header, exact same scheduled owner, 84-byte capture, workload header, config/vendor checkout, retained disabled DT/BL33/initrd. Retain actual ELF/objdump and Image replay; record layout rather than force old extent. Profile-aware capture reviewer expects 27/194/27/56576 per-frame counters, hardware_trace=false and original raw timing order; no historical evidence rewrite. Four new tests pending. Keep component attribution separate to preserve transport-only matched timing; secure checks unchanged, no physical authorization.
+[New export runner](../scripts/m08_application_track_a_packed_live_export.py) pins exact accepted originals, replays source delta and prior trace-off receipts, both consumed physical guards, exact actual DCP/project/source copies, HWH/PS compatibility. Export Tcl only two route counts and timing tuple changes; no reroute. Exact XSA bit/HWH/PS init; derive binding from accepted trace-off nested native pack, only bit and Image SHA change, preserve header/trace/geometry and all retained boot inputs. Five focused synthetic tests pending; no vendor build or physical authorization.
 
 ### Verification and acceptance
 
 | Boundary | Revision / evidence | Actual status and scope | Outstanding work |
 | --- | --- | --- | --- |
-| Source / real RTL | 727b93c, [push](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48793617544/job/150012861862), [PR](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48793628707/job/150012901657) | 18/18 CI, each 1040 PASS + one skip, all five packed tests PASS and marker observed; no owner transcript supplied | New native focused tests, exact-head CI/local replay |
-| Native | [trace-off package](../docs/M08_5_4_TRACK_A_TRACE_OFF_PACK_ACCEPTANCE_2026_12_11.md) | Previous route/kernel/export/BL31 accepted; packed route/kernel runner implemented only | Actual distinct Vivado route and Linux receipts, then exact export/binding and BL31 |
-| Physical | [trace-on](../docs/M08_5_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_2026_12_10.md), [trace-off](../docs/M08_5_4_TRACK_A_TRACE_OFF_PHYSICAL_ACCEPTANCE_2026_12_11.md) | Both controls accepted exact parity; no packed physical result | Dedicated packed cold launcher after new package review |
-| Measurement | [packed-live native](../docs/M08_5_4_TRACK_A_PACKED_LIVE_NATIVE_2026_12_11.md) | 56576 B/frame demonstrated in simulated device-side traffic, no measured speedup | Physical packed traffic/latency; separate timing attribution of secure exchanges/PS compute/wait |
+| Source / real RTL | eb4f1b2, [push](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48794844212/job/150017154020), [PR](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48794856527/job/150017195363) | 18/18 CI, each 1044 PASS + one inherited skip, four native tests and packed C/RTL marker PASS; no separate local transcript | New export tests and exact-head CI |
+| Native | [packed native acceptance](../docs/M08_5_4_TRACK_A_PACKED_LIVE_NATIVE_ACCEPTANCE_2026_12_11.md) | Actual packed route/Linux ACCEPTED offline, 14212 LUT, 11969 FF, +1.091/+0.013 ns | Exact bit/XSA export and binding inputs, then BL31 only |
+| Physical | [trace-on](../docs/M08_5_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_2026_12_10.md), [trace-off](../docs/M08_5_4_TRACK_A_TRACE_OFF_PHYSICAL_ACCEPTANCE_2026_12_11.md) | Both full1024 exact parity, trace-off 284.484 ms median/284.782 ms P95, 3.51494 images/s; same 125696 B/frame; no trace-off speedup | Dedicated packed full1024 physical after package review |
+| Measurement | [packed-live source](../docs/M08_5_4_TRACK_A_PACKED_LIVE_SOURCE_2026_12_11.md) | 56576 B/frame simulated (-54.99%), 194 reads/27 writes, no physical result | Physical traffic/latency, then separate timing attribution; optimize aggregation resources later |
 
 ### Outstanding issues and do-not-repeat constraints
 
-- Trace-off physical original `~/Thesis_Evidence/M08/m08_application_track_a_trace_off_physical_wAb2inQc/`, consumed guard SHA 7331a435c31a37b30161115c066d6da6ed417123581fb4d7902e346885767735. Preserve both previous trace-on guards (95b144f4...,15520d40...), all originals and failures. No repeat accepted native or physical builds/runs. Keep original trace-off route/Linux and new packed workspace/DCP.
-- New build marker offline only. Native route report must be reviewed for timing, DRC/methodology, full routing, PS/HWH and actual DCP identity before export; Linux arrays, config, actual linked timing calls, layout and Image must be independently reviewed. Reuse FSBL/PMU only after compatibility; new exact bit/Image binding and BL31 needed. No board access or warm retry, no allocation release or global drain claim. If a review refuses successful output, preserve it and review original, not automatically rebuild.
-- Frozen twin, weights, validation inputs and TEST partition untouched; no merge or new branch. Timing instrumentation deliberately deferred to separate controlled profile, no new timing overhead in packed comparison. At least 109 secure APP_LIVE/frame; no proof they dominate until instrumented.
+- Preserve accepted physical originals and all consumed guards: trace-off 7331a435c31a37b30161115c066d6da6ed417123581fb4d7902e346885767735, trace-on 95b144f4..., timeout 15520d40... . No repetition of accepted builds or controls. Keep packed route workspace `~/Thesis_Evidence/M08/m08_application_track_a_packed_live_route_vJg6PZw8/` and actual DCP; no reroute for export.
+- Export offline only. Retained FSBL/PMU inputs checked exactly; actual new BL31/binding and inventory/loader require separate review. If export succeeds but later check refuses, preserve artifact and diagnose without repeating accepted work. No board access, warm retry, guard deletion, allocation release or global drain claim.
+- Frozen twin, weights, validation inputs and TEST partition untouched, no merge or new branch. Timing instrumentation deliberately unchanged; measure component overhead in separate profile after controlled packed run. No assumed DDR or secure exchange latency contribution.
 
 ### Next concrete development task
 
-**Goal:** review distinct packed-live native route and Linux originals, then implement exact checkpoint export/binding.  
-**Relevant files:** [runner](../scripts/m08_application_track_a_packed_live_native.py), [tests](../tests/test_m08_application_track_a_packed_live_native.py), [native record/runbook](../docs/M08_5_4_TRACK_A_PACKED_LIVE_NATIVE_2026_12_11.md), [packed source](../scripts/m08_application_track_a_packed_live.py).  
-**Sequence:** exact-head CI and owner focused tests; board-off native route/Linux commands in runbook; independently review actual receipts/route/ELFs. Then exact DCP bit/XSA export (no reroute), new binding and BL31-only package, distinct cold physical preflight and one-shot run after approval. No physical run until those gates pass.  
-**Stop:** preserve both originals and workspaces even on failure; no programming, board access or repeat accepted runs this increment.
+**Goal:** exact packed bit/XSA and binding-input original review, then BL31-only native package.  
+**Relevant files:** [runner](../scripts/m08_application_track_a_packed_live_export.py), [tests](../tests/test_m08_application_track_a_packed_live_export.py), [native acceptance/runbook](../docs/M08_5_4_TRACK_A_PACKED_LIVE_NATIVE_ACCEPTANCE_2026_12_11.md).  
+**Sequence:** exact-head CI/local focused tests; board-off export from actual pinned routed checkpoint, upload original, review bit/XSA/header and two-hash binding delta. Then BL31-only build, comparative machine-code and payload inventory review, distinct cold one-shot launcher and packed capture reviewer. No new physical launch until all gates.  
+**Stop:** no reroute or Linux rebuild; preserve original and workspace even if failed.
 
 ### Owner-local verification
 
@@ -55,14 +53,14 @@ git pull --ff-only origin agent/neuromorphic-accelerator-v1-m08-matched-experime
 git log -1 --oneline
 cd Neuromorphic_Accelerator/v1
 export PYTHONDONTWRITEBYTECODE=1
-python3 -m unittest discover -s tests -p 'test_m08_application_track_a_packed_live*.py' -v
+python3 -m unittest discover -s tests -p 'test_m08_application_track_a_packed_live_export.py' -v
 ```
 
-Expected nine tests OK and actual packed C/RTL marker (five prior source tests observed in CI; four new not yet observed). After new exact-head CI/local PASS, board-off commands in [native runbook](../docs/M08_5_4_TRACK_A_PACKED_LIVE_NATIVE_2026_12_11.md); expected M08_TRACK_A_PACKED_LIVE_ROUTE_REVIEW_ONLY and M08_TRACK_A_PACKED_LIVE_LINUX_REVIEW_ONLY. Share original_track_a_packed_live_route.tar.gz and original_track_a_packed_live_linux.tar.gz even on failure; preserve DCP/workspaces.
+Expected five tests OK, not yet observed. After new exact-head CI/local PASS, execute board-off export commands in [native acceptance/runbook](../docs/M08_5_4_TRACK_A_PACKED_LIVE_NATIVE_ACCEPTANCE_2026_12_11.md); expected M08_TRACK_A_PACKED_LIVE_EXPORT_BINDING_INPUTS_REVIEW_ONLY. Upload original_track_a_packed_live_export.tar.gz even if failed. No hardware test yet.
 
 ### References for resumption
 
-[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [packed native](../docs/M08_5_4_TRACK_A_PACKED_LIVE_NATIVE_2026_12_11.md), [trace-off physical acceptance](../docs/M08_5_4_TRACK_A_TRACE_OFF_PHYSICAL_ACCEPTANCE_2026_12_11.md), [trace-on baseline](../docs/M08_5_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Prior checkpoints preserved in Git; no competing active handoff.
+[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [packed native acceptance](../docs/M08_5_4_TRACK_A_PACKED_LIVE_NATIVE_ACCEPTANCE_2026_12_11.md), [trace-off physical acceptance](../docs/M08_5_4_TRACK_A_TRACE_OFF_PHYSICAL_ACCEPTANCE_2026_12_11.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Prior checkpoints preserved in Git; no competing active handoff.
 
 ## Accepted engineering foundations
 
