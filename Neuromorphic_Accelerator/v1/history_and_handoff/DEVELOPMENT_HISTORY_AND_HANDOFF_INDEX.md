@@ -10,9 +10,10 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 **Session mode:** Development; distinct source-only component timing profile, no native or physical operation.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94. Owner worktree not directly observable.  
-**Inspected pre-handoff HEAD / last functional revision:** `780b8bf701ecf23e018ad781e6484d62ba2db8ec`  
+**Inspected pre-handoff HEAD:** `434e7f46f8a88530dc68ea412efca85dc7ab7418`  
+**Last functional revision:** `780b8bf701ecf23e018ad781e6484d62ba2db8ec`  
 **Current milestone:** M08.5.4 active; all three full1024 physical controls accepted.  
-**Next gate:** verify distinct source profiling candidate; then exact native kernel/serial envelope and package review. Track B not begun.
+**Next gate:** source profiling owner-local verification; then exact native kernel/serial envelope and package review. Track B not begun.
 
 ### Objective and completed work
 
@@ -22,8 +23,8 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 | Boundary | Revision / evidence | Actual status and scope | Outstanding work |
 | --- | --- | --- | --- |
-| PC / C | functional revision above | Standalone exact portable header blob `04672763f73e38c3056ca26be6014796570c4cab` compiled with strict C11 flags; extracted deterministic accounting test returned 0; not full runtime/owner execution | Focused repository suite |
-| GitHub Actions / real RTL | [push RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48807459928/job/150061579934), [PR RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48807471681/job/150061624410) | Exact functional revision source syntax step SUCCESS; real RTL full discovery running at checkpoint; profiling-specific result not yet observed | Inspect completed exact-SHA jobs/logs, report counts and any failures |
+| PC / C | functional revision above | Standalone exact portable header blob `04672763f73e38c3056ca26be6014796570c4cab` compiled with strict C11 flags; extracted deterministic accounting test returned 0; not full runtime/owner execution | Owner-local replay |
+| GitHub Actions / real RTL | [push RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48807459928/job/150061579934), [PR RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48807471681/job/150061624410) | Both exact functional SHA jobs SUCCESS; each 1066 tests run, 1065 PASS, one inherited skip; all five profile tests PASS, 18 terminal cases, 2 actual C/RTL frames / 52 ticks / 2184 updates / 251392 simulated AXI B. At check 16/18 workflows SUCCESS, 2 M08 read-only workflows in progress | Check remaining workflows; do not transfer a pass to later changed code |
 | Owner-local | no new transcript | NOT RUN / unobserved | Focused PC test and optional source generation |
 | Native | accepted [trace-off route](../docs/M08_5_4_TRACK_A_TRACE_OFF_NATIVE_ACCEPTANCE_2026_12_10.md), [packed route](../docs/M08_5_4_TRACK_A_PACKED_LIVE_NATIVE_ACCEPTANCE_2026_12_11.md) | Previously accepted only; new instrumented Linux owner NOT built | Review exact overlay, capture/serial and timeout impact, native/binding candidate; reuse unchanged trace-off PL only with exact identity |
 | Physical | [trace-on](../docs/M08_5_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_2026_12_10.md), [trace-off](../docs/M08_5_4_TRACK_A_TRACE_OFF_PHYSICAL_ACCEPTANCE_2026_12_11.md), [packed](../docs/M08_5_4_TRACK_A_PACKED_LIVE_PHYSICAL_ACCEPTANCE_2026_12_11.md) | All three previously ACCEPTED; new profile NOT RUN | Distinct exact cold gate only after new native acceptance |
@@ -37,9 +38,9 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 ### Next concrete development task
 
-**Goal:** verify actual profiling source parity and accounting, then prepare a distinct native Linux-only integration path without rebuilding accepted unchanged PL by default.  
+**Goal:** complete owner-local focused verification and check remaining exact-functional CI; then prepare a distinct native Linux-only integration path without rebuilding accepted unchanged PL by default.  
 **Relevant files:** [profile generator/reviewer](../scripts/m08_application_track_a_profile.py), [accountant](../kernel/m08_application_profile.h), [focused tests](../tests/test_m08_application_track_a_profile.py), [trace-off native](../scripts/m08_application_track_a_trace_off_native.py), [technical record](../docs/M08_5_4_TRACK_A_PROFILE_SOURCE_2026_12_11.md).  
-**Sequence:** check exact functional CI jobs/logs and owner PC replay, correct actual failures before progression; verify source-only workload overlay from existing full1024 inputs; design exact kernel overlay and independently reviewed capture/serial envelope (217088 B); preserve original route/bit and protected TF-A only when exact identity and binding dependencies permit. Review new native kernel and package before any physical launch.  
+**Sequence:** check remaining exact functional CI and owner PC replay, correct actual failures before progression; verify source-only workload overlay from existing full1024 inputs; design exact kernel overlay and independently reviewed capture/serial envelope (217088 B); preserve original route/bit and protected TF-A only when exact identity and binding dependencies permit. Review new native kernel and package before any physical launch.  
 **Acceptance / stop:** actual C/RTL parity, negative accounting/fault tests and correct independent capture review. If any fails, stop source-first. No physical release or accepted-run replay.
 
 ### Owner-local verification
@@ -58,7 +59,7 @@ command -v vvp
 python3 -m unittest discover -s tests -p 'test_m08_application_track_a_profile.py' -v
 ```
 
-Expected (not observed for full suite at checkpoint): M08_PROFILE_EXCLUSIVE_ACCOUNTING_PASS, M08_PROFILE_TRACE_OFF_RTL_PARITY_PASS and unittest OK. Stop on divergence, absent prerequisite or failure; preserve output and existing work. Optional source-only generation command and original workload identity requirements are in the technical record. No owner native/board commands in this increment.
+Expected owner-local output (already observed in exact-functional CI, not yet owner-local): M08_PROFILE_EXCLUSIVE_ACCOUNTING_PASS, M08_PROFILE_TRACE_OFF_RTL_PARITY_PASS and unittest OK. Stop on divergence, absent prerequisite or failure; preserve output and existing work. Optional source-only generation command and original workload identity requirements are in the technical record. No owner native/board commands in this increment.
 
 ### References for resumption
 
