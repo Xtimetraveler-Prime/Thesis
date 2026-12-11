@@ -32,6 +32,8 @@ class Phase2ControlTests(unittest.TestCase):
             b=self.compile_run(src,t,("-DEXPECT_CHECKS=49","-DM08_PHASE2_TEST_ONLY=1"))
             self.assertIn("checks=96 actions=48 sticky=48 injected=384 transient_detected=1",a)
             self.assertIn("checks=49 actions=48 sticky=48 injected=196 transient_detected=0",b)
+            self.assertIn("M08_PHASE2C_TRANSIENT_C omitted_slots=47 detected=47",a)
+            self.assertIn("M08_PHASE2C_TRANSIENT_C omitted_slots=47 detected=0",b)
             self.assertEqual(re.search(r"TRACE ([0-9a-f]+)",a)[1],
                              re.search(r"TRACE ([0-9a-f]+)",b)[1])
 

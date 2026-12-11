@@ -14,7 +14,7 @@ struct model {
     struct m085_t3_lifetime pmu;
     struct m085_t3_client client;
     unsigned operations, exchanges, inject_after, inject_exchange, fault_kind;
-    unsigned transient_after, transient_seen;
+    unsigned transient_after, transient_slot, transient_seen;
     uint64_t trace;
 };
 static void action(struct model *m,uint32_t a)
@@ -31,11 +31,11 @@ static int exchange(void *ctx,const uint32_t req[7],uint32_t res[7])
     m->exchanges++;
     /* Common logical observation slots: original samples 1..96;
      * coalesced samples 1,3,...,95,96. The same short-lived readiness
-     * loss is present at slot 2, absent at slot 3. This abstract
+     * loss is present at an omitted even slot, absent at the next slot. This abstract
      * schedule shows the missing observation, not physical feasibility. */
     unsigned slot=EXPECT_CHECKS==96?m->exchanges:
         (m->exchanges==49?96:2*m->exchanges-1);
-    if(m->transient_after && slot==2 && m->operations==m->transient_after){
+    if(m->transient_after && slot==m->transient_slot && m->operations==m->transient_after){
         ready=0;m->transient_seen=1;
     }
     if(m->exchanges==m->inject_exchange && m->fault_kind==1)
@@ -120,11 +120,15 @@ int main(void)
     setup(&m);m.f.bad_addr=M085_HP0_BASE+M085_XMPU_ISR;m.f.bad_value=1;
     assert(invoke(&m,NPS_LIVE,0,0)==0);denied(&m);
     setup(&m);m.f.status=0x46;assert(invoke(&m,NPS_LIVE,0,0)==0);denied(&m);
-    setup(&m);m.transient_after=1;
-    if(EXPECT_CHECKS==96){
-        assert(invoke(&m,NPS_LIVE,0,0)==0 && m.transient_seen);
-        denied(&m);
-    }else assert(invoke(&m,NPS_LIVE,0,0)==1 && !m.transient_seen);
+    /* All 47 omitted immediate post-action samples, not just slot 2. */
+    for(i=1;i<=47;i++){
+        setup(&m);m.transient_after=i;m.transient_slot=2*i;
+        if(EXPECT_CHECKS==96){
+            assert(invoke(&m,NPS_LIVE,0,0)==0 && m.transient_seen && m.operations==i);
+            denied(&m);
+        }else assert(invoke(&m,NPS_LIVE,0,0)==1 && !m.transient_seen && m.operations==48);
+    }
+    printf("M08_PHASE2C_TRANSIENT_C omitted_slots=47 detected=%u\\n",EXPECT_CHECKS==96?47U:0U);
     printf("M08_PHASE2_LIVE_STUDY checks=%u actions=48 sticky=48 injected=%u transient_detected=%u\n",
         EXPECT_CHECKS,4U*EXPECT_CHECKS,EXPECT_CHECKS==96);
     return 0;
