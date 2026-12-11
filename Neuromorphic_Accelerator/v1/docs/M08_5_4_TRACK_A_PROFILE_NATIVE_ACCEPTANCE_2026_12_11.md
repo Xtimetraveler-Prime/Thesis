@@ -26,3 +26,5 @@ Board off; after new CI and focused owner test PASS:
     echo "$OUT"
 
 Expected M08_TRACK_A_PROFILE_NATIVE_PACKAGE_REVIEW_ONLY, not observed. Share original archive even on failure. Preserve workspace, do not repeat Linux/PL or physical controls. Next independent native package review and distinct package-specific host/serial launcher; no launch until accepted.
+
+Exact owner-head RTL logs inspected: [push](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48810321263/job/150071664379), [PR](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48810336297/job/150071714521); each 1071 tests, 1070 PASS + one inherited skip, five focused native tests PASS. New functional revision `3373ae3eac8c88b4543f87b3fcafc77b212d88a2`; exact new CI started, no new native run.
