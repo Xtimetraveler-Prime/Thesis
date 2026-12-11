@@ -7,39 +7,41 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-11, America/Denver.  
-**Session mode:** Development — comparative trace-off BL31/native package ACCEPTED offline, distinct cold physical launcher committed; new CI and owner offline replay pending.  
+**Session mode:** Development — trace-off full1024 physical control ACCEPTED; packed-live result transport source candidate implemented; new source CI/local verification pending.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94.  
-**Inspected starting HEAD / native package owner revision:** `e8817be0d3e2095867651e2694066bc10fada727`; prior trace-on native owner `349e9c1c8add0f03953946c136b802d0dc9923cc`; accepted trace-on physical owner `03c87e9651f1d45544abdc383bea561ddc80db00`.  
-**New physical launcher functional revision:** `06b45e6818c5b2e0a702a4ebae998216cd33fb58`.  
-**Current milestone:** M08.5.4 — trace-on baseline accepted; trace-off native route/kernel/export/BL31 package accepted offline.  
-**Next gate:** new exact-HEAD CI and board-off local verification; one distinct supervised cold full1024 trace-off physical attempt. M08.5.5 not begun.
+**Inspected starting HEAD / trace-off physical owner:** `917265cbe1d5aeb231d5e235689370f7eae8fb6c`; native package owner `e8817be0d3e2095867651e2694066bc10fada727`; trace-on physical owner `03c87e9651f1d45544abdc383bea561ddc80db00`.  
+**New packed-live functional revision:** `ca76bdfc8eabf0c5702a197cc492125cf465be58`.  
+**Current milestone:** M08.5.4 — both trace-on and trace-off full1024 physical controls accepted; DDR traffic/residency optimization active.  
+**Next gate:** actual real-RTL/native-C packed-live source tests and local replay; then plan distinct native integration with timing attribution. M08.5.5 not begun.
 
 ### Objective and completed work
 
-[Trace-off native package acceptance and physical candidate](../docs/M08_5_4_TRACK_A_TRACE_OFF_PACK_ACCEPTANCE_2026_12_11.md) records actual trace-on original 93027862 B SHA 11a540e784def3ee5b63a5b457a8d8109455bbf590aeab4bf4edb1b06140bf25 (173/173 ledger), new trace-off original 6303342 B SHA 8451845334204ffa23bf08be3b155dbba5b19f075e00c7fccba69ec395ef2870 (183/183 ledger). All 93 inherited input bytes equal, nine added Git blobs match, all 22 upstream unchanged, only generated binding header changes effective TF-A. Actual linked 10584->10583 instructions; only binding_matches length change, expected trace/window comparison immediate; remaining paired word differences branch/address relocations checked against ELF and mapped addresses. RW segment identical, exact live descriptor and boot hashes, six of eight transport payloads unchanged, bit/Image exact accepted, four-line loader delta only. Header inverse reproduces old frozen workload. Package accepted offline, no new native build required. New distinct launcher pins original package, replays prior package and numerical reference, linked firmware/payload/loader, consumed guards, new atomic guard. Inherits exclusive UART, two quiet windows, one XSDB release and no post-release target access, same capture/clock/scheduling checks.
+[Trace-off physical acceptance](../docs/M08_5_4_TRACK_A_TRACE_OFF_PHYSICAL_ACCEPTANCE_2026_12_11.md) records original 11370360 B SHA 27779e25aafbc87e8a222211d749cb15d6743b1a2d4e6de202a76cb69dd46245, 143/143 ledger, 183/183 nested accepted pack; actual six DDR readbacks exact, startup/CLAIM/ARM/one release, zero RCU warnings. Independent Python/NumPy signed-integer matrix recurrence on exact frozen header proves all 10240 counts and 1024 predictions match; raw UART decode and every counter/timing record verified. Median 284.483990 ms, P95 284.781868 ms, population span 291.327666121 s, 3.5149425 images/s; versus trace-on 284.213368 ms, 284.521445 ms, 291.045889502 s, 3.5183455 images/s. Median +0.0952%, throughput -0.0967%, no measured latency improvement. Both device-reported 125696 B/frame and 27 commands; route LUT reduction 15.39%, LUTRAM 80%, FF 6.05%. No energy or repeatability claim. Archived numeric reviewer hardware_trace=true is inherited metadata bug; actual manifest/profile false, preserve original.
+
+[Packed-live source candidate](../docs/M08_5_4_TRACK_A_PACKED_LIVE_SOURCE_2026_12_11.md) stages exact original four source transformations in fresh folder, no old source drift. Native trace-off 32/8, new normal ABI 0x10001, result kind 0x10105, group sentinel 0xffffffff, 42 bytes in slot 12, remaining 182 bytes padding zero; aggregate complete on-chip snapshot before write, exact full-page readback retained; C runtime reads once and validates all rows, header/continuity/counters before commit. Same 4608 B window, same secure ABI/ownership/engine, same 27 commands. Projected 194 reads +27 writes, 56576 B/frame (-54.99%), not a measured speedup. Source-only tests real C and native top RTL, actual BFM transaction counts, parity and faults. Host has at least 109 secure APP_LIVE calls/frame (four/command plus final per-frame check); instrument actual timing attribution before changing any protection or inferring bottleneck.
 
 ### Verification and acceptance
 
 | Boundary | Revision / evidence | Actual status and scope | Outstanding work |
 | --- | --- | --- | --- |
-| Source / real RTL | e8817be, [push](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48786568923/job/149988364114), [PR](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48786578388/job/149988395970) | 18/18 CI, each 1029 PASS + one inherited skip, all four pack tests PASS | New six physical launcher tests, exact-HEAD CI and actual owner offline replay |
-| Native | [route/kernel](../docs/M08_5_4_TRACK_A_TRACE_OFF_NATIVE_ACCEPTANCE_2026_12_10.md), [export](../docs/M08_5_4_TRACK_A_TRACE_OFF_EXPORT_ACCEPTANCE_2026_12_11.md), [package](../docs/M08_5_4_TRACK_A_TRACE_OFF_PACK_ACCEPTANCE_2026_12_11.md) | 100 MHz, 10963 LUTs (-15.39%), 168 LUTRAM (-80%), 9044 FF, +1.597/+0.018 ns, clean route; exact Linux/bit/XSA/binding/BL31 package accepted | No native rebuild |
-| Physical | [accepted trace-on baseline](../docs/M08_5_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_2026_12_10.md) | 10240 counts and 1024 predictions exact, median 284.213 ms/P95 284.521 ms, 3.518 images/s, zero RCU warnings | New exact trace-off full1024 physical original; no trace-off result yet |
-| Measurement | [trace-off audit](../docs/M08_5_4_TRACK_A_TRACE_OFF_SOURCE_2026_12_10.md) | Expected unchanged 27 commands/125696 device-reported AXI bytes per frame | Measured trace-off latency/throughput and later DDR/residency optimization |
+| Source / real RTL | 917265c, [push](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48788338151/job/149994443407), [PR](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48788347892/job/149994475918) | 18/18 CI, each 1035 PASS + one inherited skip, six physical launcher tests PASS | New packed-live focused tests and exact-head CI |
+| Native | [trace-off package](../docs/M08_5_4_TRACK_A_TRACE_OFF_PACK_ACCEPTANCE_2026_12_11.md) | Trace-off route/kernel/export/BL31 accepted, 10963 LUTs, 9044 FF, +1.597/+0.018 ns, 100 MHz | Distinct packed-live native candidate after source acceptance; no build yet |
+| Physical | [trace-on](../docs/M08_5_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_2026_12_10.md), [trace-off](../docs/M08_5_4_TRACK_A_TRACE_OFF_PHYSICAL_ACCEPTANCE_2026_12_11.md) | Both full1024 accepted numerical parity, same traffic/timing scope, no measured trace-off speedup | No repeat; new physical only after distinct package approval |
+| Measurement | [packed-live source](../docs/M08_5_4_TRACK_A_PACKED_LIVE_SOURCE_2026_12_11.md) | Analytical 55% traffic reduction; no physical performance result | Timing attribution, actual packed traffic and matched inference |
 
 ### Outstanding issues and do-not-repeat constraints
 
-- Preserve both consumed trace-on guards (successful recovery guard SHA 95b144f4... and timeout guard 15520d40...), original baseline physical archive and all previous failure/success originals. New exact-package guard distinct, never delete/reuse; no warm retry. No repeat of accepted native builds or baseline inference.
-- New native package accepted after comparative machine-code review, not formal equivalence proof. Physical launch is conditional on new exact-HEAD CI and actual local focused/verify-only passes, operator cold JTAG, cooling, exclusive UART and explicit one-shot CLI approval. No assistant board access, no general allocation release/global drain or warm rearm claim.
-- Frozen twin, weights, validation inputs and TEST partition untouched; no merge or new branch. If failure preserve original and guard, diagnose before any new release decision.
+- Trace-off original `~/Thesis_Evidence/M08/m08_application_track_a_trace_off_physical_wAb2inQc/`, consumed guard SHA 7331a435c31a37b30161115c066d6da6ed417123581fb4d7902e346885767735. Preserve both previous trace-on guards (95b144f4...,15520d40...), all originals and prior failures; no repeat of accepted route/kernel/firmware or physical tests, no automatic retry/guard deletion. Original pre-review metadata immutable.
+- New optimization is a distinct source profile only. No secure firmware or board authorization; no weakening of readback/ownership, no general allocation release/global drain/warm rearm. Normal ABI distinct; secure ABI/geometry unchanged, later native binding must pin exact new bit and kernel. Need correct trace metadata in future reviewer (use manifest/profile, not hardcoded shared label).
+- Frozen twin, weights, validation inputs and TEST partition untouched; no merge or new branch. No claim DDR bandwidth alone causes latency; quantify secure exchange, PS accumulation, copies and wait timing before cadence redesign. Consider immutable config admission/reset and exact current packing after this increment.
 
 ### Next concrete development task
 
-**Goal:** one cold supervised full1024 trace-off inference and independent review of actual original.  
-**Relevant files:** [launcher](../scripts/m08_application_track_a_trace_off_physical.py), [tests](../tests/test_m08_application_track_a_trace_off_physical.py), [package acceptance and runbook](../docs/M08_5_4_TRACK_A_TRACE_OFF_PACK_ACCEPTANCE_2026_12_11.md).  
-**Sequence:** verify current exact CI, board-off focused tests and verify-only, cold JTAG mode/cooling and close serial/hardware clients, one supervised attempt under explicit CLI approval. Power off on completion or fault; preserve all evidence. Review exact physical original, UART/DDR/guard/clock and numeric/timing parity independently; compare against baseline with same timing scope. Then continue residency/DDR optimization.  
-**Stop:** no launch if any prerequisite fails. No automatic retry. Do not repeat previous native or physical run.
+**Goal:** verify source-level packed-live candidate and plan next native integration / component timing attribution.  
+**Relevant files:** [source generator](../scripts/m08_application_track_a_packed_live.py), [tests](../tests/test_m08_application_track_a_packed_live.py), [source design record](../docs/M08_5_4_TRACK_A_PACKED_LIVE_SOURCE_2026_12_11.md), original bulk transport/scheduler/native C/Linux owner.  
+**Sequence:** exact-head CI and local tests, review actual native-top C/RTL parity, fault handling and independently counted 194 reads/27 writes; fix source if needed. Then integrate distinct native route and scheduled Linux with profile-aware counters/reviewer, audit instrumentation without altering service boundary, review actual route/kernel/firmware separately. No physical release in this increment.  
+**Stop:** no board access, vendor build, or reuse of consumed package. Preserve any failed source/native evidence.
 
 ### Owner-local verification
 
@@ -51,16 +53,15 @@ git pull --ff-only origin agent/neuromorphic-accelerator-v1-m08-matched-experime
 git log -1 --oneline
 cd Neuromorphic_Accelerator/v1
 export PYTHONDONTWRITEBYTECODE=1
-python3 -m unittest discover -s tests -p 'test_m08_application_track_a_trace_off_physical.py' -v
-source "$HOME/Vivado/2025.2/Vivado/settings64.sh"
-python3 scripts/m08_application_track_a_trace_off_physical.py --verify-only
+command -v cc iverilog vvp
+python3 -m unittest discover -s tests -p 'test_m08_application_track_a_packed_live.py' -v
 ```
 
-Expected six tests OK and NPS1_TRACK_A_FULL1024_TRACE_OFF_EXACT_PACKAGE_OFFLINE_PASS, not yet observed. Only after actual PASS and exact-HEAD CI, use the cold physical command in [package acceptance and runbook](../docs/M08_5_4_TRACK_A_TRACE_OFF_PACK_ACCEPTANCE_2026_12_11.md). Share original_track_a_trace_off_physical.tar.gz regardless of outcome; no automatic retry or guard deletion.
+Expected five methods OK and M08_TRACK_A_PACKED_LIVE_C_RTL_PASS frames=2 bytes_per_frame=56576, not yet observed at source publication. New source-only profile, no native commands or board access.
 
 ### References for resumption
 
-[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [package acceptance](../docs/M08_5_4_TRACK_A_TRACE_OFF_PACK_ACCEPTANCE_2026_12_11.md), [accepted full1024 baseline](../docs/M08_5_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Prior checkpoints preserved in Git; no competing active handoff.
+[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [trace-off physical acceptance](../docs/M08_5_4_TRACK_A_TRACE_OFF_PHYSICAL_ACCEPTANCE_2026_12_11.md), [packed-live source](../docs/M08_5_4_TRACK_A_PACKED_LIVE_SOURCE_2026_12_11.md), [trace-on baseline](../docs/M08_5_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_2026_12_10.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Prior checkpoints preserved in Git; no competing active handoff.
 
 ## Accepted engineering foundations
 
