@@ -29,13 +29,13 @@ static int exchange(void *ctx,const uint32_t req[7],uint32_t res[7])
     struct model *m=ctx;
     int ready=1;
     m->exchanges++;
-    /* A transient readiness failure exists only at the old immediate
-     * post-operation observation. It disappears before the next pre-check.
-     * Model by suppressing readiness on that sample for original only.
-     * This is a counterexample to unconditional equivalence, not a
-     * claim that this exact transition is feasible in physical hardware. */
-    if(m->transient_after && m->operations==m->transient_after &&
-       m->exchanges==2 && m->operations==1 && EXPECT_CHECKS==96){
+    /* Common logical observation slots: original samples 1..96;
+     * coalesced samples 1,3,...,95,96. The same short-lived readiness
+     * loss is present at slot 2, absent at slot 3. This abstract
+     * schedule shows the missing observation, not physical feasibility. */
+    unsigned slot=EXPECT_CHECKS==96?m->exchanges:
+        (m->exchanges==49?96:2*m->exchanges-1);
+    if(m->transient_after && slot==2 && m->operations==m->transient_after){
         ready=0;m->transient_seen=1;
     }
     if(m->exchanges==m->inject_exchange && m->fault_kind==1)
