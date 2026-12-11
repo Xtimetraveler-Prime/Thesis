@@ -7,30 +7,30 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-11, America/Denver.  
-**Session mode:** Development; Phase 2B accepted PMU audit and exact-read native build gate; no new physical operation.  
+**Session mode:** Development; Phase 2B native preflight refusal diagnosed, exact workspace recovery implemented; no new native compile or physical launch.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94. Owner workspace not directly observable.  
-**Inspected parent:** `a34b49e03e9a939c28e1757aaf7240b56ec6bdab`  
-**Last functional revision:** `828d0038ee8569534a24bfd4a6896628ca19eb7a`  
-**Current milestone:** M08.5.4, five accepted physical Track A baselines; Phase 2B audit/native candidate. Track B not begun.  
-**Next gate:** exact CI/local tests and board-off PMU-only native build, independent original review.
+**Inspected owner revision:** `5d1a7c9a9fbc54b0f805592e587f8a5de0c09b9b`  
+**Last functional revision:** `2819d0360d21d50eacf6e97a923fb83550c05885`  
+**Current milestone:** M08.5.4; five accepted physical Track A controls; Phase 2B exact-read PMU optimization. Track B not begun.  
+**Next gate:** exact CI/local tests, read-only workspace admission, then first actual optimized PMU compile.
 
 ### Objective and completed work
 
-[Phase 2A accepted snapshot and study](../docs/M08_5_4_CONTROL_SNAPSHOT_PHYSICAL_ACCEPTANCE_AND_PHASE2A_2026_12_11.md): 97.1965% service in IPI exchanges, 96->49 study test-only; user reported exact source generation PASS. [Phase 2B PMU readiness audit and native gate](../docs/M08_5_4_PHASE2B_PMU_READINESS_AUDIT_AND_NATIVE_GATE_2026_12_11.md): uploaded accepted original PMU repair 3700952 B SHA 7e55ff7cf536f42c5fc261ddf3ea48ebbeb94e32a7cec6941fb13dfb41c5fdec; 35/35 ledger, nested failed original 48/48 and earlier 25/25; all 14 archived Git blobs match owner tree, all 19 audit source hashes match 155-file manifest. Actual ELF and exact physical diagnostic retained PMU identical. EM/common ready flags reflect startup; actual overtemp readiness has three dynamic register checks; event invalidation only delivered events, interrupt ordering and failed IPI read gaps preclude universal sticky proof. Native candidate modifies only exact repaired xpfw_mod_pm.c, 35 ordered observations preserved, new source SHA a2ff9c7e75c0b776f6e740b4602d19f5c799f80899da87b4fed21eed2d1a4331 independently generated. No coalescing deployment. Native runner pins old executable, whole app/config and accepted original, intentionally advances existing Vitis workspace only after preflight, captures actual executable and disassembly for independent review.
+[Workspace recovery record](../docs/M08_5_4_PHASE2B_PMU_WORKSPACE_RECOVERY_2026_12_11.md): uploaded original native attempt 4153786 B SHA 66675d470d35dddf902b623a7b85f3cf93a026530a50ea0d1075b40e0fe8216f, 6/6 ledger; refused before any write/compile, four differing sources exactly match historical first-fault variant. No actual local hash/ELF confirmation until preflight. New explicit first-fault admission pins complete original/manifest/current files/ELF and replays historical patches; preserves four current sources and ELF plus both original archives before restoring exact three baseline C sources (PM receives direct-read specialization) and removing exact diagnostic header. No old compile repeat, no changed application protection checks, no new physical operation. Prior first-fault original owner-side; no independent reopening this turn.
 
 ### Verification and acceptance
 
 | Boundary | Status |
 | --- | --- |
-| Phase 2A parent | 18/18 CI PASS; [push RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48832678927/job/150150999264), [PR RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48832692665/job/150151049408), 1100 PASS/1 inherited skip each; owner-reported source generation PASS, separate local test transcript not supplied |
-| Accepted old PMU | Exact archive/ELF and source audit independently verified; no old compile repeated |
-| Phase 2B source | Actual archived source transform independently checked, four native gate tests implemented; [push RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48837256769), [PR RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48837270866) initially pending |
-| New native / physical | NOT RUN; no speedup claim, no changed deployment or relaxed checks |
+| Previous owner `5d1a7c9` | 18/18 CI PASS; native preflight refused, workspace_modified=false, pmu_built=false |
+| New source `2819d0360d21d50eacf6e97a923fb83550c05885` | Two additional targeted tests implemented; [push RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48838701004), [PR RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48838710658) initially pending |
+| Native / physical | NOT RUN for new candidate; no latency improvement measured |
+| Prior physical | All five accepted/consumed, preserve originals and guards |
 
 ### Outstanding issues and next concrete task
 
-Build exact-read PMU candidate only after exact CI and local tests. Existing accepted Vitis workspace required (absolute paths in original compile database); no accepted original altered. Explicit workspace selection, fresh output; if mismatch or build/review failure preserve workspace/receipt, do not retry automatically. Inspect actual linked code, config/LOAD and safety paths; if code identical or no meaningful potential, record that result before choosing next experiment. New PMU hash requires distinct outer binding and BL31/package review before physical release. No coalescing until lifecycle/writer/reset and all omitted observation invalidation proofs established; no cached success, suppressing vendor error/thermal/watchdog actions, guard removal, previous physical rerun, or TEST access. Actual PMU vendor source and toolchain owner-side; full pm_config.c/writer/reset proof not in uploaded original. No board access in this increment.
+Exact first-fault original owner-side, compare actual current variant and config, no guessing or bypass. New runner advances retained workspace only after explicit selection, preserves diagnostic sources/ELF and exact original archive (not full workspace copy). If preflight fails, stop and inspect actual discrepancy; no manual restoration or automatic retry. After source tests/exact CI/offline preflight, perform first actual PMU optimization compile; upload sealed original even on failure, preserve workspace. Independently review actual linked instructions and layout before any new binding/package. No coalescing until transient invalidation proof, no weakening protection/thermal/error actions, no previous physical rerun or guard removal, no TEST access.
 
 ### Owner-local verification
 
@@ -43,26 +43,27 @@ git log -1 --oneline
 cd Neuromorphic_Accelerator/v1
 export PYTHONDONTWRITEBYTECODE=1
 python3 -m unittest discover -s tests -p 'test_m08_application_control_phase2*.py' -v
+python3 scripts/m08_application_control_phase2_pmu_native.py --verify-only --allow-accepted-first-fault-workspace
 ```
 
-Expected eight tests OK; board off, stop if mismatch. After exact CI/local PASS, with Vitis 2025.2 environment:
+Expected 10 tests OK and M08_PHASE2_PMU_WORKSPACE_OFFLINE_PASS. Board off. Only after exact CI and these checks pass, Vitis 2025.2 environment:
 
 ```bash
 command -v vitis
 BASE="$HOME/Thesis_Evidence/M08"
 OUT="$(mktemp -d "$BASE/m08_control_phase2_pmu_native_XXXXXXXX")"
-python3 scripts/m08_application_control_phase2_pmu_native.py --use-accepted-workspace --out "$OUT"
+python3 scripts/m08_application_control_phase2_pmu_native.py --use-accepted-workspace --allow-accepted-first-fault-workspace --out "$OUT"
 (cd "$OUT/receipt" && sha256sum -c SHA256SUMS)
 sha256sum "$OUT/original_control_phase2_pmu_native.tar.gz"
 cat "$OUT/receipt/result.json"
 echo "$OUT"
 ```
 
-Expected M08_PHASE2_PMU_NATIVE_REVIEW_ONLY if native succeeds. Upload original_control_phase2_pmu_native.tar.gz even on failure; preserve workspace. No physical launch.
+Expected M08_PHASE2_PMU_NATIVE_REVIEW_ONLY if build succeeds; upload new original regardless of status. No physical operation.
 
 ### References
 
-[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [Phase 1A session contract](../docs/M08_5_4_CONTROL_PATH_AUDIT_AND_SESSION_CONTRACT_2026_12_11.md), [Phase 2A](../docs/M08_5_4_CONTROL_SNAPSHOT_PHYSICAL_ACCEPTANCE_AND_PHASE2A_2026_12_11.md), [Phase 2B](../docs/M08_5_4_PHASE2B_PMU_READINESS_AUDIT_AND_NATIVE_GATE_2026_12_11.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md), [continuation prompt](../development/templates/CONTINUATION_PROMPT.md). Previous handoff retained in Git.
+[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [Phase 2A](../docs/M08_5_4_CONTROL_SNAPSHOT_PHYSICAL_ACCEPTANCE_AND_PHASE2A_2026_12_11.md), [Phase 2B](../docs/M08_5_4_PHASE2B_PMU_READINESS_AUDIT_AND_NATIVE_GATE_2026_12_11.md), [workspace recovery](../docs/M08_5_4_PHASE2B_PMU_WORKSPACE_RECOVERY_2026_12_11.md), [historical first-fault native](../docs/M08_5_TEST3_FIRST_FAULT_NATIVE_ACCEPTANCE_2026_12_01.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md), [continuation prompt](../development/templates/CONTINUATION_PROMPT.md). Earlier handoff in Git.
 
 ## Accepted engineering foundations
 
