@@ -7,31 +7,30 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-11, America/Denver.  
-**Session mode:** Development; Phase 1B bounded diagnostic snapshot source and offline native BL31 build candidate; no physical release.  
+**Session mode:** Development; native diagnostic BL31 accepted, exact distinct physical gate implemented; no physical operation by assistant.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94. Owner worktree not observable.  
-**Inspected parent:** `fb053497a7ef568486c01302fc6b4bead0620ad8`  
-**Last functional revision:** `5ccde6346d5454698bf9c944dcf39fdf9954dd00`  
-**Current milestone:** M08.5.4; all four physical Track A baselines accepted; Phase 1B source candidate implemented. Track B not begun.  
-**Next gate:** owner-focused source tests and exact CI, then offline BL31-only build and independent receipt review.
+**Inspected native owner:** `1eb2fdb93bb1fe714c8ff9bdae33eedea1da30fc`  
+**Last functional revision:** `babb7f1abf1f1c0c5c471d7256d0df202e95e5f9`  
+**Current milestone:** M08.5.4; four physical Track A baselines accepted, Phase 1B native BL31 accepted. Track B not begun.  
+**Next gate:** new CI/local focused tests, offline XSDB smoke and verify-only, then distinct cold physical snapshot experiment and independent original review.
 
 ### Objective and completed work
 
-[Physical acceptance/optimization plan](../docs/M08_5_4_TRACK_A_PROFILE_PHYSICAL_ACCEPTANCE_AND_OPTIMIZATION_2026_12_11.md): SMC 99.1785% of mean service, 109 LIVE/frame and 96 lifetime exchanges/LIVE. [Phase 1A](../docs/M08_5_4_CONTROL_PATH_AUDIT_AND_SESSION_CONTRACT_2026_12_11.md) owner-local PASS and exact CI 18/18 PASS. [Phase 1B snapshot and native gate](../docs/M08_5_4_CONTROL_SNAPSHOT_SOURCE_AND_NATIVE_GATE_2026_12_11.md): pinned kernel first/live population/last boundaries 1/111616/1 LIVE, measured 10715136 exchanges, total 10715328; use ordinal-based bounded four-line post-service UART record, no new opcode or Linux/PL/PMU change. Source overlay generation on exact accepted native original passed, actual host C snapshot test and synthetic UART parser checks passed. Native diagnostic runner replays original physical/package/guard and exact vendor source, builds only changed BL31, validates actual boot binding/LOADs and records instruction delta. No runnable loader produced; changed geometry may require different staging. No new hardware timing yet.
+[Phase 1B native acceptance and physical gate](../docs/M08_5_4_CONTROL_SNAPSHOT_NATIVE_ACCEPTANCE_AND_PHYSICAL_GATE_2026_12_11.md): actual uploaded archive 12760600 B SHA a03dbf64d3eb739406c40e4d1a54466b43931c68919e0d184fa9beab236a3104, 214/214 ledger; 130 previous physical sources unchanged, ten new Git blobs match exact owner revision; actual ELF and all 10915 instruction words verified, address-keyed delta 9094 entries replayed (relocation included), exact boot table/descriptor and binding, two 120 B BSS counters, RX +4096 B, RW relocated 0x10000 to 0x2f000, within reserved 2 MiB. New exact package launcher derives pinned loader/manifest, six staging extents 6595204 B, same non-BL31 payloads and unchanged protection logic. Actual offline Tcl structural gate passed with synthetic diagnostic added to prior UART; missing/extra records refused. No physical measurement yet. Four prior originals/guards preserved.
 
 ### Verification and acceptance
 
 | Boundary | Status |
 | --- | --- |
-| Previous owner `fb05349` | Owner-reported focused/local source PASS; exact 18/18 CI, real RTL 1084 PASS + inherited skip per workflow; links in Phase 1B record |
-| New source `5ccde6346d5454698bf9c944dcf39fdf9954dd00` | Exact committed header/test/overlay generator blobs independently verified; host C snapshot marker PASS; actual archive generation PASS, synthetic summary in prior UART parsed/refusals PASS |
-| New CI | [PR real RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48825140015/job/150124207950) 1092 PASS + inherited skip, all eight new tests pass; [push RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48825124022) and other workflows initially pending, recheck exact head |
-| New BL31 native / physical | NOT RUN; owner toolchain/original prior artifacts required, no loader or release |
-| Prior physical | All four ACCEPTED and consumed; do not rerun. No new speedup or PMU internal timing claim |
+| Native owner exact CI | 18/18 PASS; [push RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48825789101/job/150126493997), [PR RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48825805117/job/150126545268), each 1092 PASS + inherited skip, all eight snapshot tests pass |
+| Native BL31 | ACCEPTED offline, actual archive, binary/source/geometry/boot binding checks; no formal machine-code equivalence proof |
+| New launcher | `babb7f1abf1f1c0c5c471d7256d0df202e95e5f9`, independent loader derivation and Tcl synthetic structural tests PASS; four focused tests implemented; [push RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48827909086) / [PR RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48827925762) initially pending |
+| Physical snapshot | NOT RUN; prior four controls accepted and consumed; no new timing claim |
 
 ### Next concrete task and constraints
 
-After all new CI/local focused tests, board off run new native gate. Inspect uploaded original even on failure; audit actual compiled ELF/LOAD, source and binding, diagnostic clock and output format. If source/gate failure after compile, preserve workspace and audit before repeat. Only later derive exact new package/loader and distinct physical one-shot gate. No accepted Linux/PL rebuild or repeated physical run, no guard removal, no weakened lifetime, thermal/watchdog/error, route or allocation protections. Phase 2 still requires register immutability and invalidation proof. No assumption pending interval equals PMU computation. Use same frozen workload and service boundary, no TEST access.
+Exact new CI and owner tests, offline smoke and verify-only before cold attempt. No previous accepted build/run repeated; preserve originals, four consumed guards and new distinct guard; no post-release debugger access, no retry, no warm rearm, no flash or unsafe resource release. Existing supervision and CLI approval; actual cooling; power off at completion/fault/hang. Review original regardless of success, no repeat if reviewer refuses. Actual pending includes remote processing, notification and polling, not pure PMU latency. Phase 2 initialization-only proof pending. Prior non-nested archives owner-side; assistant cannot run full local preflight or vendor tools.
 
 ### Owner-local verification
 
@@ -43,32 +42,25 @@ git pull --ff-only origin agent/neuromorphic-accelerator-v1-m08-matched-experime
 git log -1 --oneline
 cd Neuromorphic_Accelerator/v1
 export PYTHONDONTWRITEBYTECODE=1
-python3 -m unittest discover -s tests -p 'test_m08_application_control_snapshot*.py' -v
-BASE="$HOME/Thesis_Evidence/M08"
-PACK="$BASE/m08_application_track_a_profile_pack_HMKEAgln/original_track_a_profile_pack.tar.gz"
-SRC="$(mktemp -d "$BASE/m08_control_snapshot_source_XXXXXXXX")"
-python3 scripts/m08_application_control_snapshot.py --archive "$PACK" --out "$SRC/generated"
-cat "$SRC/generated/manifest.json"
+python3 -m unittest discover -s tests -p 'test_m08_application_control_snapshot_physical.py' -v
+source "$HOME/Vivado/2025.2/Vivado/settings64.sh"
+python3 scripts/m08_m085_startup_physical_session.py --check-xsdb
+python3 scripts/m08_application_control_snapshot_physical.py --verify-only
 ```
 
-Expected eight tests OK, M08_CONTROL_SNAPSHOT_SOURCE_CANDIDATE_ONLY. Stop if mismatch. After exact new CI/local checks PASS, board off:
+Expected four tests OK, offline XSDB smoke PASS, NPS1_TRACK_A_FULL1024_CONTROL_SNAPSHOT_EXACT_PACKAGE_OFFLINE_PASS. Board off; stop if refusal. Only after CI and all checks pass, cold supervised JTAG mode with functioning cooling and no other clients; power on, run:
 
 ```bash
-command -v git make aarch64-linux-gnu-gcc aarch64-linux-gnu-readelf aarch64-linux-gnu-objdump
 BASE="$HOME/Thesis_Evidence/M08"
-OUT="$(mktemp -d "$BASE/m08_control_snapshot_bl31_XXXXXXXX")"
-python3 scripts/m08_application_control_snapshot_native.py --out "$OUT"
-(cd "$OUT/receipt" && sha256sum -c SHA256SUMS)
-sha256sum "$OUT/original_control_snapshot_bl31.tar.gz"
-cat "$OUT/receipt/result.json"
-echo "$OUT"
+OUT="$(mktemp -d "$BASE/m08_control_snapshot_physical_XXXXXXXX")"
+python3 scripts/m08_application_control_snapshot_physical.py --run-control-snapshot-full1024 --approve-cold-nps1 --out "$OUT" --uart /dev/ttyUSB1
 ```
 
-Expected M08_CONTROL_SNAPSHOT_BL31_REVIEW_ONLY if native succeeds; upload original_control_snapshot_bl31.tar.gz even on failure. No physical launch.
+Expected NPS1_TRACK_A_FULL1024_CONTROL_SNAPSHOT_REVIEW_COMPLETE_INDEPENDENT_ACCEPTANCE_REQUIRED. Power off on completion/fault/hang; no retry. Share original_control_snapshot_physical.tar.gz even on failure. Preserve guard/workspace. No physical acceptance until independent original review.
 
 ### References
 
-[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [physical profile](../docs/M08_5_4_TRACK_A_PROFILE_PHYSICAL_ACCEPTANCE_AND_OPTIMIZATION_2026_12_11.md), [Phase 1A](../docs/M08_5_4_CONTROL_PATH_AUDIT_AND_SESSION_CONTRACT_2026_12_11.md), [Phase 1B](../docs/M08_5_4_CONTROL_SNAPSHOT_SOURCE_AND_NATIVE_GATE_2026_12_11.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md), [continuation prompt](../development/templates/CONTINUATION_PROMPT.md). Previous handoff retained in Git.
+[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [prior physical profile](../docs/M08_5_4_TRACK_A_PROFILE_PHYSICAL_ACCEPTANCE_AND_OPTIMIZATION_2026_12_11.md), [Phase 1A](../docs/M08_5_4_CONTROL_PATH_AUDIT_AND_SESSION_CONTRACT_2026_12_11.md), [Phase 1B source](../docs/M08_5_4_CONTROL_SNAPSHOT_SOURCE_AND_NATIVE_GATE_2026_12_11.md), [native acceptance/physical gate](../docs/M08_5_4_CONTROL_SNAPSHOT_NATIVE_ACCEPTANCE_AND_PHYSICAL_GATE_2026_12_11.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md), [continuation prompt](../development/templates/CONTINUATION_PROMPT.md). Previous handoff retained in Git.
 
 ## Accepted engineering foundations
 
