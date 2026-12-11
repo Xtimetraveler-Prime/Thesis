@@ -21,3 +21,5 @@ Expected six tests OK and NPS1_TRACK_A_FULL1024_PROFILE_EXACT_PACKAGE_OFFLINE_PA
     python3 scripts/m08_application_track_a_profile_physical.py --run-profile-full1024 --approve-cold-nps1 --out "$OUT" --uart /dev/ttyUSB1
 
 Power off after completion/failure/hang/cooling fault, no retry. Expected NPS1_TRACK_A_FULL1024_PROFILE_NUMERIC_TIMING_REVIEW_COMPLETE_INDEPENDENT_ACCEPTANCE_REQUIRED. Share original_track_a_profile_physical.tar.gz regardless of result. No physical acceptance until independent review.
+
+Owner exact-head CI subsequently 18/18 PASS. Actual RTL logs [push](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48814757581/job/150087329333), [PR](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48814771570/job/150087380876): each 1075 tests, 1074 PASS and one inherited skip, all four profile package tests passed. Functional launcher revision `d1858103375708e623137d55632a7e6f8e85e1b7`, new CI started (push 48815805231, PR 48815819233), local/preflight/physical result not observed.

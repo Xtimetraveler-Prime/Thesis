@@ -7,34 +7,34 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-11, America/Denver.  
-**Session mode:** Development; native profile offline acceptance and BL31-only package candidate, no physical operation.  
+**Session mode:** Development; exact native profile package accepted, distinct cold physical gate implemented; no physical operation by assistant.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94. Owner worktree not directly observable.  
-**Last functional revision:** `3373ae3eac8c88b4543f87b3fcafc77b212d88a2`  
-**Current milestone:** M08.5.4 active; all three full1024 physical controls accepted, native profile kernel/PID1 and binding inputs accepted offline.  
-**Next gate:** new BL31-only package owner build and independent exact receipt review; then distinct package-specific cold physical gate. Track B not begun.
+**Last functional revision:** `d1858103375708e623137d55632a7e6f8e85e1b7`  
+**Current milestone:** M08.5.4 active; three full1024 physical controls accepted; exclusive profile native package ACCEPTED offline.  
+**Next gate:** exact new CI, owner-local focused tests and board-off verify-only; then distinct supervised cold one-shot full1024 profile physical experiment. Track B not begun.
 
 ### Objective and completed work
 
-[Native profile acceptance / package candidate](../docs/M08_5_4_TRACK_A_PROFILE_NATIVE_ACCEPTANCE_2026_12_11.md): actual uploaded original 7433884 B SHA ba0706f9859c37d9cfe144d9ac960ceaaf4004889ffb4f54aaf63781bc7e23cf; 187/187 ledger, 126 archived path/blob pairs aggregate cross-check against exact owner revision, exact frozen arrays in both ELFs, linked raw clock/yield instructions, independent ELF-to-Image reconstruction. Kernel padded footprint 6356992 B (+196608), initrd stays 3332 B, bound DT byte-identical. Canonical binding c4d5885dfc4410479abcfa27925d3518e30c748556a016aa64e52868c7eb58e1, reverse only Image extent/hash and initrd hash. New BL31-only package candidate pins original, replays binding, requires exact trace-off PL and FSBL/PMU/BL33/DT, unchanged instruction words/RW and exact RX descriptor/table/timestamp-only changes. Loader candidate six staged extents 6591108 B, new UART cap/600 s observation/960 s host budget. No new guard, physical release or timing measurements.
+[Native profile package acceptance / cold gate](../docs/M08_5_4_TRACK_A_PROFILE_PACK_ACCEPTANCE_2026_12_11.md): uploaded original 11580921 B SHA c8f097e552e6fed499eff1f2af13ed514d423b1c24203af60e85139358729ba2, 211/211 ledger; 126 archived inputs unchanged vs nested exact native original, two added Git blobs match owner tree. Native actual BL31 ELF/LOAD bytes checked; reverse new binding table/descriptor and build timestamp yields exact accepted trace-off RX, 101 changed bytes, all 10583 instruction words checked against both RX images and unchanged; RW unchanged. Exact boot binding, all payload hashes, retained bit/DT, new Linux/PID1 and same six staging addresses (6591108 B); exact loader delta title, five UART gate lines and three payload rows, no changed release/staging behavior. Distinct physical launcher pins new package, validates nested profile and prior package, preserves consumed guards, enforces 524288 B UART cap, 600 s observation/960 s host backstop, review all 1024 images and exclusive timing coverage; records sums/median/P95 and aggregate service shares. No physical timing yet.
 
 ### Verification and acceptance
 
 | Boundary | Revision / evidence | Actual status and scope | Outstanding work |
 | --- | --- | --- | --- |
-| Prior source profile | `780b8bf`, source record | 5 focused tests owner-reported PASS, actual real C/RTL CI PASS | No repeat of accepted controls |
-| Native candidate CI | exact owner `d48ada5f504b4dcc1927c4135cbcd2bade03f470` | 18/18 workflows PASS; [push real RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48810321263/job/150071664379), [PR real RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48810336297/job/150071714521) each 1071 tests, 1070 PASS and inherited skip, five new native tests PASS | No separate owner-focused transcript this turn |
-| Owner native | [native acceptance](../docs/M08_5_4_TRACK_A_PROFILE_NATIVE_ACCEPTANCE_2026_12_11.md) | Kernel/PID1 and binding inputs ACCEPTED offline; independently inspected uploaded archive actual binaries and hashes | No Linux/PL rebuild |
-| New package source | `3373ae3eac8c88b4543f87b3fcafc77b212d88a2` | Implemented, four focused synthetic tests; new CI started, results pending at initial inspection | Exact new CI + owner focused tests |
-| New BL31/package | candidate runner | NOT RUN; no native vendor tools or prior retained originals accessible to assistant | Owner build, inspect archive even on failure, preserve workspace |
-| Physical | [trace-on](../docs/M08_5_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_2026_12_10.md), [trace-off](../docs/M08_5_4_TRACK_A_TRACE_OFF_PHYSICAL_ACCEPTANCE_2026_12_11.md), [packed](../docs/M08_5_4_TRACK_A_PACKED_LIVE_PHYSICAL_ACCEPTANCE_2026_12_11.md) | All three previously ACCEPTED; new profile NOT RUN | Distinct exact cold gate only after new package acceptance |
-| Measurement | component source/native records | No actual component timing or total profiler overhead yet | Attribute service before optimization |
+| Native kernel/PID1 | [native acceptance](../docs/M08_5_4_TRACK_A_PROFILE_NATIVE_ACCEPTANCE_2026_12_11.md) | ACCEPTED offline; owner exact frozen arrays, 217088 B capture, unchanged bit/DT, expanded Image footprint | No repeat build |
+| Native package CI | exact owner `0b7f91eb0f855e5b86f0bcd10e75cc8ccb55db1c` | 18/18 workflows PASS; [push RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48814757581/job/150087329333), [PR RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48814771570/job/150087380876) each 1075 tests, 1074 PASS and inherited skip, all four package tests pass | No separate owner-focused transcript this turn |
+| Native BL31/package | [package acceptance](../docs/M08_5_4_TRACK_A_PROFILE_PACK_ACCEPTANCE_2026_12_11.md) | ACCEPTED offline; actual uploaded binary, binding, payload and loader checks | No repeat native build |
+| New physical source | `d1858103375708e623137d55632a7e6f8e85e1b7` | Implemented six focused synthetic tests; new exact CI started, [push RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48815805231), [PR RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48815819233) pending at initial check | Owner focused tests and board-off exact verify-only |
+| Physical | [trace-on](../docs/M08_5_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_2026_12_10.md), [trace-off](../docs/M08_5_4_TRACK_A_TRACE_OFF_PHYSICAL_ACCEPTANCE_2026_12_11.md), [packed](../docs/M08_5_4_TRACK_A_PACKED_LIVE_PHYSICAL_ACCEPTANCE_2026_12_11.md) | All three previously ACCEPTED; profile NOT RUN | Cold exact gate only after all new CI/local preflight pass; independent review of original |
+| Measurement | profile source/native/package records | No physical component times or total profiler overhead | Analyze actual instrumented service, not PL cycles or causal overhead estimate |
 
 ### Constraints and next task
 
-- Preserve exact originals, all consumed guards and existing workspaces. No repeat accepted native builds/physical runs, no guard deletion. Uploaded profile archive inspected; other originals remain owner-side. No board or vendor tool execution by assistant.
-- Run new BL31-only offline package with board off after CI/local tests. If refusal, retain original and workspace, audit before any repeat. Review actual BL31 ELF/LOADs, instruction and RX delta, binding, six staging extents and exact loader. Then create new physical launcher with matching host UART limit and timing gate; no launch from earlier loaders or current candidate.
-- Frozen twin, weights, validation order, sealed TEST, earlier draft PRs, protection, per-image deadline and one-shot workflow unchanged. Host wait not PL cycles; calibration is not full profiler overhead. No speedup, global drain or warm reuse claim.
+- Preserve originals and all consumed guards. No repeat accepted runs/builds, guard deletion, warm rearm, unsafe allocation release, flash writes or post-release debugger target access. Uploaded native package audited; prior original full packages remain owner-side. No board/tool access by assistant.
+- Exact new CI and focused tests plus board-off verify-only required. If refusal, stop and audit; do not proceed. Cold supervised attempt only with existing standing authorization, explicit CLI approval, correct board/JTAG mode and actual functioning cooling. Close PuTTY/other UART/hardware clients. Jumper changes only unpowered.
+- New attempt is exclusive-create after quiet gate, before XSDB. Preserve evidence even on failure, power off, no retry. If reviewer refuses after host run, inspect original bytes, do not rerun. Frozen twin, weights, validation order, sealed TEST, earlier draft PRs, per-image deadline unchanged.
+- Component timing is instrumented exclusive host service attribution; adjacent-clock calibration not full overhead; host wait not PL cycles; no speedup or repeatability claim from one run.
 
 ### Owner-local verification
 
@@ -46,28 +46,24 @@ git pull --ff-only origin agent/neuromorphic-accelerator-v1-m08-matched-experime
 git log -1 --oneline
 cd Neuromorphic_Accelerator/v1
 export PYTHONDONTWRITEBYTECODE=1
-python3 -m unittest discover -s tests -p 'test_m08_application_track_a_profile_pack.py' -v
+python3 -m unittest discover -s tests -p 'test_m08_application_track_a_profile_physical.py' -v
+source "$HOME/Vivado/2025.2/Vivado/settings64.sh"
+python3 scripts/m08_application_track_a_profile_physical.py --verify-only
 ```
 
-Expected four tests OK. After exact new CI and owner tests PASS, board off:
+Expected six tests OK and `NPS1_TRACK_A_FULL1024_PROFILE_EXACT_PACKAGE_OFFLINE_PASS`; no board access or guard consumption. After exact-head CI and both local checks PASS, board cold JTAG mode with operating cooling and supervised, close other clients, power on, then:
 
 ```bash
-source "$HOME/Vivado/2025.2/Vivado/settings64.sh"
-command -v xsdb tclsh aarch64-linux-gnu-gcc
 BASE="$HOME/Thesis_Evidence/M08"
-OUT="$(mktemp -d "$BASE/m08_application_track_a_profile_pack_XXXXXXXX")"
-python3 scripts/m08_application_track_a_profile_pack.py --out "$OUT"
-(cd "$OUT/receipt" && sha256sum -c SHA256SUMS)
-sha256sum "$OUT/original_track_a_profile_pack.tar.gz"
-cat "$OUT/receipt/result.json"
-echo "$OUT"
+OUT="$(mktemp -d "$BASE/m08_application_track_a_profile_physical_XXXXXXXX")"
+python3 scripts/m08_application_track_a_profile_physical.py --run-profile-full1024 --approve-cold-nps1 --out "$OUT" --uart /dev/ttyUSB1
 ```
 
-Expected `M08_TRACK_A_PROFILE_NATIVE_PACKAGE_REVIEW_ONLY` if candidate succeeds; no physical authority. Share original archive including on failure, preserve workspace.
+Power off on completion/fault/hang/cooling issue. Expected `NPS1_TRACK_A_FULL1024_PROFILE_NUMERIC_TIMING_REVIEW_COMPLETE_INDEPENDENT_ACCEPTANCE_REQUIRED`. Share `original_track_a_profile_physical.tar.gz` including on failure. Preserve guard and workspace; no retry. No physical acceptance until independent review.
 
 ### References for resumption
 
-[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [component source](../docs/M08_5_4_TRACK_A_PROFILE_SOURCE_2026_12_11.md), [native candidate](../docs/M08_5_4_TRACK_A_PROFILE_NATIVE_CANDIDATE_2026_12_11.md), [native acceptance and new package](../docs/M08_5_4_TRACK_A_PROFILE_NATIVE_ACCEPTANCE_2026_12_11.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md), [reusable prompt](../development/templates/CONTINUATION_PROMPT.md). Previous checkpoint retained in Git; no competing active handoff.
+[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [component source](../docs/M08_5_4_TRACK_A_PROFILE_SOURCE_2026_12_11.md), [native acceptance](../docs/M08_5_4_TRACK_A_PROFILE_NATIVE_ACCEPTANCE_2026_12_11.md), [package acceptance / cold gate](../docs/M08_5_4_TRACK_A_PROFILE_PACK_ACCEPTANCE_2026_12_11.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md), [reusable prompt](../development/templates/CONTINUATION_PROMPT.md). Previous checkpoint retained in Git; no competing active handoff.
 
 ## Accepted engineering foundations
 
