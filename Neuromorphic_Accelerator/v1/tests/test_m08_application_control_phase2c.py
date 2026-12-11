@@ -1,11 +1,13 @@
 """Phase 2C conditional model and exact repository-source audit; no board."""
 import sys
 import tempfile
+import tarfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import m08_application_control_phase2c as p
+import m08_application_control_phase2c_capture as capture
 
 
 class Phase2C(unittest.TestCase):
@@ -80,6 +82,43 @@ class Phase2C(unittest.TestCase):
         w.observe_loss("ams_upper", delivered=True)
         self.assertTrue(w.published)
         self.assertFalse(self.gate(w, "result", seq=2))
+
+    def test_read_only_source_capture_and_drift(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            app = root / "app"
+            src = app / "src"
+            src.mkdir(parents=True)
+            f = src / "pm_config.c"
+            f.write_bytes(b"exact synthetic vendor file")
+            expected = {"src/pm_config.c": capture.sha(f.read_bytes())}
+            files = capture.source_bytes(app, expected)
+            out = root / "out"
+            out.mkdir()
+            archive = capture.seal(out, files)
+            with tarfile.open(archive, "r:gz") as t:
+                self.assertEqual(set(t.getnames()), {"SHA256SUMS", "src/pm_config.c"})
+                self.assertEqual(t.extractfile("src/pm_config.c").read(), f.read_bytes())
+                self.assertIn(expected["src/pm_config.c"].encode(),
+                              t.extractfile("SHA256SUMS").read())
+            with self.assertRaises(ValueError):
+                capture.seal(out, files)
+            f.write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "manifest mismatch"):
+                capture.source_bytes(app, expected)
+            f.write_bytes(b"exact synthetic vendor file")
+            (src / "extra.h").write_bytes(b"unexpected")
+            with self.assertRaisesRegex(ValueError, "manifest mismatch"):
+                capture.source_bytes(app, expected)
+            (src / "extra.h").unlink()
+            (src / "alias.c").symlink_to(f)
+            with self.assertRaisesRegex(ValueError, "symlink"):
+                capture.source_bytes(app, expected)
+            fresh = root / "fresh"
+            fresh.mkdir()
+            with self.assertRaisesRegex(ValueError, "unsafe member"):
+                capture.seal(fresh, {"../escape": b"x"})
+            self.assertFalse(list(fresh.iterdir()))
 
     def test_boundary_protocol_and_publication(self):
         for field in ("ordered", "owner", "bounds", "token", "deadline",

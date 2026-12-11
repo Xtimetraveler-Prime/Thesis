@@ -128,7 +128,7 @@ int main(void)
             denied(&m);
         }else assert(invoke(&m,NPS_LIVE,0,0)==1 && !m.transient_seen && m.operations==48);
     }
-    printf("M08_PHASE2C_TRANSIENT_C omitted_slots=47 detected=%u\\n",EXPECT_CHECKS==96?47U:0U);
+    printf("M08_PHASE2C_TRANSIENT_C omitted_slots=47 detected=%u\n",EXPECT_CHECKS==96?47U:0U);
     printf("M08_PHASE2_LIVE_STUDY checks=%u actions=48 sticky=48 injected=%u transient_detected=%u\n",
         EXPECT_CHECKS,4U*EXPECT_CHECKS,EXPECT_CHECKS==96);
     return 0;

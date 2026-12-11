@@ -54,7 +54,8 @@ ROUTE = ("pmu_present", "uart1", "lpd_bus", "uart_tx", "uart_rx",
          "pl0", "afi_reset", "hpm0_width", "hp0_read_width", "hp0_write_width")
 ACTIONS = (
     obs("owner", "dynamic", "local and secure owner/mapping/deadline continuity"),
-) + tuple(obs("route_" + n, "conditional_static",
+) + tuple(obs("route_" + n, "dynamic" if n in ("pmu_present", "uart1", "lpd_bus", "pl0", "afi_reset")
+              else "conditional_static",
               "actual PS writer/reset exclusion; clock/reset status remains live") for n in ROUTE) + (
     obs("ggs6", "conditional_static", "GGS6 writers/reset"),
     obs("csu_status", "dynamic", "CSU state and reset"),
