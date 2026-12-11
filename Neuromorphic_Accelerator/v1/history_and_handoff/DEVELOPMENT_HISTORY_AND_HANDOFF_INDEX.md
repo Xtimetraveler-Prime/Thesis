@@ -7,30 +7,32 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-11, America/Denver.  
-**Session mode:** Analysis and documentation; physical profile accepted, optimization plan only (no implementation).  
+**Session mode:** Development; Phase 1 source-only control-path audit and diagnostic overlay, no native/physical release.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
-**Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94. Owner worktree not directly observable.  
-**Inspected owner revision:** `6a561a81da23e186ec7a18eb6ebb687702771dd1`  
-**Last functional revision:** `d1858103375708e623137d55632a7e6f8e85e1b7`  
-**Current milestone:** M08.5.4 active; all three full1024 controls and fourth exclusive profile physical ACCEPTED.  
-**Next action:** source-only internal control-path cost/count audit and reviewed fast-control contract. Track B not begun.
+**Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94. Owner worktree not observable.  
+**Last functional revision:** `915f7bb254f319318fc79238827f55bf2938e344`  
+**Current milestone:** M08.5.4 active; all four physical Track A baselines accepted, Phase 1 optimization source increment.  
+**Next action:** source verification, bounded diagnostic snapshot and initialization-qualified session proof, no physical launch. Track B not begun.
 
-### Results and decision
+### Objective and completed work
 
-[Physical profile acceptance and optimization plan](../docs/M08_5_4_TRACK_A_PROFILE_PHYSICAL_ACCEPTANCE_AND_OPTIMIZATION_2026_12_11.md): uploaded exact 16839883 B original SHA 6ee109a425fe4ca7daa8f97716408639b21935c9e8cc74f27b1196d4878ac358, 172/172 ledger. Actual UART parser replay and independent signed64 full-decay reference exact 10240 counts/1024 predictions; six DDR readbacks and stage snapshots exact; prior guards preserved, new consumed guard SHA 5ccede514868f843b4f5704937d5d54ef48b18a9a1cf442cb950e0603fd706f2. Raw clock coverage exact, no lockup warnings. Mean 284.830 ms, median 284.815, P95 285.132; SMC 282.490 ms mean (99.1785%), other buckets combined 2.340 ms. Source-derived 109 LIVE/frame, 96 synchronous lifetime exchanges/LIVE, 10464/frame, 10715136/population; internal PMU latency not measured. Optimize secure control amplification first, not PL datapath or DDR traffic. Require preservation of protection, explicit fresh lifetime/fault review for changed check granularity, no cached unchecked authorization. All Amdahl estimates are hypothetical.
+[Physical profile acceptance and optimization plan](../docs/M08_5_4_TRACK_A_PROFILE_PHYSICAL_ACCEPTANCE_AND_OPTIMIZATION_2026_12_11.md) remains canonical: 10240 counts/1024 predictions exact, mean 284.830 ms, SMC 99.1785%, 109 LIVE/frame, 96 lifetime exchanges/LIVE. [Phase 1 source audit and session contract](../docs/M08_5_4_CONTROL_PATH_AUDIT_AND_SESSION_CONTRACT_2026_12_11.md): reviewed actual archived provider and IPI effective bytes; actual source candidate adds diagnostic counters for inclusive LIVE/exchange/pending wait, no auth change. Real C fixture couples actual provider and PMU/EL3 protocol with modeled transport, 111616 LIVE/10715136 exchanges and 384 injection cases; tests implemented. Actual source overlay generation on uploaded exact original package passed, no vendor compile. Two additional owner LIVE outside service, snapshot must account separately. Owner asks whether once-only protection feasible: static qualification yes if immutable and reset-safe; continuous fault/lifetime/ownership enforcement remains required. No cached success authorization. 
 
 ### Verification and acceptance
 
 | Boundary | Status |
 | --- | --- |
-| Owner exact CI `6a561a81da23e186ec7a18eb6ebb687702771dd1` | 18/18 PASS; [push RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48816450577/job/150093328803), [PR RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48816465073/job/150093380705), each 1080 PASS + one inherited skip and six launcher tests pass |
-| Profile physical | ACCEPTED for full population readout/exclusive instrumented service, not PL cycles, per-tick trace or profiler overhead |
-| Prior controls | ACCEPTED; see [roadmap](../roadmap.md) and technical records; no repeats |
-| Optimization | Plan only, no changed functional code, test, native build or new release |
+| Prior physical profile | ACCEPTED; all original/guards preserved; exact owner CI 18/18, prior record has links |
+| Source-only overlay | Exact script/header blob matches remote, actual archive generation PASS; hashes in new technical record |
+| Functional source/RTL CI | `915f7bb254f319318fc79238827f55bf2938e344`, [push RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48822881256), [PR RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48822893151) initially pending; inspect actual results |
+| Native / physical | NOT RUN for new diagnostic; no new package, snapshot interface or physical authorization |
+| Optimization | No changed protection or measured speedup; initialization-only proof and internal time attribution pending |
 
-### Next implementation and constraints
+### Next concrete task and constraints
 
-Read archived effective sources and relevant repository source/tests: kernel owner/runtime, provider, TF-A custom SMC and PMU lifetime/transport adapters. First implement source-only exact check-count/fault audit and internal timing instrumentation proposal with bounded private post-service summary, preserve existing semantics. Then evaluate distinct fast-control candidate with native/physical gates and same frozen Track A population. Do not simply delete checks, skip PMU calls, or authorize unchecked batches. Preserve thermal/watchdog/error actions, secure owner/range, token ordering, deadlines, fail-closed behavior, no unsafe reuse, no prior guard deletion or repeat. No source/native/physical change in this analysis-only increment. No local hardware command needed. Resume by pulling exact branch and reading new record.
+Review source/CI tests, then integrate bounded post-service diagnostic snapshot (exact fixed output, trusted static owner, no arbitrary pointer/reset/regrant), separate out-of-service LIVE calls and counter frequency. Establish register immutability, reset/route/fault invalidation and writer exclusion. No change to actual protections without independently justified review. PMU safety event actions unchanged; retain single cold one-shot gates and all originals, no repeats. Use same trace-off PL/frozen population where feasible. No hardware commands now. 
+
+### Owner-local verification
 
 ```bash
 cd ~/Git/Thesis
@@ -39,12 +41,20 @@ git branch --show-current
 git pull --ff-only origin agent/neuromorphic-accelerator-v1-m08-matched-experiments
 git log -1 --oneline
 cd Neuromorphic_Accelerator/v1
-cat docs/M08_5_4_TRACK_A_PROFILE_PHYSICAL_ACCEPTANCE_AND_OPTIMIZATION_2026_12_11.md
+export PYTHONDONTWRITEBYTECODE=1
+python3 -m unittest discover -s tests -p 'test_m08_application_control_profile.py' -v
+BASE="$HOME/Thesis_Evidence/M08"
+PACK="$BASE/m08_application_track_a_profile_pack_HMKEAgln/original_track_a_profile_pack.tar.gz"
+OUT="$(mktemp -d "$BASE/m08_control_profile_source_XXXXXXXX")"
+python3 scripts/m08_application_control_profile_source.py --archive "$PACK" --out "$OUT/generated"
+cat "$OUT/generated/manifest.json"
 ```
+
+Expected four tests OK and M08_CONTROL_PROFILE_SOURCE_CANDIDATE_ONLY. Board off. Stop on failure. No native build or physical attempt.
 
 ### References
 
-[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [physical profile and plan](../docs/M08_5_4_TRACK_A_PROFILE_PHYSICAL_ACCEPTANCE_AND_OPTIMIZATION_2026_12_11.md), [native package](../docs/M08_5_4_TRACK_A_PROFILE_PACK_ACCEPTANCE_2026_12_11.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md), [continuation prompt](../development/templates/CONTINUATION_PROMPT.md). Prior handoff preserved in Git.
+[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [physical acceptance and optimization plan](../docs/M08_5_4_TRACK_A_PROFILE_PHYSICAL_ACCEPTANCE_AND_OPTIMIZATION_2026_12_11.md), [Phase 1 technical contract](../docs/M08_5_4_CONTROL_PATH_AUDIT_AND_SESSION_CONTRACT_2026_12_11.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md), [continuation prompt](../development/templates/CONTINUATION_PROMPT.md). Prior handoff retained in Git.
 
 ## Accepted engineering foundations
 
