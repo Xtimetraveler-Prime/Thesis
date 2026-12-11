@@ -7,30 +7,30 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-11, America/Denver.  
-**Session mode:** Development; Phase 2B optimized PMU native accepted, matched BL31 binding/package gate implemented; no physical operation.  
+**Session mode:** Development; Phase 2B exact-read PMU matched package accepted offline, distinct physical gate implemented; no assistant hardware operation.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
-**Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94. Owner workspace not observable.  
-**Inspected native owner:** `909c2b9a67adfd91db4973900e655cd437b343e4`  
-**Last functional revision:** `cd3b71655fe469ca278ed8c60da349abb3b47774`  
-**Current milestone:** M08.5.4; five accepted physical Track A baselines, Phase 2B native optimization accepted. Track B not begun.  
-**Next gate:** exact CI/local tests, then board-off matched BL31 binding/package build and independent original review.
+**Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94.  
+**Inspected native owner:** `857fb45baa113b84a784d1afc27a562e85f6b5e1`  
+**Last functional revision:** `47f28be060fd0b05e2125bdcc1d063bd1a880cc9`  
+**Current milestone:** M08.5.4; five physical controls accepted, optimized PMU and bound package accepted offline. Track B not begun.  
+**Next gate:** exact CI/local focused tests, offline smoke and verify-only, then distinct cold physical experiment and independent original review.
 
 ### Objective and completed work
 
-[Optimized PMU native acceptance and matched package](../docs/M08_5_4_PHASE2B_PMU_NATIVE_ACCEPTANCE_AND_BOUND_PACKAGE_2026_12_11.md): actual uploaded 27236004 B archive SHA b4f837b1a064eb7d6f398d8faef0c883cd2e255eb6f52724bd84fa41fdc1cb42, 71/71 ledger, recovered accepted first-fault workspace exact, 155-file candidate manifest differs from application baseline only in direct 35-read PM adapter specialization. Actual Vitis all three C units compile/link, candidate ELF 879200 B SHA c6b37f2fd0fb144dae9cb44e6d6abf0ac64d8f8835da33b93eb19ea5c3ee860b, first LOAD +384 B, config exact, all 17407 listed instruction words match actual ELF, hot loop replaced by direct reads. Offline native accepted; speedup NOT measured. New binding digest 2b5bebfa27d8c19732c58d96150c78798dd573ace56d783cb08309a2018fda74, BL31-only builder requires zero changed instruction words, same LOAD geometry/RW and exact RX descriptor/timestamp-only delta, loader only PMU and RX payload hashes/size/title changed; all other artifacts and prior guards retained. No physical authority.
+[Native package acceptance and physical gate](../docs/M08_5_4_PHASE2B_PMU_BOUND_PACKAGE_ACCEPTANCE_AND_PHYSICAL_GATE_2026_12_11.md): actual original 43923063 B SHA 146b6ca14dbbccc8a259fcbdcdf114f7338772f99b86cdeecd3e405dd5d07348, 240/240 ledger. Optimized PMU exact, all remaining non-BL31 payloads unchanged, actual new BL31 ELF 2b68c1958fc2519e5f96878f7edf89fee8f36deb3595e3b988048a64a2a9eb84, 10915 instruction words in each listing verified against ELF, zero instruction changes, identical RW, only 38 RX descriptor/timestamp bytes differ. Binding exact; all six DDR staging extents unchanged 6595204 B. Runner and manifest independently replayed, offline Tcl syntax PASS; five consumed guards preserved. New distinct one-shot physical gate retains same cold workflow, capture and diagnostic instrumentation. Baseline mean 286.067 ms, median 286.049 ms, 26.572 us/exchange, pending 22.827 us/exchange. No measured new speedup.
 
 ### Verification and acceptance
 
 | Boundary | Status |
 | --- | --- |
-| Exact owner `909c2b9` | 18/18 CI PASS; [push RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48838984619/job/150173416418), [PR RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48838999352/job/150173472898) each 1106 PASS + one inherited skip |
-| Optimized PMU | ACCEPTED offline exact native archive, config/source/ELF/actual instruction review, no formal equivalence or physical timing proof |
-| Package source `cd3b71655fe469ca278ed8c60da349abb3b47774` | Independent binding digest/header and actual archive anchor checks; four focused tests implemented; [push RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48841002346), [PR RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48841017003) initially pending |
-| Native package / physical | NOT RUN; no new release. Do not repeat accepted PMU build or previous five physical runs. |
+| Exact native owner | 18/18 CI PASS, [push RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48841332908/job/150181809905), [PR RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48841348270/job/150181867702) each 1110 PASS/1 inherited skip |
+| Native bound package | ACCEPTED offline, actual original review and Tcl definitions syntax PASS |
+| Physical launcher | `47f28be060fd0b05e2125bdcc1d063bd1a880cc9`, three focused tests implemented; exact CI and full owner-local preflight required |
+| New physical timing | NOT RUN; prior five accepted and consumed |
 
 ### Next concrete task and constraints
 
-Run exact CI/local tests and native package gate only; upload sealed original even on failure. Review linked actual BL31 zero instruction delta and same RX/RW geometry, exact new outer binding/loader, then distinct one-shot physical timing gate; keep same 96-exchange protocol and diagnostic timing instrumentation and original population. No coalescing or cached readiness admitted; persistent invalidation proof still pending. No new Linux/PL/FSBL/PMU build, prior guard removal, old experiment rerun, unsafe resource release or TEST access. Owner vendor tools unavailable to assistant; no measured new speedup. No physical operation until distinct acceptance.
+After exact CI/local tests/offline checks pass, distinct cold physical run once with approved CLI and supervision; actual cooling, exclusive UART, no post-release target access. Preserve all guards, power off on completion/fault/hang, no automatic retry. Upload original even on failure. Independently review actual population parity, capture and nested timing; compare to accepted diagnostic baseline. Coalescing still test-only; no weakened protection, no prior accepted rebuild/rerun, no TEST access. No board access by assistant.
 
 ### Owner-local verification
 
@@ -42,24 +42,22 @@ git pull --ff-only origin agent/neuromorphic-accelerator-v1-m08-matched-experime
 git log -1 --oneline
 cd Neuromorphic_Accelerator/v1
 export PYTHONDONTWRITEBYTECODE=1
-python3 -m unittest discover -s tests -p 'test_m08_application_control_phase2*.py' -v
+python3 -m unittest discover -s tests -p 'test_m08_application_control_phase2_pmu_physical.py' -v
+source "$HOME/Vivado/2025.2/Vivado/settings64.sh"
+python3 scripts/m08_m085_startup_physical_session.py --check-xsdb
+python3 scripts/m08_application_control_phase2_pmu_physical.py --verify-only
 ```
-Expected 14 tests OK. Board off. After exact CI and local checks:
+Expected three tests OK, offline XSDB smoke PASS, NPS1_TRACK_A_FULL1024_PHASE2_PMU_EXACT_PACKAGE_OFFLINE_PASS. Board off, stop on refusal. After exact CI/local PASS and cold supervised preflight:
 ```bash
-command -v git make aarch64-linux-gnu-gcc aarch64-linux-gnu-readelf aarch64-linux-gnu-objdump tclsh
 BASE="$HOME/Thesis_Evidence/M08"
-OUT="$(mktemp -d "$BASE/m08_control_phase2_pmu_pack_XXXXXXXX")"
-python3 scripts/m08_application_control_phase2_pmu_pack.py --out "$OUT"
-(cd "$OUT/receipt" && sha256sum -c SHA256SUMS)
-sha256sum "$OUT/original_control_phase2_pmu_pack.tar.gz"
-cat "$OUT/receipt/result.json"
-echo "$OUT"
+OUT="$(mktemp -d "$BASE/m08_control_phase2_pmu_physical_XXXXXXXX")"
+python3 scripts/m08_application_control_phase2_pmu_physical.py --run-phase2-pmu-full1024 --approve-cold-nps1 --out "$OUT" --uart /dev/ttyUSB1
 ```
-Expected M08_PHASE2_PMU_BOUND_PACKAGE_REVIEW_ONLY if native succeeds. Upload original_control_phase2_pmu_pack.tar.gz regardless of status. No board operation; preserve receipt and workspace.
+Expected NPS1_TRACK_A_FULL1024_PHASE2_PMU_REVIEW_COMPLETE_INDEPENDENT_ACCEPTANCE_REQUIRED. Power off, upload original_control_phase2_pmu_physical.tar.gz regardless of result. Preserve guard and receipt.
 
 ### References
 
-[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [Phase 2A physical baseline](../docs/M08_5_4_CONTROL_SNAPSHOT_PHYSICAL_ACCEPTANCE_AND_PHASE2A_2026_12_11.md), [Phase 2B readiness](../docs/M08_5_4_PHASE2B_PMU_READINESS_AUDIT_AND_NATIVE_GATE_2026_12_11.md), [workspace recovery](../docs/M08_5_4_PHASE2B_PMU_WORKSPACE_RECOVERY_2026_12_11.md), [native acceptance/package](../docs/M08_5_4_PHASE2B_PMU_NATIVE_ACCEPTANCE_AND_BOUND_PACKAGE_2026_12_11.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md), [continuation prompt](../development/templates/CONTINUATION_PROMPT.md). Prior handoff retained in Git.
+[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [baseline snapshot](../docs/M08_5_4_CONTROL_SNAPSHOT_PHYSICAL_ACCEPTANCE_AND_PHASE2A_2026_12_11.md), [native PMU acceptance](../docs/M08_5_4_PHASE2B_PMU_NATIVE_ACCEPTANCE_AND_BOUND_PACKAGE_2026_12_11.md), [native package acceptance / physical gate](../docs/M08_5_4_PHASE2B_PMU_BOUND_PACKAGE_ACCEPTANCE_AND_PHYSICAL_GATE_2026_12_11.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md), [continuation prompt](../development/templates/CONTINUATION_PROMPT.md). Prior handoff retained in Git.
 
 ## Accepted engineering foundations
 
