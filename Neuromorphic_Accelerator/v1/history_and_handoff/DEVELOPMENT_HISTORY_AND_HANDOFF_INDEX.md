@@ -7,41 +7,42 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-11, America/Denver.  
-**Session mode:** Development, Phase 2C source-only; owner read-only source capture and independent review next.  
+**Session mode:** Development; exact Phase 2C source capture reviewed, new source/native-only IRQ candidate.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94. Owner worktree not observable.  
-**Inspected pre-handoff HEAD / last functional revision:** `2c01b50792f3adb9eb5cc28d7bb149b0d4f6d614`  
-**Current milestone:** M08.5.4 Phase 2C; six accepted full1024 Track A physical controls, exact-read PMU remains the accepted baseline.  
+**Inspected pre-handoff HEAD / last functional revision:** `fff780e134b5a8f0610d6b83ff527008f45da2ef`  
+**Current milestone:** M08.5.4 Phase 2C; six accepted full1024 Track A controls, exact-read PMU remains accepted baseline.  
 **Next milestone:** Not authorized.
 
 ### Objective and completed work
 
-[Phase 2C lifetime qualification technical record](../docs/M08_5_4_PHASE2C_LIFETIME_QUALIFICATION_2026_12_11.md): exact source audit of 43 logical PMU predicates and 48 provider actions; one-shot conditional invalidation model, expanded real portable C provider transient study at all 47 omitted post-action slots; existing test-only 49-exchange provider not deployed. Original detected 47/47, study 0/47 in actual prior C CI. The ideal ordered-witness model is conditional, not actual hardware fault delivery. Added read-only exact optimized native-source capture for missing writer/reset/IRQ evidence. **Keep all 96 exchanges, no authorization to omit checks.** No change to accepted firmware, PL, workloads or physical originals.
+[Phase 2C exact PMU capture and IRQ fast path](../docs/M08_5_4_PHASE2C_IRQ_FAST_PATH_2026_12_11.md): uploaded original 302566 B SHA 347aa7bfaf8efadd9743169644bf93cd634c4ad885a42770cb341e66c3e360eb, 159/159 ledger and 155/155 manifest hashes independently verified. Actual pm_config.c and other PMU writers inspected; external writer/reset and interrupt coverage still incomplete. Keep 96 exchanges, reject unproved 49-exchange study. Implemented exact singleton IPI0 fast dispatch source-only and gated one native-only build using retained accepted workspace. Actual host C differential over 8,388,608 ready snapshots and one not-ready PASS, callback traces equal; no actual speedup measured. No accepted firmware, PL, workload or original evidence modified.
 
 ### Verification and acceptance
 
 | Boundary | Actual status |
 | --- | --- |
-| First functional revision `36fab46265f44df4156693f73a9eaff539b6aa0d` | [Actual PR C/RTL job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48847921133/job/150205303074) SUCCESS: 1118 pass, one inherited skip; 5 new Python tests and 47/0 C counterexamples |
-| Last functional revision `2c01b50792f3adb9eb5cc28d7bb149b0d4f6d614` | 10/18 workflow runs success, 8 in progress at inspection; [push real RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48848230276), [PR real RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48848245060); check exact revision, not inherited result |
-| Owner-local / retained PMU source capture | NOT RUN; exact original and actual workspace unavailable to assistant |
-| Accepted native/physical | Prior [Phase 2B acceptance](../docs/M08_5_4_PHASE2B_PMU_PHYSICAL_ACCEPTANCE_2026_12_11.md) unchanged, six consumed attempts, exact matched baseline 247.604 ms median / 4.038 images/s, 96 exchanges; no new native or physical work |
+| Previous exact HEAD `9f6eefe78ee7785a05ed2eef3fee93872614fa2a` | 18/18 CI PASS; prior 47/0 transient study remains test-only |
+| New source candidate | Actual independent cc extracted old/new dispatcher differential PASS against uploaded exact source; tests and native runner committed, native NOT RUN |
+| Current functional SHA `fff780e134b5a8f0610d6b83ff527008f45da2ef` | Initial [push real RTL CI](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48850007796) pending; check actual exact-head jobs |
+| Owner-local source capture | Original supplied and independently verified internal hashes, accepted source/ELF identity recorded; native archive itself not reopened in assistant |
+| Native/physical | Prior [Phase 2B physical acceptance](../docs/M08_5_4_PHASE2B_PMU_PHYSICAL_ACCEPTANCE_2026_12_11.md) unchanged: median 247.604 ms, 4.038 images/s; six consumed attempts, no new physical release |
 
 ### Outstanding issues and do-not-repeat constraints
 
-- All six full1024 physical attempts accepted and consumed. Preserve originals, guard files and workspaces; no repeat to resume, no old PMU/BL31/Linux/PL rebuild, no automatic retry or new release. Latest original and guard identities in [physical acceptance](../docs/M08_5_4_PHASE2B_PMU_PHYSICAL_ACCEPTANCE_2026_12_11.md); original archive SHA 6827596600cb8ccb09c49673eca313d8267bd895fca8dac41fd31494222966e1, guard SHA 4a3b14f18d86420b141b185a1cea644c8b9c414f6b84e250c0fcb71d20f8a4c7.
-- Pending includes PMU processing, notification and local polling, not isolated PMU compute; single matched run each. No global drain or generic reuse proof. No cached success or dropped observations. Exact effective writer/reset/IRQ coverage incomplete, including pm_config.c and external writers. Visible pending-cut assumption unproved; delivered sticky event hook not universal. Keep original thermal/error/watchdog actions, owner/bounds/deadlines/tokens/barriers/publication. No TEST access, frozen twin change or merge.
+- Preserve all six accepted original physical archives, guards and retained workspace; no old build or physical replay. Latest physical original SHA 6827596600cb8ccb09c49673eca313d8267bd895fca8dac41fd31494222966e1, guard SHA 4a3b14f18d86420b141b185a1cea644c8b9c414f6b84e250c0fcb71d20f8a4c7. Do not rebuild accepted exact-read PMU just for resumption. New native candidate is distinct and uses one deliberate exact workspace advance only.
+- Pending includes PMU processing, notification and local polling, not pure PMU compute. No full external writer/reset proof, universal sticky invalidation, global drain or warm reuse. No omitted checks or new authorization. Singleton path retains mixed/unknown interrupt ordering and all vendor safety actions; native code benefit and occurrence frequency unknown. No TEST access, frozen twin change or merge.
 
 ### Next concrete development task
 
-**Goal:** Resolve the missing exact-source writer/reset/interrupt-ordering evidence for Phase 2C; maintain full protection.  
-**Relevant files:** [new source audit/model](../scripts/m08_application_control_phase2c.py), [read-only capture](../scripts/m08_application_control_phase2c_capture.py), [tests](../tests/test_m08_application_control_phase2c.py), [PMU readiness audit](../docs/M08_5_4_PHASE2B_PMU_READINESS_AUDIT_AND_NATIVE_GATE_2026_12_11.md), [Phase 1A session contract](../docs/M08_5_4_CONTROL_PATH_AUDIT_AND_SESSION_CONTRACT_2026_12_11.md).  
-**Sequence:** check exact functional CI and owner focused tests. Review one new read-only source capture from idle retained optimized PMU workspace; verify SHA ledger and source identities independently. Trace actual configuration/EM/AMS/GGS/OCM writer/reset paths and interrupt ordering including unobserved pending/read-failure and external writers. Establish ordered persistent invalidation at each proposed removed observation and every affected owner/MMIO/DMA/publication boundary; if infeasible, reject reduction and retain full checks, investigate a semantics-preserving alternative.  
-**Acceptance / stop:** No deployment of 49-exchange study until full ordered protection proof; modeled 130.309 ms remains hypothetical. Stop on missing/drifted original or workspace, preserve refusal; do not rebuild or repeat a consumed run. No new hardware authorization.
+**Goal:** verify the native singleton IPI0 optimization is meaningful without changing protection.  
+**Relevant files:** [technical record and exact local commands](../docs/M08_5_4_PHASE2C_IRQ_FAST_PATH_2026_12_11.md), [source generator](../scripts/m08_application_control_phase2c_irq.py), [native gate](../scripts/m08_application_control_phase2c_irq_native.py), [focused tests](../tests/test_m08_application_control_phase2c_irq.py).  
+**Sequence:** verify exact functional CI, owner focused tests/source transform using the existing original capture, then one distinct offline Vitis build in retained exact workspace. Inspect original new native receipt independently, actual instruction/LOAD/config delta and fast path/mixed path behavior before deciding on any distinct bound package.  
+**Acceptance / stop:** native marker is review only, no physical release. If drift/refusal or no meaningful optimization, retain original and review rather than retry; continue semantics-preserving control-path alternatives. 49-exchange study still rejected, 130.309 ms hypothetical only.
 
 ### Owner-local verification
 
-Board off, retained native workspace idle; stop on branch divergence, uncommitted conflict or test/capture refusal. Do not discard owner files.
+Board off. Pull active branch fast-forward only, check exact HEAD and original evidence; full commands in [technical record](../docs/M08_5_4_PHASE2C_IRQ_FAST_PATH_2026_12_11.md#owner-local-verification-and-one-distinct-offline-native-build).
 
 ```bash
 cd ~/Git/Thesis
@@ -51,21 +52,14 @@ git pull --ff-only origin agent/neuromorphic-accelerator-v1-m08-matched-experime
 git log -1 --oneline
 cd Neuromorphic_Accelerator/v1
 export PYTHONDONTWRITEBYTECODE=1
-python3 -m unittest discover -s tests -p 'test_m08_application_control_phase2c.py' -v
-python3 -m unittest discover -s tests -p 'test_m08_application_control_phase2.py' -v
-python3 scripts/m08_application_control_phase2c.py
-BASE="$HOME/Thesis_Evidence/M08"
-OUT="$(mktemp -d "$BASE/m08_control_phase2c_source_XXXXXXXX")"
-python3 scripts/m08_application_control_phase2c_capture.py --out "$OUT"
-(cd "$OUT" && sha256sum -c archive.sha256)
-echo "$OUT/phase2c_pmu_source_capture.tar.gz"
+python3 -m unittest discover -s tests -p 'test_m08_application_control_phase2c_irq.py' -v
 ```
 
-Expected six focused tests OK, four C differential harness tests OK, 47/0 markers, M08_PHASE2C_STUDY_ONLY_KEEP_96 and, only if real retained workspace matches, M08_PHASE2C_PMU_SOURCE_CAPTURE_ONLY. Share the new source capture archive or refusal output; no need to resubmit or rerun accepted physical/native experiments.
+Then use the existing capture and exact native commands in technical record after CI green. Expected five focused tests OK, M08_IRQ_FAST_DIFFERENTIAL_PASS and M08_PHASE2C_IRQ_SOURCE_ONLY, native M08_PHASE2C_IRQ_NATIVE_REVIEW_ONLY if actual build succeeds. Share new native original even on failure; no physical run.
 
 ### References for resumption
 
-[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture/comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [Phase 2C record](../docs/M08_5_4_PHASE2C_LIFETIME_QUALIFICATION_2026_12_11.md), [optimized physical acceptance](../docs/M08_5_4_PHASE2B_PMU_PHYSICAL_ACCEPTANCE_2026_12_11.md), [native PMU acceptance](../docs/M08_5_4_PHASE2B_PMU_NATIVE_ACCEPTANCE_AND_BOUND_PACKAGE_2026_12_11.md), [Phase 2A study and baseline](../docs/M08_5_4_CONTROL_SNAPSHOT_PHYSICAL_ACCEPTANCE_AND_PHASE2A_2026_12_11.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md), [stable continuation prompt](../development/templates/CONTINUATION_PROMPT.md). Previous checkpoint preserved in Git.
+[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [Phase 2C source capture/IRQ](../docs/M08_5_4_PHASE2C_IRQ_FAST_PATH_2026_12_11.md), [prior lifetime study](../docs/M08_5_4_PHASE2C_LIFETIME_QUALIFICATION_2026_12_11.md), [accepted physical baseline](../docs/M08_5_4_PHASE2B_PMU_PHYSICAL_ACCEPTANCE_2026_12_11.md), [native PMU acceptance](../docs/M08_5_4_PHASE2B_PMU_NATIVE_ACCEPTANCE_AND_BOUND_PACKAGE_2026_12_11.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git.
 
 ## Accepted engineering foundations
 
