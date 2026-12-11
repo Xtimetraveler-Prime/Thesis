@@ -29,3 +29,5 @@ Expected five tests OK (synthetic source/admission only). Native Linux command r
     echo "$OUT"
 
 Expected M08_TRACK_A_PROFILE_NATIVE_BINDING_INPUTS_REVIEW_ONLY, not observed until native owner run. Share original archive (including on failure), preserve workspace. Do not repeat prior accepted builds/runs, or launch any new package. Next independent native review then BL31-only binding/build and distinct package/physical release review. Current source tests and GitHub Actions do not perform native or physical work.
+
+Functional candidate revision: `22512a4f70b98701246a33f244cd85a03a7af30b`. Initial exact-functional CI inspection: 10/18 workflows SUCCESS, 8 in progress, including both real RTL workflows. No native build or new physical result observed.
