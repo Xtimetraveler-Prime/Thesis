@@ -31,3 +31,7 @@ Expected markers M08_PROFILE_EXCLUSIVE_ACCOUNTING_PASS and M08_PROFILE_TRACE_OFF
 WORKLOAD must identify the original validated directory containing m08_application_workload.h and workload.json; expected M08_TRACK_A_PROFILE_SOURCE_PREPARED_ONLY. No new inputs or hardware run needed. Stop on refusal or failing source test; preserve original files.
 
 Next: verify source and actual CI, review exact kernel overlay, larger capture/serial envelope and independently bound native package. Reuse accepted trace-off PL only under its exact identity, not a reroute just to resume. No automatic physical release, repeat accepted run or warm retry.
+
+### Actual initial verification
+
+Functional commit `780b8bf701ecf23e018ad781e6484d62ba2db8ec`. Exact portable header Git blob `04672763f73e38c3056ca26be6014796570c4cab` was independently copied to the assistant sandbox, blob hash verified, compiled with `cc -std=c11 -Wall -Wextra -Werror -pedantic -O2` and the extracted deterministic accounting routine returned `standalone_accounting_rc=0`. This is a limited real C accounting check, not a full repository or RTL run. Sandbox has no checkout/network resolution or Icarus; exact revision GitHub source syntax step passed and [push RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48807459928/job/150061579934) / [PR RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48807471681/job/150061624410) full suite pending at handoff. No actual owner/native/physical result.
