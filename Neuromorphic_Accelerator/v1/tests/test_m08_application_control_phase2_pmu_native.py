@@ -53,4 +53,36 @@ class Phase2PmuNativeTests(unittest.TestCase):
         old["receipt/expected_app_hashes.json"]=json.dumps(manifest).encode()
         with self.assertRaises(ValueError):p.admission(old,{})
 
+    def test_workspace_exact_variants_and_no_mutation(self):
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as tmp:
+            app=Path(tmp);(app/"src").mkdir()
+            elf=app/"pmu.elf";elf.write_bytes(b"baseline")
+            key=p.PM
+            (app/key).write_bytes(b"original")
+            expected={key:p.q.sha(b"original")}
+            old={"receipt/test3_pmufw.elf":b"baseline"}
+            self.assertEqual(p.workspace_admission(app,old,expected,app,elf,False)[0],"accepted_test3")
+            (app/key).write_bytes(b"changed")
+            elf.write_bytes(b"other")
+            with self.assertRaises(RuntimeError):p.workspace_admission(app,old,expected,app,elf,False)
+            manifest={key:p.q.sha(b"changed")}
+            original=p.FF_CHANGED
+            with patch.object(p,"FF_CHANGED",manifest), \
+                 patch.object(p,"find_archive",return_value=elf), \
+                 patch.object(p,"first_fault_sources",return_value=(manifest,{key:b"original"},b"other")):
+                self.assertEqual(p.workspace_admission(app,old,expected,app,elf,True)[0],"accepted_first_fault")
+                self.assertEqual((app/key).read_bytes(),b"changed")
+                self.assertEqual(elf.read_bytes(),b"other")
+                elf.write_bytes(b"unexpected")
+                with self.assertRaises(ValueError):p.workspace_admission(app,old,expected,app,elf,True)
+                (app/"src/extra.c").write_bytes(b"unknown")
+                with self.assertRaises(RuntimeError):p.workspace_admission(app,old,expected,app,elf,True)
+            self.assertEqual(p.FF_CHANGED,original)
+
+    def test_first_fault_wrong_archive_refused(self):
+        with patch.object(p.q,"records") as records:
+            with self.assertRaises(ValueError):p.first_fault_sources(b"wrong",{}, {})
+            records.assert_not_called()
+
 if __name__=="__main__":unittest.main()

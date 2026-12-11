@@ -16,6 +16,7 @@ import shutil
 import struct
 
 import m08_application_control_phase2 as phase2
+import m08_m085_test3_first_fault_native as ff
 import m08_m085_test3_tfa_native as prior
 import m08_m085_qualified_physical_session as q
 from m08_m085_boot_integration_review import ARCHIVES, find_archive
@@ -40,6 +41,17 @@ INPUTS=("scripts/m08_application_control_phase2.py",
         "tests/test_m08_application_control_phase2_pmu_native.py")
 ARCHIVE="original_control_phase2_pmu_native.tar.gz"
 PASS="M08_PHASE2_PMU_NATIVE_REVIEW_ONLY"
+FF_ARCHIVE="original_test3_first_fault_pmu_native.tar.gz"
+FF_SHA="f8446829550b2941efa90d79d25166ba2d1a828ea39624cd27a7ce9d1207243b"
+FF_BYTES=17631553
+FF_OWNER="9b4c238e5a65ced711e3bd586f51b60c1e405c76"
+FF_ELF="a375af1a00b7df200492ff831d7c54db05d347eac39885c6512da1923ef2534e"
+FF_HEADER="src/m085_test3_first_fault.h"
+FF_CHANGED={"src/xpfw_error_manager.c":"76cf9a0d7e7c7850e17a80e3290c2dd0cc0445fdace63ba28012e44788899cbf",
+    PM:"d23e0072844173ce4f9bd59b30a5d92bb5952f55c7b772d61d1e4b54e28dc3d9",
+    "src/xpfw_xpu.c":"3223756b383fa20b467ce4e2ffaad976415b33c68a226316b581bbf5482d0b25",
+    FF_HEADER:"84ef1263a3378ded46375bab45572b00199888ce7d229a5e9f9fbd5023ec09a4"}
+FAILED_BUILD_SHA="66675d470d35dddf902b623a7b85f3cf93a026530a50ea0d1075b40e0fe8216f"
 
 
 def specialize(raw):
@@ -109,7 +121,85 @@ def admission(old,failed):
     return expected,audit
 
 
-def build(base,out):
+def first_fault_sources(raw,old,expected):
+    """Recover only the accepted baseline bytes from exact historical evidence."""
+    data=q.records(q.exact(raw,FF_SHA,"accepted first-fault original",FF_BYTES))
+    r=json.loads(data["result.json"])
+    if (len(data)!=85 or data["owner_revision.txt"].decode().strip()!=FF_OWNER or
+        r["status"]!="TEST3_FIRST_FAULT_PMU_NATIVE_BUILD_ONLY_PASS" or
+        r["pmu_built"] is not True or r["pmu_sha256"]!=FF_ELF or
+        any(r.get(k) is not False for k in ("arm_enabled","physical_release","boot_authorized","board_access"))):
+        raise ValueError("first-fault native identity")
+    elf=q.exact(data["first_fault_pmufw.elf"],FF_ELF,"first-fault ELF",882368)
+    if elf!=data["observed_pmufw.elf"] or data["accepted_test3_pmufw.elf"]!=old["receipt/test3_pmufw.elf"]:
+        raise ValueError("first-fault executable provenance")
+    if not ff.build_log_ok(data["vitis_stdout.txt"].decode(errors="replace")):
+        raise ValueError("first-fault build log")
+    for n in ("build_inputs/compile_commands.json","build_inputs/CMakeCache.txt","reviewed_config.words"):
+        if data[n]!=old["receipt/"+n]:raise ValueError("first-fault configuration "+n)
+    if loaded_config(elf,data["reviewed_config.words"])!=0xffdd2154:
+        raise ValueError("first-fault linked config")
+    restored={}
+    for name,transform in ff.PATCHES.items():
+        key="src/"+name
+        before=data["original/"+name]
+        after=data["patched/"+name]
+        if q.sha(before)!=expected[key] or transform(before)!=after or q.sha(after)!=FF_CHANGED[key]:
+            raise ValueError("first-fault source replay "+name)
+        restored[key]=before
+    if restored[PM]!=old["receipt/repaired_source/xpfw_mod_pm.c"]:
+        raise ValueError("PM baseline mismatch")
+    header=data["patched/"+Path(FF_HEADER).name]
+    if q.sha(header)!=FF_CHANGED[FF_HEADER] or header!=data["inputs/"+ff.HEADER] or FF_HEADER in expected:
+        raise ValueError("first-fault header identity")
+    manifest=dict(expected,**FF_CHANGED)
+    if len(manifest)!=156 or json.loads(data["expected_app_hashes.json"])!=manifest:
+        raise ValueError("first-fault whole application manifest")
+    return manifest,restored,elf
+
+
+def workspace_admission(base,old,expected,app,elf,allow_first_fault):
+    actual=app_sources(app)
+    binary=elf.read_bytes()
+    if actual==expected and binary==old["receipt/test3_pmufw.elf"]:
+        return "accepted_test3",{},None,actual
+    if not allow_first_fault:
+        check_sources(actual,expected)
+        raise ValueError("workspace not at accepted PMU executable")
+    # Only the exact independently accepted first-fault variant is allowed.
+    raw=find_archive(base,FF_ARCHIVE,FF_SHA).read_bytes()
+    manifest,restored,expected_elf=first_fault_sources(raw,old,expected)
+    check_sources(actual,manifest)
+    if binary!=expected_elf:raise ValueError("workspace first-fault executable drift")
+    for key in FF_CHANGED:
+        path=app/key
+        if path.is_symlink() or not path.is_file() or q.sha(path.read_bytes())!=FF_CHANGED[key]:
+            raise ValueError("workspace first-fault source drift "+key)
+    return "accepted_first_fault",restored,raw,manifest
+
+
+def verify_only(base,allow_first_fault):
+    """No Vitis invocation or workspace/evidence mutation."""
+    archive=find_archive(base,ORIGINAL,prior.PMU_ARCHIVE)
+    old=prior.read_archive(archive,prior.PMU_ARCHIVE)
+    failed_raw=q.exact(old["receipt/original_failed_test3_pmu_native.tar.gz"],FAILED_SHA,"failed provenance",1639989)
+    expected,audit=admission(old,{"receipt/"+n:v for n,v in q.records(failed_raw).items()})
+    workspace=find_archive(base,*ARCHIVES["pmu_base"]).parent/"vitis_workspace"
+    core,elf,db=identify_app(workspace)
+    app=core.parent.parent
+    kind,restored,raw,manifest=workspace_admission(base,old,expected,app,elf,allow_first_fault)
+    for n in ("compile_commands.json","CMakeCache.txt"):
+        if (db.parent/n).read_bytes()!=old["receipt/build_inputs/"+n]:
+            raise ValueError("native build configuration drift "+n)
+    for n,v in audit.items():
+        if (core.parent/n).read_bytes()!=v:raise ValueError("workspace audit source drift "+n)
+    print(json.dumps({"status":"M08_PHASE2_PMU_WORKSPACE_OFFLINE_PASS",
+        "workspace":str(workspace),"variant":kind,"source_files":len(manifest),
+        "restore_files":sorted(restored),"workspace_modified":False},indent=2))
+    return 0
+
+
+def build(base,out,allow_first_fault=False):
     receipt=out/"receipt";receipt.mkdir()
     result={"status":"INCOMPLETE","pmu_built":False,"workspace_modified":False,
             "physical_release":False,"arm_enabled":False,"boot_authorized":False,
@@ -137,9 +227,8 @@ def build(base,out):
         baseline=find_archive(base,*ARCHIVES["pmu_base"])
         workspace=baseline.parent/"vitis_workspace"
         core,elf,db=identify_app(workspace);app=core.parent.parent;src=core.parent
-        check_sources(app_sources(app),expected)
-        if elf.read_bytes()!=old["receipt/test3_pmufw.elf"]:
-            raise ValueError("workspace not at accepted PMU executable")
+        kind,restored,ff_raw,workspace_manifest=workspace_admission(base,old,expected,app,elf,allow_first_fault)
+        result["workspace_variant"]=kind
         for n in ("compile_commands.json","CMakeCache.txt"):
             v=(db.parent/n).read_bytes()
             if v!=old["receipt/build_inputs/"+n]:raise ValueError("native build configuration drift "+n)
@@ -147,15 +236,16 @@ def build(base,out):
         for n,v in audit.items():
             if (src/n).read_bytes()!=v:raise ValueError("workspace audit source drift "+n)
             q.write(receipt,"audit/"+n,v)
-        for n in (*INPUTS,RUNNER):
+        for n in (*INPUTS,RUNNER,ff.SELF,ff.HEADER):
             v=(ROOT/n).read_bytes()
-            if v!=q.git_bytes(rev,n) or (n in INPUTS[:4] and v!=q.git_bytes(PHASE2_REV,n)):
+            if (v!=q.git_bytes(rev,n) or (n in INPUTS[:4] and v!=q.git_bytes(PHASE2_REV,n)) or
+                (n in (ff.SELF,ff.HEADER) and v!=q.git_bytes(FF_OWNER,n))):
                 raise ValueError("uncommitted or changed source "+n)
             q.write(receipt,"inputs/"+n,v)
         for n,v in old.items():
             if n.startswith("receipt/inputs/") and n!="receipt/inputs/"+RUNNER:
                 q.write(receipt,n.removeprefix("receipt/"),v)
-        before=(app/PM).read_bytes()
+        before=restored.get(PM,(app/PM).read_bytes())
         after=specialize(before)
         q.write(receipt,"original_source/xpfw_mod_pm.c",before)
         q.write(receipt,"candidate_source/xpfw_mod_pm.c",after)
@@ -175,15 +265,32 @@ def build(base,out):
         if run([compiler,"--version"],out,receipt/"compiler.txt"):
             raise ValueError("native compiler version")
         q.put_json(receipt,"original_inventory.json",inventory(old["receipt/test3_pmufw.elf"]))
-        # No accepted evidence overwritten. This retained Vitis workspace is
-        # intentionally advanced, matching the original native repair workflow.
+        # Preserve the exact accepted first-fault variant, including its ELF
+        # and every changed input, before modifying the retained workspace.
+        # Do not restore by guessing or by using an arbitrary vendor tree.
+        if ff_raw is not None:
+            failed_attempt=find_archive(base,ARCHIVE,FAILED_BUILD_SHA).read_bytes()
+            q.write(receipt,"original_failed_phase2_pmu_native.tar.gz",failed_attempt)
+            q.write(receipt,"accepted_first_fault_original.tar.gz",ff_raw)
+            q.put_json(receipt,"prebuild_workspace_hashes.json",workspace_manifest)
+            q.write(receipt,"prebuild_workspace/pmufw.elf",elf.read_bytes())
+            for key in FF_CHANGED:q.write(receipt,"prebuild_workspace/"+key,(app/key).read_bytes())
+        # Recheck immediately before writing. This is a deliberate workspace
+        # advance, not an in-place repair of accepted archived originals.
+        check_sources(app_sources(app),workspace_manifest)
         result["workspace_modified"]=True
+        if ff_raw is not None:
+            for key,v in restored.items():
+                if key!=PM:(app/key).write_bytes(v)
+            (app/FF_HEADER).unlink()
         (app/PM).write_bytes(after)
         check_sources(app_sources(app),revised)
         env=dict(os.environ,M085_PMU_EXISTING_WORKSPACE=str(workspace))
         rc=run([vitis,"-s",receipt/"inputs"/RUNNER],out,receipt/"vitis_stdout.txt",env)
         if rc or not build_log_ok((receipt/"vitis_stdout.txt").read_text(errors="replace")):
             raise ValueError("actual native PMU specialization compile/link not established")
+        if ff_raw is not None and not all(re.search(r"Building C object[^\n]*"+re.escape(Path(key).name)+r"\.(?:obj|o)",(receipt/"vitis_stdout.txt").read_text(errors="replace")) for key in restored):
+            raise ValueError("restored first-fault translation units not all rebuilt")
         check_sources(app_sources(app),revised)
         if identify_app(workspace)!=(core,elf,db):
             raise ValueError("native mapping changed")
@@ -222,13 +329,22 @@ def build(base,out):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--out",required=True,type=Path)
+    p.add_argument("--out",type=Path)
     p.add_argument("--use-accepted-workspace",action="store_true")
+    p.add_argument("--allow-accepted-first-fault-workspace",action="store_true")
+    p.add_argument("--verify-only",action="store_true")
     a=p.parse_args()
     base=(Path.home()/"Thesis_Evidence/M08").resolve(strict=True)
+    if a.verify_only:
+        if a.out is not None or a.use_accepted_workspace:p.error("verify-only cannot build")
+        try:return verify_only(base,a.allow_accepted_first_fault_workspace)
+        except (Exception,KeyboardInterrupt) as exc:
+            print("Workspace verification refused:",exc)
+            return 1
+    if a.out is None:p.error("fresh output required")
     out=a.out.resolve(strict=True)
     if not a.use_accepted_workspace or out.parent!=base or not out.name.startswith("m08_control_phase2_pmu_native_") or not out.is_dir() or any(out.iterdir()):
         p.error("fresh output and explicit existing-workspace selection required")
-    return build(base,out)
+    return build(base,out,a.allow_accepted_first_fault_workspace)
 
 if __name__=="__main__":raise SystemExit(main())
