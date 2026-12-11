@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import struct
 
 import m08_application_track_a_packed_live as opt
 import m08_application_track_a_trace_off_native as old
