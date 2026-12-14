@@ -10,20 +10,21 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 **Session mode:** Development; source-only Track B increment, no vendor/physical operation.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), verified open/draft/unmerged; preserve stacked #93/#94.  
-**Inspected pre-handoff HEAD / last functional revision:** `615a7d170fd1a30075148cf12fba7467d1882908`  
-**Current milestone:** M08.5.5 ACTIVE — Option A Track B source admission and scaled C/RTL tests implemented and passed in CI, exact trained owner parity pending; no physical admission. M08.5.4 ACCEPTED/closed.  
+**Inspected pre-handoff HEAD / last functional revision:** `31b94ab8d76563c1ec13c0176015da2bbf98aa0b` (session-start HEAD `d04b4940d1905d735d60347a581663879ee75d8d`; checkpoint-only successor)  
+**Current milestone:** M08.5.5 ACTIVE — Option A Track B scaled C/RTL synthetic regression previously passed; frozen weight digest serializer corrected; new exact-head CI and exact trained owner parity pending; no physical admission. M08.5.4 ACCEPTED/closed.  
 **Next milestone:** Phase 3 hardware-assisted lifetime study after scaled baseline, then M08.6, per approved sequence.
 
 ### Objective and completed work
 
-[New technical record and exact owner commands](../docs/M08_5_5_TRACK_B_SOURCE_ADMISSION_2026_12_14.md): original B2.4 checkpoint/freeze, 1024 TRAIN-derived pixel pool and comparison-only oracle pinned; signed24/full-decay admission, actual exported weight digest, signed64 sum bounds, general eight-lane NAP1 source geometry (127 groups, last group two, window 97536 B), scaled actual C/RTL regression and sticky-fault backend cases, separate owner-only one/three-image parity. Chose general paged path because original compact packed format cannot scale directly. Two new files only in functional commit; no change to existing RTL, accepted source, twin, or physical artifacts.
+[New technical record and exact owner commands](../docs/M08_5_5_TRACK_B_SOURCE_ADMISSION_2026_12_14.md): original B2.4 checkpoint/freeze, 1024 TRAIN-derived pixel pool and comparison-only oracle pinned; signed24/full-decay admission, actual exported weight digest, signed64 sum bounds, general eight-lane NAP1 source geometry (127 groups, last group two, window 97536 B), scaled actual C/RTL regression and sticky-fault backend cases, separate owner-only one/three-image parity. Chose general paged path because original compact packed format cannot scale directly. Original two-file source increment left RTL and physical artifacts unchanged. Follow-up audit found the accelerator's B2.1 digest omitted the actual dimension/label tag bytes. Corrected the accelerator serializer and added fixed known-answer, reshape and sign regression; original pins and frozen reference unchanged. See the follow-up section of the same technical record.
 
 ### Verification and acceptance
 
 | Boundary | Revision / evidence | Actual status / outstanding |
 | --- | --- | --- |
 | Previous compact PC/C/RTL | Functional `2c646443cfd6691bab6ba81c2c53244b02a9754a`; physical owner `6af99283fa195599b36e3d7632f21706874f8e1a` | Previously accepted 18/18 push/PR each; [owner real C/RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49311348781/job/151729443661) 1156 passed/1 skip; not repeated for resumption |
-| New source and actual RTL | `615a7d170fd1a30075148cf12fba7467d1882908`; [push](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49319506186), [PR](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49319536724) | Both real C/RTL jobs PASS, actual logs each 1161 passed/2 skips (including owner-only), all five new runnable tests passed, 78 ticks/78780 updates; latest functional-SHA CI 16/18 success, two M08 entry workflows running. Assistant local checkout/simulator unavailable |
+| New source and actual RTL | `615a7d170fd1a30075148cf12fba7467d1882908`; [push](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49319506186), [PR](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49319536724) | Both real C/RTL jobs PASS, actual logs each 1161 passed/2 skips (including owner-only), all five new runnable tests passed, 78 ticks/78780 updates; final functional-SHA CI 18/18 success. Assistant local checkout/simulator unavailable |
+| Digest serialization correction | `31b94ab8d76563c1ec13c0176015da2bbf98aa0b` | Isolated Python old/new known-answer and reshape checks PASS; repository regression and exact published-head CI not yet observed; no trained weights accessed |
 | Exact original Track B | [source admission](../docs/M08_5_5_TRACK_B_SOURCE_ADMISSION_2026_12_14.md) | Original assets owner-local; admission and trained parity NOT RUN; synthetic tests do not prove trained parity |
 | Native and physical Track B | distinct geometry required | NOT RUN / NOT AUTHORIZED; no inherited compact binding or timing |
 | Prior physical baseline | [Phase 2D.2 acceptance](../docs/M08_5_4_PHASE2D2_PHYSICAL_ACCEPTANCE_2026_12_14.md) | Ninth compact full1024 control accepted: mean239.938720 ms, median239.877284 ms, P95 240.522856 ms, 4.167698 images/s; 10240 counts/1024 predictions, six DDR readbacks. Keep all nine consumed guards |
@@ -33,18 +34,18 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 - Preserve original nine compact controls and guards; do not invoke Phase 2D.2 launcher again or repeat accepted native builds. Keep 96 lifetime exchanges; no warm reuse or 49-exchange deployment. No TEST access, frozen twin changes or merge.
 - General paged layout is source-only, not native geometry/route admission. Exact binding, DDR/image bounds, deadlines, protection, timing/DRC and new physical gates still required. No speedup inferred from compact measurements.
-- Original frozen B2.4 assets/full1024 pool/oracle were not accessible to assistant; owner exact-source and C/RTL verification pending. Owner checkout dirtiness unknown. If missing, locate originals or stop; never substitute synthetic data or regenerate an accepted original.
+- Original frozen B2.4 assets/full1024 pool/oracle were not accessible to assistant; owner exact-source and C/RTL verification pending. The previous serializer would reject the frozen weight digest; pull the correction before owner admission. Owner checkout dirtiness unknown. If missing, locate originals or stop; never substitute synthetic data or regenerate an accepted original.
 
 ### Next concrete development task
 
 **Goal:** Complete exact trained source and C/RTL admission, then qualify distinct scaled native geometry at source level before any vendor build or board operation.  
 **Relevant files:** [new admission tool](../scripts/m08_application_track_b_source.py), [new tests](../tests/test_m08_application_track_b_source.py), [native runtime](../kernel/m08_application_native.h), [static owner](../kernel/m08_application_static_owner.c), [provider](../firmware/tfa2025_2/m08_application_provider.h), [general bulk transport](../rtl/m08/m08_application_bulk_transport.v), [native top](../rtl/m08/m08_application_native_pspl_top.v).  
-**Sequence:** check final exact-SHA CI/logs; run owner admission and one trace-on/three trace-off original validation frames, compare actual C/RTL against independent scalar plus original counts/predictions. After acceptance, implement distinct scaled top/binding and source audit of exact DDR allocation, image sizes, deadlines and protection; do not edit pinned Track A accepted sources.  
+**Sequence:** check corrected exact-head CI/logs and targeted digest regression; run owner admission and one trace-on/three trace-off original validation frames, compare actual C/RTL against independent scalar plus original counts/predictions. After acceptance, implement distinct scaled top/binding and source audit of exact DDR allocation, image sizes, deadlines and protection; do not edit pinned Track A accepted sources.  
 **Acceptance / stop:** no native or physical release from this checkpoint. On missing originals, mismatch or failure, stop and diagnose that boundary. Later one/few-image physical before full1024; compare first1023 ordinary ordinal timing frames against twin authenticate-once median7225.137459 ms, separately report final trace and all1024 numerical frames; disclose timer/security boundaries. Phase 3 and M08.6 follow scaled baseline.
 
 ### Owner-local verification
 
-Exact shell commands, original paths/pins, prerequisites and success markers are in [new technical record](../docs/M08_5_5_TRACK_B_SOURCE_ADMISSION_2026_12_14.md#owner-local-verification-new-work-only). Pull only the verified current branch, preserve local changes, keep KV260 off. New five synthetic tests plus one expected owner-assets skip; then run the opt-in original asset gate. No accepted physical or native repeat.
+Exact shell commands, original paths/pins, prerequisites and success markers are in [new technical record](../docs/M08_5_5_TRACK_B_SOURCE_ADMISSION_2026_12_14.md#owner-local-verification-new-work-only). Pull only the verified current branch, preserve local changes, keep KV260 off. Six runnable tests including the digest known-answer regression plus one expected owner-assets skip; then run the opt-in original asset gate. No accepted physical or native repeat.
 
 ### References for resumption
 

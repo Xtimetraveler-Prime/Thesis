@@ -30,6 +30,14 @@ Derived source accounting only, not physical measured traffic, memory allocation
 
 Both exact-functional-revision real C/RTL jobs [push](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49319506186/job/151758498077) and [PR](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49319536724/job/151758607039) completed successfully. Inspected actual logs: each ran 1163 tests, 1161 passed, two skips (one inherited, one owner-only). All five new runnable tests passed. Trace-on: one frame, 26 ticks, 26260 updates, 2665728 accounted AXI bytes; trace-off: two frames, 52 ticks, 52520 updates, 5331456 accounted AXI bytes; combined 78 ticks, 78780 updates, 7997184 bytes. Both cases reported 25000 routed hidden events. At latest functional-SHA poll 16/18 workflows succeeded; two M08 read-only entry workflows still in progress, no observed failures. Local assistant checkout/simulator unavailable; no local pass claimed. Original trained freeze, pool and oracle owner-local and unavailable here; positive exact-trained admission and parity NOT RUN. Native and physical NOT RUN. Preserve all earlier accepted evidence.
 
+## Follow-up: correct the frozen effective-weight digest serialization
+
+Functional revision `31b94ab8d76563c1ec13c0176015da2bbf98aa0b` (parent `d04b4940d1905d735d60347a581663879ee75d8d`). Reviewed the actual frozen [B2.1 reference implementation](../../../Loihi_Digital_Twin/v3/src/loihi_twin_v2/p06_b21_training_foundation.py) and B2.2/B2.4 loaders without altering them. The original accelerator-side `weight_digest()` emitted the LE16 tag length followed by row-major signed LE32 weights, but accidentally omitted the tag bytes themselves. The frozen reference includes both the length and actual ASCII `B2.1/{label}/{shape}` tag. This is an admission-identity serialization error, not a change in weights, neural arithmetic, transport or model behavior. The original owner-only path was skipped in CI; the earlier runnable tests did not exercise this digest. Do not weaken the pinned original weight SHA or substitute a new trained checkpoint.
+
+Corrected the accelerator function to emit the actual tag immediately after its length. Added `AdmissionTests.test_frozen_weight_digest_known_answer` with an independent fixed vector including the signed24 endpoints, negative and zero values, and both layer tags. Also checks a same-byte matrix reshape (identical tag length, different actual dimensions) and changed weight sign. The expected SHA is `f71c805ac267f91ee3c8943474bd967a542ea9d76971d620a861fc01d64ff7c4`. An isolated Python reproduction of the old and corrected function bodies against explicit literal reference bytes was executed: old SHA `d33f27617110ce4b2738a5c5477e850da1a21f8896e5cfd19198c4be8198088c` mismatched; old same-byte reshape collided; corrected SHA matched and corrected reshape differed. This is a targeted serialization experiment, not execution of the repository test suite or original trained-model admission.
+
+Final CI for the preceding functional revision `615a7d170fd1a30075148cf12fba7467d1882908` is now observed **18/18 success**, including both previously pending M08 entry workflows. Actual earlier push log confirmed Icarus 12.0 and 1161 passed/2 skipped. The corrected source requires its own new exact-head CI; results not yet observed at checkpoint preparation. The owner's frozen B2.4 checkpoint, pixel pool and oracle are not available in the assistant environment (no repository checkout or Icarus); no owner trained pass claimed. Existing synthetic RTL and physical acceptance remain scoped to their original revisions. No new vendor or board action.
+
 ## Owner-local verification (new work only)
 
 Run on current branch with existing Python environment (PyTorch for original checkpoint), C compiler and Icarus. Keep KV260 off. Do not change or regenerate original assets to make a pin pass.
@@ -49,7 +57,7 @@ command -v vvp
 python3 -m unittest discover -s tests -p 'test_m08_application_track_b_source.py' -v
 ```
 
-Expected: five passing tests and one intentional owner-assets skip. Stop on failure. To check the original model, locate the existing P08-A matched raw pool (do not create a replacement):
+Expected after digest correction: six passing tests and one intentional owner-assets skip. Stop on failure. To check the original model, locate the existing P08-A matched raw pool (do not create a replacement):
 
 ```bash
 export M08_TRACK_B_FROZEN="$HOME/Git/Thesis/Loihi_Digital_Twin/v3/artifacts/p06_b24_frozen_1000"
