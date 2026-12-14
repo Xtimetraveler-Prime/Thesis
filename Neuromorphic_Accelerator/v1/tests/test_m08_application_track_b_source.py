@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+from types import SimpleNamespace
 import sys
 import tempfile
 import unittest
@@ -14,6 +15,22 @@ import m08_application_track_b_source as b
 
 
 class AdmissionTests(unittest.TestCase):
+    def test_frozen_weight_digest_known_answer(self):
+        # Fixed independent B2.1 byte vector: LE16 tag lengths, ASCII tags,
+        # then signed LE32 values in row-major order. Not a trained model.
+        net = SimpleNamespace(input_weights=((-8388608,-1,0),(1,8388607,17)),
+                              output_weights=((-2,3),))
+        expected = "f71c805ac267f91ee3c8943474bd967a542ea9d76971d620a861fc01d64ff7c4"
+        self.assertEqual(b.weight_digest(net), expected)
+        # Same scalar bytes and same tag length, but different dimensions.
+        # Omitting the actual tag previously made these collide.
+        reshaped = SimpleNamespace(input_weights=((-8388608,-1),(0,1),(8388607,17)),
+                                   output_weights=net.output_weights)
+        self.assertNotEqual(b.weight_digest(reshaped), expected)
+        changed = SimpleNamespace(input_weights=net.input_weights,
+                                  output_weights=((2,3),))
+        self.assertNotEqual(b.weight_digest(changed), expected)
+
     def test_pins_and_population(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)/"original"

@@ -79,6 +79,7 @@ def weight_digest(net):
     for name, matrix in (("input_hidden", net.input_weights), ("hidden_readout", net.output_weights)):
         tag = f"B2.1/{name}/{(len(matrix), len(matrix[0]))}".encode()
         h.update(struct.pack("<H", len(tag)))
+        h.update(tag)  # Frozen B2.1 ABI binds the actual label and dimensions.
         for row in matrix:
             h.update(struct.pack("<" + "i" * len(row), *row))
     return h.hexdigest()
