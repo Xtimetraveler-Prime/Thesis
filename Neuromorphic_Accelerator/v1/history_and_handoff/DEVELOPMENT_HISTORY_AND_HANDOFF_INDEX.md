@@ -7,49 +7,45 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-14, America/Denver.  
-**Session mode:** Development; Phase 2C singleton IRQ native accepted offline, matched package gate implemented.  
+**Session mode:** Development; Phase 2C exact IRQ package accepted offline, distinct matched physical gate implemented.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94.  
-**Inspected last functional revision:** `c23082837c2c5e09ad4e630bed800070a4cb5a69`  
-**Current milestone:** M08.5.4 Phase 2C; six accepted full1024 Track A controls, Phase 2B exact-read PMU still physical baseline.  
+**Inspected last functional revision:** `dd780529bf5e5b55e93eb2029a437d9dd574839f`  
+**Current milestone:** M08.5.4 Phase 2C; six accepted full1024 Track A controls; Phase 2B remains measured baseline.  
 **Next milestone:** Not authorized.
 
 ### Objective and completed work
 
-[Phase 2C IRQ native acceptance and matched offline package](../docs/M08_5_4_PHASE2C_IRQ_NATIVE_ACCEPTANCE_AND_BOUND_PACKAGE_2026_12_11.md): owner native original SHA d701751716fd4a2b0a55e3b52069f613534d3fddbf1269eda8b89ba23cc6113a, 27/27 ledger; independently verified nested optimized native and full source capture, exact one-source delta, replayed C differential PASS, actual Vitis compile/link and all listed instruction words against ELF. Singleton path skips 22-entry loop; retains mixed fallback, ACK and pulse. New PMU SHA 4148ed6a52f5ff7d8b1843cce5c6c6b9e0f81808edb4d47cf4fd61ff082839c7, 879420 B, same entry and configuration. Accepted for offline binding only. New matched builder replays exact Phase 2B original/package and six consumed guards, changes only PMU and bound descriptor, requires zero BL31 instruction delta. No new native TF-A result yet.
+[Exact IRQ package acceptance and distinct physical gate](../docs/M08_5_4_PHASE2C_IRQ_BOUND_PACKAGE_ACCEPTANCE_AND_PHYSICAL_GATE_2026_12_14.md): repaired package SHA b2fc5b9a54e8c779c1d9ae9a52c275bcd7d0fdeac3478a712eb5b8cd98f31c0b, 248/248 ledger. Actual BL31 compile/link, 10915/10915 instruction words identical, 38 RX binding/timestamp byte changes only, unchanged RW, bit, six other payloads, and all prior sources. New launcher pins exact package, prior physical original, six guards and current/historical sources; distinct seventh one-shot guard, same full1024 capture/review. No new physical result.
 
 ### Verification and acceptance
 
 | Boundary | Actual status |
 | --- | --- |
-| Owner exact revision `9cd8955899ec9bbe409dd9b92ec46e7bc4dae3ed` | 18/18 CI success; [PR real C/RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48850330031/job/150213719633) 1124 pass/1 inherited skip, all five IRQ tests |
-| New native PMU | Actual Vitis build and independent evidence PASS, static path benefit; no measured latency gain |
-| Current functional revision `09aa61779057e920cb9833ad190d4ba4069f7598` | New package tests/CI require exact revision verification; no native package build yet |
-| Physical | Prior [Phase 2B acceptance](../docs/M08_5_4_PHASE2B_PMU_PHYSICAL_ACCEPTANCE_2026_12_11.md) unchanged; median 247.604 ms, 4.038 images/s; six consumed controls |
-
-### Package preflight repair (2026-12-14)
-
-Owner's valid 686-byte refusal archive (SHA256 f64c95ba0066636cc03031c1a4b5481565d9a58059f040c4d423f0fd7541b34b) stopped on `package source drift tests/m08_application_control_phase2_test.c` before build. Restored both exact historical pinned test blobs and moved expanded transient regression into new paths; no validator weakening. See [repair record](../docs/M08_5_4_PHASE2C_IRQ_NATIVE_ACCEPTANCE_AND_BOUND_PACKAGE_2026_12_11.md#2026-12-14--package-preflight-refusal-and-provenance-repair). Verify repair CI and expanded plus original tests before retry in a fresh directory. Preserve failed original; no PMU rebuild or physical replay.
+| Package owner revision `b43ec1a8b3da6f65fbcbac39f83a8dbd8202b12a` | 18/18 CI pass; [actual real C/RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49296224376/job/151676234762) 1130 pass/1 skip; 47/0 regression retained |
+| New native package | Independently ACCEPTED offline; exact payload, instruction and binding delta verified |
+| Physical gate functional revision `dd780529bf5e5b55e93eb2029a437d9dd574839f` | New four focused tests and exact CI pending at initial inspection; [PR real RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49297191314) |
+| Physical | Prior [Phase 2B acceptance](../docs/M08_5_4_PHASE2B_PMU_PHYSICAL_ACCEPTANCE_2026_12_11.md) unchanged, median 247.604 ms, 4.038 images/s; six consumed controls |
 
 ### Outstanding issues and do-not-repeat constraints
 
-- Preserve originals and all six guards; no accepted PMU build repeat, physical replay, new hardware access or guard consumption. Prior accepted Phase 2B original and guard identities in linked acceptance record. Prior package/physical bytes unavailable to assistant in current upload; owner gate requires exact replay. New binding/header hashes not yet observed.
-- 96 exchanges remain mandatory; no 49-exchange deployment or cached success. No full external writer/reset proof, universal sticky invalidation, global drain or warm reuse. Singleton frequency and speedup unknown. Keep frozen workloads, TEST sealed, twin unchanged, no merge.
+- Preserve six consumed guards and all originals including earlier provenance refusal. No previous build or physical repeat, no source rewrite of pinned files. New physical candidate only, explicit cold approval and exact owner preflight. Never remove guard or automatically retry. Prior physical archive not independently reopened this turn; owner gate checks it.
+- Keep 96 exchanges; no 49-exchange deployment, cached success, universal sticky invalidation or warm reuse claim. Singleton frequency and actual benefit unknown. No frozen twin or TEST changes, no merge.
 
 ### Next concrete development task
 
-**Goal:** verify matched offline package for the already accepted native IRQ PMU.  
-**Relevant files:** [technical record and exact commands](../docs/M08_5_4_PHASE2C_IRQ_NATIVE_ACCEPTANCE_AND_BOUND_PACKAGE_2026_12_11.md), [offline package builder](../scripts/m08_application_control_phase2c_irq_pack.py), [tests](../tests/test_m08_application_control_phase2c_irq_pack.py).  
-**Sequence:** verify exact new CI and local focused tests; one distinct TF-A binding-only native build, no new PMU build. Independently audit new original (actual binding, header, instruction/RX/RW delta, unchanged payloads/bit and guard replay). Then decide on distinct matched cold one-shot physical gate, not before.  
-**Acceptance / stop:** review-only marker; preserve refusal evidence, no automatic retry or physical authorization. No speedup claim until matched measurement.
+**Goal:** measure exact singleton IPI0 optimization in distinct matched full1024 cold session.  
+**Relevant files:** [technical acceptance and commands](../docs/M08_5_4_PHASE2C_IRQ_BOUND_PACKAGE_ACCEPTANCE_AND_PHYSICAL_GATE_2026_12_14.md), [launcher](../scripts/m08_application_control_phase2c_irq_physical.py), [tests](../tests/test_m08_application_control_phase2c_irq_physical.py).  
+**Sequence:** exact functional CI and focused tests, owner offline XSDB and exact-package preflight, then one distinct supervised cold run. Audit original actual capture independently and compare matched mean/median/P95, throughput and internal IPI/pending component. Decide further exact optimizations from measured costs.  
+**Acceptance / stop:** exact population counts/predictions, no warning, all six staged DDR readbacks, valid timing and guard. No physical acceptance before independent review. Power off on completion/fault/hang/cooling issue, no retry.
 
 ### Owner-local verification
 
-Board off; exact branch fast-forward, no discarded owner changes. [Technical record commands](../docs/M08_5_4_PHASE2C_IRQ_NATIVE_ACCEPTANCE_AND_BOUND_PACKAGE_2026_12_11.md#owner-local-verification) include focused tests, fresh offline output, archive ledger and expected marker. Run the additional `python3 -m unittest discover -s tests -p 'test_m08_application_control_phase2*.py' -v` to exercise restored and expanded tests; expected nine IRQ-focused tests OK; M08_PHASE2C_IRQ_BOUND_PACKAGE_REVIEW_ONLY only on actual success. Upload original_control_phase2c_irq_pack.tar.gz even if refused.
+[Exact commands](../docs/M08_5_4_PHASE2C_IRQ_BOUND_PACKAGE_ACCEPTANCE_AND_PHYSICAL_GATE_2026_12_14.md#owner-local-commands). Expected four focused tests OK, NPS1_TRACK_A_FULL1024_PHASE2C_IRQ_EXACT_PACKAGE_OFFLINE_PASS before powering board. New physical marker NPS1_TRACK_A_FULL1024_PHASE2C_IRQ_REVIEW_COMPLETE_INDEPENDENT_ACCEPTANCE_REQUIRED. Upload original_control_phase2c_irq_physical.tar.gz or refusal. No native rebuild.
 
 ### References for resumption
 
-[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [IRQ native acceptance/package](../docs/M08_5_4_PHASE2C_IRQ_NATIVE_ACCEPTANCE_AND_BOUND_PACKAGE_2026_12_11.md), [IRQ source optimization](../docs/M08_5_4_PHASE2C_IRQ_FAST_PATH_2026_12_11.md), [lifetime study](../docs/M08_5_4_PHASE2C_LIFETIME_QUALIFICATION_2026_12_11.md), [accepted physical baseline](../docs/M08_5_4_PHASE2B_PMU_PHYSICAL_ACCEPTANCE_2026_12_11.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git.
+[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [new package acceptance](../docs/M08_5_4_PHASE2C_IRQ_BOUND_PACKAGE_ACCEPTANCE_AND_PHYSICAL_GATE_2026_12_14.md), [native acceptance and repair](../docs/M08_5_4_PHASE2C_IRQ_NATIVE_ACCEPTANCE_AND_BOUND_PACKAGE_2026_12_11.md), [lifetime study](../docs/M08_5_4_PHASE2C_LIFETIME_QUALIFICATION_2026_12_11.md), [accepted Phase 2B physical baseline](../docs/M08_5_4_PHASE2B_PMU_PHYSICAL_ACCEPTANCE_2026_12_11.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git.
 
 ## Accepted engineering foundations
 
