@@ -7,48 +7,49 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-14, America/Denver.  
-**Session mode:** Development; scaled native source geometry only, no vendor or physical operation.  
+**Session mode:** Development; scaled disabled Linux build tooling and route source preparation; no vendor run by assistant or physical operation.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), verified open/draft/unmerged; preserve stacked #93/#94.  
-**Inspected session-start HEAD:** `525bf608dfd805d235bd84b5e4fb244079bdba03`; **new functional revision / pre-handoff HEAD:** `6119788fbbb6ef8bc02eb4d28f16bc4fa66ac769`.  
-**Current milestone:** M08.5.5 ACTIVE — original trained source and one/three-image C/RTL owner PASS; new distinct native geometry source candidate implemented, new tests/staging pending. M08.5.4 ACCEPTED/closed.  
-**Next milestone:** Phase 3 hardware-assisted lifetime study after scaled baseline, then M08.6, per approved sequence.
+**Inspected session-start HEAD:** `9ed941ab94dcc5493e248c8e8c87116ea4182c61`; **functional revision / pre-handoff HEAD:** `897d49abc87abe4e01cb00443443753cc6fb1cac`.  
+**Current milestone:** M08.5.5 ACTIVE — owner-trained source/C/RTL PASS, scaled wrapper CI and owner source staging PASS, distinct disabled Linux build tooling implemented; native build pending. M08.5.4 closed.  
+**Next milestone:** Phase 3 lifetime study after scaled baseline, then M08.6.
 
 ### Objective and completed work
 
-[Current technical record](../docs/M08_5_5_TRACK_B_NATIVE_GEOMETRY_SOURCE_2026_12_14.md) records original owner verification, exact hashes, new source generator and tests, geometry/transport, binding plan, memory and deadline constraints. New distinct trace-on/off fixed top variants preserve the original native interface/protection and general NAP1 C/RTL. New static-owner source adds trace-compatible timestamps and inter-frame scheduling; no reduction of lifetime checks. No actual firmware binding, native or board release.
+[Current record](../docs/M08_5_5_TRACK_B_DISABLED_LINUX_2026_12_14.md) documents reviewed owner staging manifest, real CI, distinct Linux builder and route-only Tcl derivation. Reuse exact prior vendor config and committed inputs; select first original image for trace-on from pinned original three-frame header; retain exact trace-off three-frame option. Check actual owner symbol sizes, Image footprint, disabled DT, boot spans and original 1 MiB pool; no firmware binding or route execution.
 
 ### Verification and acceptance
 
-| Boundary | Revision / evidence | Actual status / outstanding |
+| Boundary | Evidence | Actual status / outstanding |
 | --- | --- | --- |
-| Corrected admission source CI | `525bf608dfd805d235bd84b5e4fb244079bdba03`; [push actual job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49330697822/job/151798728366) | 18/18 workflows PASS; 1162 tests passed/2 skips, digest known-answer PASS |
-| Original Track B | [owner report and accepted scope](../docs/M08_5_5_TRACK_B_NATIVE_GEOMETRY_SOURCE_2026_12_14.md#owner-verification-of-the-trained-gate) | Owner reported exact pool/oracle pins and original freeze admission PASS; one trace-on and three trace-off actual C/RTL PASS, original counts/predictions; exact local Git revision and raw bytes not independently inspected. Do not repeat |
-| New native wrapper / binding source | `6119788fbbb6ef8bc02eb4d28f16bc4fa66ac769` | Eight new tests implemented; actual new CI and owner replay pending at checkpoint; source staging against original header pending |
-| Native build / physical Track B | distinct native route, protection and image required | NOT RUN / NOT AUTHORIZED, no inherited compact binding |
-| Prior physical baseline | [Phase 2D.2 acceptance](../docs/M08_5_4_PHASE2D2_PHYSICAL_ACCEPTANCE_2026_12_14.md) | Ninth compact full1024 accepted, median239.877284 ms/P95 240.522856 ms; keep all nine consumed guards |
+| Corrected trained admission CI | `525bf608dfd805d235bd84b5e4fb244079bdba03` | 18/18 PASS |
+| Original Track B trained source and parity | [prior record](../docs/M08_5_5_TRACK_B_NATIVE_GEOMETRY_SOURCE_2026_12_14.md) | Owner reported PASS on original one trace-on and three trace-off images. Do not repeat |
+| Scaled wrapper / source staging | `9ed941ab94dcc5493e248c8e8c87116ea4182c61`, [actual push job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49334102978/job/151811013682) | All eight new tests and full 1170 passed/2 skips; owner source staging PASS with both profiles. No local test log supplied; bytes checked by new builder |
+| New Linux/route preparation | `897d49abc87abe4e01cb00443443753cc6fb1cac` | New build tool and four tests implemented; new CI pending; native build NOT RUN |
+| Native route / physical Track B | distinct exact receipt and route/boot/protection required | NOT RUN / NOT AUTHORIZED |
+| Prior physical baseline | [Phase 2D.2 acceptance](../docs/M08_5_4_PHASE2D2_PHYSICAL_ACCEPTANCE_2026_12_14.md) | Ninth compact control accepted; all nine guards retained; no replay |
 | Phase 3 | [qualification study](../docs/M08_5_4_PHASE2C_LIFETIME_QUALIFICATION_2026_12_11.md) | source study only; 49 exchanges test-only |
 
 ### Outstanding issues and do-not-repeat constraints
 
-- Preserve original nine compact controls and guards, frozen twin, original TRAIN population and 96 lifetime exchanges. No TEST access, warm reuse, native/physical replay, merge or new hardware release.
-- New source manifests are not native evidence; actual scaled linked Image, RAM/DT/LOAD, timing/DRC, protection and retained lifetime binding must be reviewed. No assumption of Track A image size, packed ABI, bitstream or firmware identity.
-- Owner exact trained output is accepted at its reported boundary; original header remains owner-local. Source staging needs that existing original, not regenerated inputs. Owner worktree dirtiness unknown.
+- Preserve nine consumed guards, frozen twin, original TRAIN population and 96 lifetime exchanges; no TEST access, warm reuse, prior native/physical replay or merge.
+- No actual native build, route, binding or physical authorization from source checks. Real linked Image/DT/LOAD, DRC/timing, boot/lifetime protection still require review. Owner local source archives and vendor tools unavailable here.
+- Build trace-on one-image only first. If build/reviewer fails, preserve first receipt; diagnose without automatic rebuild.
 
 ### Next concrete development task
 
-**Goal:** Verify new scaled top and source staging, then implement distinct scaled disabled Linux build and native route preparation (source-first).  
-**Relevant files:** [generator](../scripts/m08_application_track_b_native_source.py), [tests](../tests/test_m08_application_track_b_native_source.py), [current technical record](../docs/M08_5_5_TRACK_B_NATIVE_GEOMETRY_SOURCE_2026_12_14.md), [prior native Linux](../scripts/m08_application_build_linux.py), [prior native route](../scripts/m08_application_native_route.py).  
-**Sequence:** check exact new CI/logs and owner focused tests/staging; implement separate scaled Linux/route gate, confirm actual Image/DT/LOAD footprints and binding, later native reports and exact compatible boot/lifetime path.  
-**Acceptance / stop:** stop on source or native mismatch; no physical release from this checkpoint. Later one/few-image physical before full1024; compare first1023 ordinary frames against frozen twin authenticate-once median7225.137459 ms, separately final trace and all1024 numerical frames; disclose timer/security boundaries.
+**Goal:** Verify new tests and review actual trace-on disabled Linux archive before implementing exact route receipt gate.  
+**Relevant files:** [new builder](../scripts/m08_application_track_b_linux.py), [tests](../tests/test_m08_application_track_b_linux.py), [record](../docs/M08_5_5_TRACK_B_DISABLED_LINUX_2026_12_14.md), [prior native route](../scripts/m08_application_native_route.py).  
+**Sequence:** check new CI, run owner commands; independently verify source/manifest, kernel symbol sizes and Image/DT/boot extents, then implement route gate and offline route.  
+**Stop:** no physical release, no manual route Tcl invocation from this checkpoint. Later one/few-image physical before full1024; compare first1023 ordinary frames and final selected trace separately to frozen twin.
 
 ### Owner-local verification
 
-[Exact new-only commands and expected markers](../docs/M08_5_5_TRACK_B_NATIVE_GEOMETRY_SOURCE_2026_12_14.md#owner-local-verification-only-new-work). Pull current branch fast-forward, preserve local files, keep KV260 off. Run eight focused tests, stage two profiles using original three-frame admission directory and share manifest. No repeat of accepted trained parity.
+[Exact commands](../docs/M08_5_5_TRACK_B_DISABLED_LINUX_2026_12_14.md#owner-local-commands). Pull current branch fast-forward, run four focused tests, build trace-on using existing original admission and NATIVE_SOURCE, keep KV260 off. Share exact original Linux archive or first failure. No repeat of accepted trained parity/staging.
 
 ### References for resumption
 
-[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [approved sequence](../docs/M08_SCALED_TRACK_B_AND_PHASE3_SEQUENCE_2026_12_14.md), [source admission](../docs/M08_5_5_TRACK_B_SOURCE_ADMISSION_2026_12_14.md), [current technical record](../docs/M08_5_5_TRACK_B_NATIVE_GEOMETRY_SOURCE_2026_12_14.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git history; its task queue is superseded.
+[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [approved sequence](../docs/M08_SCALED_TRACK_B_AND_PHASE3_SEQUENCE_2026_12_14.md), [current record](../docs/M08_5_5_TRACK_B_DISABLED_LINUX_2026_12_14.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git history.
 
 ## Accepted engineering foundations
 
