@@ -62,8 +62,8 @@ def baseline_bytes(base,rev):
             phys["binding/binding.json"]!=old["binding/binding.json"] or
             phys[q.RUNNER]!=old[q.RUNNER]):
         raise ValueError("matched Phase 2B control")
-    guards=previous.prior_guard(base,baseline)
-    if any(phys[n]!=v for n,v in guards.items()):
+    guards=dict(previous.prior_guard(base,baseline))
+    if len(guards)!=5 or any(phys.get(n)!=v for n,v in guards.items()):
         raise ValueError("prior consumed guard drift")
     guard=q.exact((base/previous.ATTEMPT).read_bytes(),candidate.GUARD_SHA,"consumed Phase 2B guard")
     if guard!=phys["attempt.json"]:

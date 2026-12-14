@@ -60,6 +60,7 @@ class Phase2CIrqPhysical(unittest.TestCase):
                     p.baseline_bytes(base,"rev")
                 (base/p.previous.ATTEMPT).write_bytes(b"newold")
                 self.assertEqual(len(p.baseline_bytes(base,"rev")[-1]),6)
+                self.assertEqual(len(guards),5)  # prior validator return must remain unchanged
                 (base/p.previous.ATTEMPT).write_bytes(b"wrong")
                 with self.assertRaisesRegex(ValueError,"Phase 2B guard drift"):
                     p.baseline_bytes(base,"rev")
