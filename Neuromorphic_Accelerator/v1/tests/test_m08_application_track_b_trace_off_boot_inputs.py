@@ -19,7 +19,7 @@ from test_m08_application_track_b_clock_review import fixture
 class BootInputsTests(unittest.TestCase):
     def test_unaccepted_export_stops_before_route(self):
         with patch.object(b.ex, "verify_receipts") as verify:
-            with self.assertRaisesRegex(ValueError, "exact successful Track B export"):
+            with self.assertRaisesRegex(ValueError, "^not accepted exact successful Track B trace-off export$"):
                 b.verify_export(b"wrong", b"route", b"linux", b.EXPORT_REVS[0])
             verify.assert_not_called()
 
