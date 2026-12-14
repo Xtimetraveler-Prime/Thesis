@@ -123,7 +123,7 @@ def guards(base,rev):
     if len(retained)!=8 or any(phys.get(n)!=v for n,v in retained.items()):
         raise ValueError("eight historical guard drift")
     g=q.exact((base/previous.ATTEMPT).read_bytes(),PRIOR_GUARD_SHA,"ninth guard")
-    if (base/previous.ATTEMPT).is_symlink() or phys["attempt.json"]!=g or phys["accepted_"+previous.candidate.ARCHIVE]!=raw or
+    if ((base/previous.ATTEMPT).is_symlink() or phys["attempt.json"]!=g or phys["accepted_"+previous.candidate.ARCHIVE]!=raw or
         phys["manifest.json"]!=d["manifest.json"] or phys[q.RUNNER]!=d[q.RUNNER] or phys["verified_bundle/"+q.BIT]!=d[q.BIT] or
         any(phys["verified_bundle/payloads/"+n]!=v for n,v in values.items())):
         raise ValueError("ninth physical identity")

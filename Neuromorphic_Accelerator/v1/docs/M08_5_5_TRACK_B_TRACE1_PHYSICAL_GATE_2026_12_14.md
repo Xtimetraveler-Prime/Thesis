@@ -12,6 +12,10 @@ Owner original `~/Thesis_Evidence/M08/m08_track_b_native_pack_fJN87SVN/original_
 
 [Independent validator](../scripts/m08_application_track_b_uart_review.py) parses exact original row-major signed24 weights and full-decay eligibility records, original first pixel SHA, recomputes 25 quota injection ticks + drain using previous hidden spikes, strict thresholds and first argmax. After capture compare 10 counts and prediction, 26x1010=26260 rows / 78780 fields (count/spike/voltage), 27 commands, 6984 read and 3429 write bursts and 2665728 accounted bytes, frame/trace identity, raw monotonic timestamp pair and positive <5s interval. Verify all six DDR readbacks, three M08W stage records, bound DT prefix and two zero bytes, ordered unique UART markers and CLAIM/ARM, physical timer 99.99MHz/arch_sys_counter and absence of RCU/lockup warnings. Service time includes trace and PS work; not comparable to untraced population or PL-only time. Physical result remains review-complete independent acceptance required, not automatic acceptance. Five focused tests: synthetic exact scalar/capture mutations and timing boundaries, transport alignment, exclusive attempt, wrong pack and timer scope. New CI/local preflight pending.
 
+## Import failure correction
+
+Owner reported SyntaxError: unmatched ')' at launcher line 128 on exact 92cafe32. All 18 CI workflows for that revision failed; actual job 151943601016 reports the same syntax error. The opening parenthesis of the multiline ninth-guard identity condition was missing. Restore the opening grouping parenthesis only; all original terms and checks retained. No execution, guard consumption, or native rebuild occurred in the reported unit-test import failure. Five existing focused tests and full corrected revision CI remain to be verified; repeat only offline tests and verify-only against the same original package.
+
 ## Owner-local final offline verification
 
 Keep KV260 off. No rebuild or physical execution in this increment.

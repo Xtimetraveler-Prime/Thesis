@@ -7,10 +7,10 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-14, America/Denver.  
-**Session mode:** Development; owner offline package PASS; final cold pilot gate and independent scalar/transport/timing review implemented, final offline preflight pending. No board operation.  
+**Session mode:** Development; owner offline package PASS; final cold pilot gate and independent scalar/transport/timing review implemented, owner test import failed with unmatched parenthesis; corrected launcher, final offline preflight pending. No board operation.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve stacked #93/#94.  
-**Inspected session-start HEAD:** `a13ac57cc6e8017eb92c94fc780078112163851d`; **functional revision / pre-handoff HEAD:** `2ac166e3b0ba2beb8ab546ce78c887f48642b9ea`.  
+**Inspected session-start HEAD:** `92cafe32b7bb62843403584dcab1e18444bde080`; **functional revision:** syntax correction in current commit.  
 **Current milestone:** M08.5.5 ACTIVE — all trace1 native build and offline package owner PASS; final offline exact cold pilot preflight pending. M08.5.4 closed.  
 **Next milestone:** Phase 3 lifetime study after scaled baseline, then M08.6.
 
@@ -27,7 +27,7 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 | Route/export/clock | [route](../docs/M08_5_5_TRACK_B_NATIVE_ROUTE_2026_12_14.md), [clock](../docs/M08_5_5_TRACK_B_CLOCK_REVIEW_2026_12_14.md) | owner +0.373/+0.016 ns, pulse +3.5, zero DRC/methodology/routing errors; bit/XSA PASS; 16150 LUTs, 9745 FF; 12 zero coverage checks; no general CDC proof |
 | Baseline boot/protected FSBL/BL31 | [native record](../docs/M08_5_5_TRACK_B_BL31_NATIVE_2026_12_14.md) | owner exact PS/PM config, FSBL/binding and native BL31 PASS, no PMU rebuild; 96 callbacks/fault positions modeled PASS |
 | Offline package | [pack record](../docs/M08_5_5_TRACK_B_NATIVE_PACK_2026_12_14.md), [current](../docs/M08_5_5_TRACK_B_TRACE1_PHYSICAL_GATE_2026_12_14.md) | owner original PASS, exact previous CI 18/18, 1207 passed/2 skips |
-| Final trace1 gate | `2ac166e3b0ba2beb8ab546ce78c887f48642b9ea` | five tests implemented, new CI and local verify-only pending; original archives not independently accessed |
+| Final trace1 gate | `2ac166e3b0ba2beb8ab546ce78c887f48642b9ea` | owner import and all 18 CI workflows failed at unmatched parenthesis on `92cafe32b7bb62843403584dcab1e18444bde080`; opening grouping restored without changing guard checks, corrected tests/CI and local verify-only pending; original archives not independently accessed |
 | Physical Track B | separate supervised one-shot after final verification | NOT YET RUN |
 | Prior physical baseline | [Phase 2D.2 acceptance](../docs/M08_5_4_PHASE2D2_PHYSICAL_ACCEPTANCE_2026_12_14.md) | nine consumed guards retained |
 | Phase 3 | [qualification study](../docs/M08_5_4_PHASE2C_LIFETIME_QUALIFICATION_2026_12_11.md) | source study only; 49 exchanges test-only |
