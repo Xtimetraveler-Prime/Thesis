@@ -7,51 +7,48 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-14, America/Denver.  
-**Session mode:** Development; owner offline package PASS; final cold pilot gate and independent scalar/transport/timing review implemented, owner six focused tests PASS; offline gate refused exact archived PTY erase-line bytes; digest matches accepted Track A smoke, exact pin restored, verification pending. No board operation.  
+**Session mode:** Documentation/evidence review; first scaled trace-one physical experiment independently accepted. No further physical or functional work this turn.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve stacked #93/#94.  
-**Inspected session-start HEAD:** `a32257acbdf47ba7128b0c4b5c4a5a1c14cdba9c`; **functional revision:** exact archived smoke identity correction in current commit.  
-**Current milestone:** M08.5.5 ACTIVE — all trace1 native build and offline package owner PASS; final offline exact cold pilot preflight pending. M08.5.4 closed.  
+**Inspected session-start HEAD / physical functional owner revision:** `27645f6a05245c17adaf9a6661af94e17a3b2ebe`.  
+**Current milestone:** M08.5.5 ACTIVE — scaled trace-one physical parity ACCEPTED, next distinct few-image trace-off profile then full1024 matched baseline. M08.5.4 closed.  
 **Next milestone:** Phase 3 lifetime study after scaled baseline, then M08.6.
 
 ### Objective and completed work
 
-[Current record](../docs/M08_5_5_TRACK_B_TRACE1_PHYSICAL_GATE_2026_12_14.md) pins actual owner package original, manifest/runner and smoke; final exact one-shot gate, word-aligned DT transport (two zero bytes after bound FDT), nine prior consumed guards and independent 26x1010 trace/counter/timing validator. No new native build or physical launch. Original general ABI and 96 exchanges retained.
+[Physical acceptance](../docs/M08_5_5_TRACK_B_TRACE1_PHYSICAL_ACCEPTANCE_2026_12_14.md) independently verifies uploaded original SHA a3b156faf910223035043abc669320a864cba3b517318e8947e29badaefab5b1, 161/161 ledger, all nine nested archive ledgers, six readbacks, nine historical guards and new tenth guard, raw UART and independent matrix recurrence. 1 frame, 26260 rows, 78780 fields, zero mismatches, counts [0,25,0,0,0,0,0,0,0,0], prediction1. Measured raw service 347.944020ms trace-on. Descriptive ratio to frozen authenticate-once median7225.137459ms ~20.7652; not matched speedup.
 
 ### Verification and acceptance
 
 | Boundary | Evidence | Actual status / outstanding |
 | --- | --- | --- |
-| Trained source/C/RTL and native geometry | [prior record](../docs/M08_5_5_TRACK_B_NATIVE_GEOMETRY_SOURCE_2026_12_14.md) | owner one trace-on/three trace-off PASS, both profiles staged |
-| Scaled Linux | [Linux record](../docs/M08_5_5_TRACK_B_DISABLED_LINUX_2026_12_14.md) | owner native PASS |
-| Route/export/clock | [route](../docs/M08_5_5_TRACK_B_NATIVE_ROUTE_2026_12_14.md), [clock](../docs/M08_5_5_TRACK_B_CLOCK_REVIEW_2026_12_14.md) | owner +0.373/+0.016 ns, pulse +3.5, zero DRC/methodology/routing errors; bit/XSA PASS; 16150 LUTs, 9745 FF; 12 zero coverage checks; no general CDC proof |
-| Baseline boot/protected FSBL/BL31 | [native record](../docs/M08_5_5_TRACK_B_BL31_NATIVE_2026_12_14.md) | owner exact PS/PM config, FSBL/binding and native BL31 PASS, no PMU rebuild; 96 callbacks/fault positions modeled PASS |
-| Offline package | [pack record](../docs/M08_5_5_TRACK_B_NATIVE_PACK_2026_12_14.md), [current](../docs/M08_5_5_TRACK_B_TRACE1_PHYSICAL_GATE_2026_12_14.md) | owner original PASS, exact previous CI 18/18, 1207 passed/2 skips |
-| Final trace1 gate | `2ac166e3b0ba2beb8ab546ce78c887f48642b9ea` | owner six tests PASS at `a32257acbdf47ba7128b0c4b5c4a5a1c14cdba9c`; real RTL job 1213 passed/2 skips, 16/18 workflows passed and two pending at inspection; exact 104-byte smoke log digest matches accepted Track A pin; exact pin and observed-byte fixture implemented, new CI and local verify-only pending; original archives not independently accessed |
-| Physical Track B | separate supervised one-shot after final verification | NOT YET RUN |
-| Prior physical baseline | [Phase 2D.2 acceptance](../docs/M08_5_4_PHASE2D2_PHYSICAL_ACCEPTANCE_2026_12_14.md) | nine consumed guards retained |
+| Source/native trace-one | [package record](../docs/M08_5_5_TRACK_B_NATIVE_PACK_2026_12_14.md), [physical acceptance](../docs/M08_5_5_TRACK_B_TRACE1_PHYSICAL_ACCEPTANCE_2026_12_14.md) | exact nested archive identities/ledgers, reported clock coverage and native bit/payloads reverified; 16150 LUT, 9745 FF, 96 exchanges |
+| Final trace1 gate | `27645f6a05245c17adaf9a6661af94e17a3b2ebe` | 18/18 CI PASS, 1213 passed/2 skips, all six focused PASS; owner final offline gate PASS |
+| First physical Track B | [acceptance](../docs/M08_5_5_TRACK_B_TRACE1_PHYSICAL_ACCEPTANCE_2026_12_14.md) | independently accepted scoped cold trace-one, all 78780 fields exact, 347944020ns, six DDR readbacks, no RCU/lockup warnings |
+| Prior physical controls | [Phase2D.2 acceptance](../docs/M08_5_4_PHASE2D2_PHYSICAL_ACCEPTANCE_2026_12_14.md) | nine prior consumed guards; tenth new guard SHA 62300999b2190aab1e6ae066915734e679b94647510aebc1c545b5641723c56d |
+| Few-image and full1024 | distinct profile and native gates | pending; not authorized by first physical pass |
 | Phase 3 | [qualification study](../docs/M08_5_4_PHASE2C_LIFETIME_QUALIFICATION_2026_12_11.md) | source study only; 49 exchanges test-only |
 
 ### Outstanding issues and do-not-repeat constraints
 
-- Preserve all originals, nine guards, frozen twin and original TRAIN population, no TEST, warm reuse, prior native/physical repeat or merge.
-- New exact gate recomputes derived transport digest locally; 9212588 B aligned staging, bound DT prefix unchanged. No blanket CDC/lifetime fault proof; five-second kernel deadline remains. 600s host backstop and 2MiB UART cap are collection limits, not performance metrics.
-- No physical attempt this increment. Run final offline verification, review actual output and CI, then owner cold supervised single attempt using explicit CLI; never raw Tcl or automatic retry. Retain physical originals and independently accept all evidence before trace-off/full1024.
+- Preserve original session `~/Thesis_Evidence/M08/m08_track_b_trace1_physical_VzqBuCIt`, exact archive and tenth persistent guard `m08_application_track_b_trace1_attempt_c8f97b1057c23e60625d4e237dcd5105a6a54981f78b5c27e89432e3f335a4af.json`. Next local gate verify disk guard against archived bytes and all ten guards. No consumed pilot repeat, warm reuse, prior native replay or merge.
+- Trace-one service includes trace and PS work, not PL-only or population throughput. Full scalar original and twin raw report not separately opened; no dataset-label claim, official TEST or frozen twin change. No generic lifetime/reset/fault/drain guarantee.
+- Next distinct three-image trace-off source/native profile, exact new Linux/route/bit/XSA/binding/firmware/package and cold gate as applicable; reuse only provably identical accepted artifacts. Existing owner three-image C/RTL source pass, not physical. Preserve general ABI and 96 exchanges. Then full1024 first1023 ordinary/final trace separately.
 
 ### Next concrete development task
 
-**Goal:** Verify final offline exact gate, then perform first cold scaled trace-one experiment on owner request.  
-**Relevant files:** [launcher](../scripts/m08_application_track_b_physical.py), [validator](../scripts/m08_application_track_b_uart_review.py), [tests](../tests/test_m08_application_track_b_physical.py), [record](../docs/M08_5_5_TRACK_B_TRACE1_PHYSICAL_GATE_2026_12_14.md).  
-**Sequence:** new CI and six focused tests, owner `--verify-only`, review actual derived transport identity and nine guards, issue explicit one-shot cold command only after passing. Compare 78780 trace fields, readouts, counters, timestamps, readbacks and fault logs. Then independent acceptance; distinct three-image and full1024 gates.  
-**Stop:** no board for verify-only; no consumed guard removal; no automatic retry or native rebuild. Power off on success/fault/timeout.
+**Goal:** Implement next few-image trace-off native profile on owner development request.  
+**Relevant files:** [native geometry](../scripts/m08_application_track_b_native_source.py), [physical gate](../scripts/m08_application_track_b_physical.py), [physical acceptance](../docs/M08_5_5_TRACK_B_TRACE1_PHYSICAL_ACCEPTANCE_2026_12_14.md), [approved sequence](../docs/M08_SCALED_TRACK_B_AND_PHASE3_SEQUENCE_2026_12_14.md).  
+**Sequence:** inspect existing staged three-frame input and real C/RTL parity, adapt profile-specific native and evidence tools without weakening exact trace-one guard; independent count/prediction/traffic/frame/time review, then exact cold few-image gate. Full1024 only after few-image acceptance.  
+**Stop:** documentation-only current session; no new board access/launch/rebuild. No automatic retry, guard removal, TEST, frozen twin changes or merge.
 
 ### Owner-local verification
 
-[Exact commands](../docs/M08_5_5_TRACK_B_TRACE1_PHYSICAL_GATE_2026_12_14.md#owner-local-final-offline-verification). Pull branch fast-forward; exact native/package originals retained; KV260 off. Share final verify-only result and actual focused test output, preserve failures.
+No new code or native tests required for documentation-only acceptance. Preserve exact original/guard and power off. Pull documentation update fast-forward when resuming. [Physical acceptance](../docs/M08_5_5_TRACK_B_TRACE1_PHYSICAL_ACCEPTANCE_2026_12_14.md) records archive and guard hashes; do not rerun trace-one.
 
 ### References for resumption
 
-[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [approved sequence](../docs/M08_SCALED_TRACK_B_AND_PHASE3_SEQUENCE_2026_12_14.md), [current record](../docs/M08_5_5_TRACK_B_TRACE1_PHYSICAL_GATE_2026_12_14.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git history.
+[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [approved sequence](../docs/M08_SCALED_TRACK_B_AND_PHASE3_SEQUENCE_2026_12_14.md), [physical acceptance](../docs/M08_5_5_TRACK_B_TRACE1_PHYSICAL_ACCEPTANCE_2026_12_14.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git history.
 
 ## Accepted engineering foundations
 
