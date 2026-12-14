@@ -42,15 +42,11 @@ INPUTS=tuple(dict.fromkeys((*pack.INPUTS,SELF,TEST,REVIEW,physical.SELF,previous
 
 
 def verify_smoke_log(raw):
-    """Only terminal framing may differ; the pinned archive remains immutable."""
-    marker=b"M085_XSDB_TERMINAL_SMOKE_PASS"
-    done=b"Offline XSDB terminal smoke PASS; no board connection attempted."
-    # PTY line endings and blank lines, SGR, and common terminal mode
-    # toggles. Allow these only between/around complete literal messages,
-    # never inside them. Unknown bytes and extra printable text fail closed.
-    fmt=rb"(?:[ \t\r\n]|\x1b\[(?:[0-9;]*m|\?(?:1|7|25|1034|2004)[hl])|\x1b[=>])*"
-    if len(raw)>4096 or not re.fullmatch(fmt+re.escape(marker)+fmt+rb"[\r\n]"+fmt+re.escape(done)+fmt,raw):
-        raise ValueError("offline XSDB smoke: unexpected archived bytes "+repr(raw[:512]))
+    """Exact archived terminal evidence, including the observed PTY framing."""
+    # Owner's 104-byte log includes CR CR ESC[K CR before the marker.
+    # Its SHA-256 matches the accepted Track A smoke log exactly.
+    # Do not normalize, strip, or admit other terminal controls.
+    q.exact(raw,physical.SMOKE_SHA,"archived XSDB smoke",104)
 
 
 def validate(base,raw,rev):

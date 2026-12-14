@@ -71,20 +71,19 @@ class PilotTests(unittest.TestCase):
         with self.assertRaises(ValueError):p.validate(Path("."),b"bad","rev")
 
     def test_archived_smoke_terminal_framing(self):
-        marker=b"M085_XSDB_TERMINAL_SMOKE_PASS"
-        done=b"Offline XSDB terminal smoke PASS; no board connection attempted."
-        for raw in (marker+b"\n"+done+b"\n",
-                    marker+b"\r\r\n"+done+b"\n",
-                    b"\x1b[?2004h"+marker+b"\r\n\x1b[?2004l\n"+done+b"\n",
-                    b"\r\n\x1b[0m"+marker+b"\x1b[0m\r\n"+done+b"\n"):
-            with self.subTest(raw=raw):p.verify_smoke_log(raw)
-        for raw in (marker+done,marker+b"\n",done+b"\n"+marker,
-                    marker+b"\n"+marker+b"\n"+done,
-                    marker+b"\nERROR: connection failed\n"+done,
-                    marker+b"\x1b[2J\n"+done,
-                    marker[:5]+b"\x1b[0m"+marker[5:]+b"\n"+done,
-                    marker+b"\n"+done+b"\n\x00"):
-            with self.subTest(raw=raw),self.assertRaises(ValueError):p.verify_smoke_log(raw)
+        # Exact owner-observed bytes from the previously refused archive.
+        raw=(b"\r\r\x1b[K\rM085_XSDB_TERMINAL_SMOKE_PASS\r\r\r\n"
+             b"Offline XSDB terminal smoke PASS; no board connection attempted.\n")
+        self.assertEqual(len(raw),104)
+        self.assertEqual(p.q.sha(raw),"8c64a26c1699a2ea7dfef401a9ad1c34cc40056d88e543ea0ea541f714bea272")
+        p.verify_smoke_log(raw)
+        for i in range(len(raw)):
+            mutated=raw[:i]+bytes([raw[i]^1])+raw[i+1:]
+            with self.subTest(offset=i),self.assertRaises(ValueError):
+                p.verify_smoke_log(mutated)
+        for mutated in (raw[1:],raw+b"\n",raw.replace(b"\x1b[K",b""),raw+raw):
+            with self.subTest(length=len(mutated)),self.assertRaises(ValueError):
+                p.verify_smoke_log(mutated)
 
     def test_timer_scope(self):
         text=b"arch_timer: cp15 timer(s) running at 99.99MHz (phys).\nclocksource: Switched to clocksource arch_sys_counter\nM08_APPLICATION_OWNER terminal rc=0 frames=1 capture=1 retained=1\n"
