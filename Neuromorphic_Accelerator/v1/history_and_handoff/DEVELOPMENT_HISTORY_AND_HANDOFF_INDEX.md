@@ -7,45 +7,46 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-14, America/Denver.  
-**Session mode:** Development; Phase 2C exact IRQ package accepted offline, distinct matched physical gate implemented.  
+**Session mode:** Development; Phase 2C physical accepted, Phase 2D fixed-route source and native review gate implemented.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94.  
-**Inspected last functional revision:** `c394b8652f45183b15b8613fcb8bad7fab8a89b9`  
-**Current milestone:** M08.5.4 Phase 2C; six accepted full1024 Track A controls; Phase 2B remains measured baseline.  
+**Inspected last functional revision:** `ecae2cc0b29454961ac88d7e252e72000540244c`  
+**Current milestone:** M08.5.4 Phase 2D; seven accepted full1024 Track A controls.  
 **Next milestone:** Not authorized.
 
 ### Objective and completed work
 
-[Exact IRQ package acceptance and distinct physical gate](../docs/M08_5_4_PHASE2C_IRQ_BOUND_PACKAGE_ACCEPTANCE_AND_PHYSICAL_GATE_2026_12_14.md): repaired package SHA b2fc5b9a54e8c779c1d9ae9a52c275bcd7d0fdeac3478a712eb5b8cd98f31c0b, 248/248 ledger. Actual BL31 compile/link, 10915/10915 instruction words identical, 38 RX binding/timestamp byte changes only, unchanged RW, bit, six other payloads, and all prior sources. New launcher pins exact package, prior physical original, six guards and current/historical sources; distinct seventh one-shot guard, same full1024 capture/review. No new physical result.
+[Phase 2C physical acceptance](../docs/M08_5_4_PHASE2C_IRQ_PHYSICAL_ACCEPTANCE_2026_12_14.md): exact 10240 counts, 1024 predictions independently recomputed, same PL, six staged DDR readbacks, no warnings; mean245.403337 ms, median245.387064 ms, throughput4.074892 images/s, ~0.896% mean reduction vs Phase 2B. Preserve consumed seventh guard fafc7826361df7e01ceb16d312acb99442680ccb513b955f0458072e80254a77. [Phase 2D](../docs/M08_5_4_PHASE2D_FIXED_ROUTE_POLLING_2026_12_14.md) now implements two fixed-route polling call site substitutions in effective pm_ipi.c only, both ordered reads retained, generic vendor mailbox API unchanged. Actual archived vendor C vs candidate helper host differential 69634 cases PASS. Offline BL31-only review gate ready, no new native or physical result.
 
 ### Verification and acceptance
 
 | Boundary | Actual status |
 | --- | --- |
-| Package owner revision `b43ec1a8b3da6f65fbcbac39f83a8dbd8202b12a` | 18/18 CI pass; [actual real C/RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49296224376/job/151676234762) 1130 pass/1 skip; 47/0 regression retained |
-| New native package | Independently ACCEPTED offline; exact payload, instruction and binding delta verified |
-| Physical gate functional revision `dd780529bf5e5b55e93eb2029a437d9dd574839f` | Initial new guard-replay test exposed prior dictionary mutation; corrected, exact new CI pending. See technical record. |
-| Physical | Prior [Phase 2B acceptance](../docs/M08_5_4_PHASE2B_PMU_PHYSICAL_ACCEPTANCE_2026_12_11.md) unchanged, median 247.604 ms, 4.038 images/s; six consumed controls |
+| Phase 2C physical owner `4ffff987161515f3df22de9f78f4bd60706371e7` | 18/18 CI pass; [actual RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49297646365/job/151681216264) 1134 pass/1 skip |
+| Phase 2C physical | ACCEPTED matched numeric/timing only; one run each, no repeatability estimate |
+| Phase 2D source | Exact candidate and actual archived vendor host differential PASS; six new focused tests and exact CI pending initially |
+| Phase 2D native | NOT RUN; owner-local offline BL31-only build required |
+| Phase 2D physical | NOT AUTHORIZED by native gate; no package or loader yet |
 
 ### Outstanding issues and do-not-repeat constraints
 
-- Preserve six consumed guards and all originals including earlier provenance refusal. No previous build or physical repeat, no source rewrite of pinned files. New physical candidate only, explicit cold approval and exact owner preflight. Never remove guard or automatically retry. Prior physical archive not independently reopened this turn; owner gate checks it.
-- Keep 96 exchanges; no 49-exchange deployment, cached success, universal sticky invalidation or warm reuse claim. Singleton frequency and actual benefit unknown. No frozen twin or TEST changes, no merge.
+- All seven previous guards and originals remain immutable; no previous build or physical repeat, no pinned-file modifications. No hardware operation for this increment.
+- Keep 96 exchanges/LIVE, no 49-exchange deployment, no ISR read removal or general sticky invalidation proof. Fixed-route admission exact platform only; verify volatile read ordering and actual compiled instruction path before package derivation. No measured Phase 2D improvement yet. No frozen twin/TEST changes or merge.
 
 ### Next concrete development task
 
-**Goal:** measure exact singleton IPI0 optimization in distinct matched full1024 cold session.  
-**Relevant files:** [technical acceptance and commands](../docs/M08_5_4_PHASE2C_IRQ_BOUND_PACKAGE_ACCEPTANCE_AND_PHYSICAL_GATE_2026_12_14.md), [launcher](../scripts/m08_application_control_phase2c_irq_physical.py), [tests](../tests/test_m08_application_control_phase2c_irq_physical.py).  
-**Sequence:** exact functional CI and focused tests, owner offline XSDB and exact-package preflight, then one distinct supervised cold run. Audit original actual capture independently and compare matched mean/median/P95, throughput and internal IPI/pending component. Decide further exact optimizations from measured costs.  
-**Acceptance / stop:** exact population counts/predictions, no warning, all six staged DDR readbacks, valid timing and guard. No physical acceptance before independent review. Power off on completion/fault/hang/cooling issue, no retry.
+**Goal:** native AArch64 code review for fixed-route polling.  
+**Relevant files:** [Phase 2D technical record](../docs/M08_5_4_PHASE2D_FIXED_ROUTE_POLLING_2026_12_14.md), [source](../scripts/m08_application_control_phase2d.py), [native gate](../scripts/m08_application_control_phase2d_native.py), [source tests](../tests/test_m08_application_control_phase2d.py), [native tests](../tests/test_m08_application_control_phase2d_native.py).  
+**Sequence:** exact CI, focused tests, actual vendor differential and one new offline BL31 build. Independently inspect actual ELF/disassembly, both ordered reads, retained protection, binding and geometry before creating distinct package.  
+**Acceptance / stop:** M08_PHASE2D_BL31_NATIVE_REVIEW_ONLY; preserve any refusal archive, no auto retry, no board operation.
 
 ### Owner-local verification
 
-[Exact commands](../docs/M08_5_4_PHASE2C_IRQ_BOUND_PACKAGE_ACCEPTANCE_AND_PHYSICAL_GATE_2026_12_14.md#owner-local-commands). Expected four focused tests OK, NPS1_TRACK_A_FULL1024_PHASE2C_IRQ_EXACT_PACKAGE_OFFLINE_PASS before powering board. New physical marker NPS1_TRACK_A_FULL1024_PHASE2C_IRQ_REVIEW_COMPLETE_INDEPENDENT_ACCEPTANCE_REQUIRED. Upload original_control_phase2c_irq_physical.tar.gz or refusal. No native rebuild.
+Board off. [Exact commands](../docs/M08_5_4_PHASE2D_FIXED_ROUTE_POLLING_2026_12_14.md#owner-local-verification). Expected six focused tests and M08_PHASE2D_POLL_DIFFERENTIAL_PASS cases=69634 ordered_reads=2, M08_PHASE2D_FIXED_ROUTE_SOURCE_ONLY, M08_PHASE2D_BL31_NATIVE_REVIEW_ONLY. Share original_control_phase2d_bl31.tar.gz even on failure; do not rebuild PMU or repeat accepted physical.
 
 ### References for resumption
 
-[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [new package acceptance](../docs/M08_5_4_PHASE2C_IRQ_BOUND_PACKAGE_ACCEPTANCE_AND_PHYSICAL_GATE_2026_12_14.md), [native acceptance and repair](../docs/M08_5_4_PHASE2C_IRQ_NATIVE_ACCEPTANCE_AND_BOUND_PACKAGE_2026_12_11.md), [lifetime study](../docs/M08_5_4_PHASE2C_LIFETIME_QUALIFICATION_2026_12_11.md), [accepted Phase 2B physical baseline](../docs/M08_5_4_PHASE2B_PMU_PHYSICAL_ACCEPTANCE_2026_12_11.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git.
+[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [Phase 2C physical acceptance](../docs/M08_5_4_PHASE2C_IRQ_PHYSICAL_ACCEPTANCE_2026_12_14.md), [Phase 2D source/native gate](../docs/M08_5_4_PHASE2D_FIXED_ROUTE_POLLING_2026_12_14.md), [prior lifetime study](../docs/M08_5_4_PHASE2C_LIFETIME_QUALIFICATION_2026_12_11.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git.
 
 ## Accepted engineering foundations
 
