@@ -6,11 +6,11 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 ## Current handoff
 
-**As of:** 2026-12-11, America/Denver.  
+**As of:** 2026-12-14, America/Denver.  
 **Session mode:** Development; Phase 2C singleton IRQ native accepted offline, matched package gate implemented.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94.  
-**Inspected last functional revision:** `09aa61779057e920cb9833ad190d4ba4069f7598`  
+**Inspected last functional revision:** `c23082837c2c5e09ad4e630bed800070a4cb5a69`  
 **Current milestone:** M08.5.4 Phase 2C; six accepted full1024 Track A controls, Phase 2B exact-read PMU still physical baseline.  
 **Next milestone:** Not authorized.
 
@@ -27,6 +27,10 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 | Current functional revision `09aa61779057e920cb9833ad190d4ba4069f7598` | New package tests/CI require exact revision verification; no native package build yet |
 | Physical | Prior [Phase 2B acceptance](../docs/M08_5_4_PHASE2B_PMU_PHYSICAL_ACCEPTANCE_2026_12_11.md) unchanged; median 247.604 ms, 4.038 images/s; six consumed controls |
 
+### Package preflight repair (2026-12-14)
+
+Owner's valid 686-byte refusal archive (SHA256 f64c95ba0066636cc03031c1a4b5481565d9a58059f040c4d423f0fd7541b34b) stopped on `package source drift tests/m08_application_control_phase2_test.c` before build. Restored both exact historical pinned test blobs and moved expanded transient regression into new paths; no validator weakening. See [repair record](../docs/M08_5_4_PHASE2C_IRQ_NATIVE_ACCEPTANCE_AND_BOUND_PACKAGE_2026_12_11.md#2026-12-14--package-preflight-refusal-and-provenance-repair). Verify repair CI and expanded plus original tests before retry in a fresh directory. Preserve failed original; no PMU rebuild or physical replay.
+
 ### Outstanding issues and do-not-repeat constraints
 
 - Preserve originals and all six guards; no accepted PMU build repeat, physical replay, new hardware access or guard consumption. Prior accepted Phase 2B original and guard identities in linked acceptance record. Prior package/physical bytes unavailable to assistant in current upload; owner gate requires exact replay. New binding/header hashes not yet observed.
@@ -41,7 +45,7 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 ### Owner-local verification
 
-Board off; exact branch fast-forward, no discarded owner changes. [Technical record commands](../docs/M08_5_4_PHASE2C_IRQ_NATIVE_ACCEPTANCE_AND_BOUND_PACKAGE_2026_12_11.md#owner-local-verification) include focused tests, fresh offline output, archive ledger and expected marker. Expected nine focused tests OK; M08_PHASE2C_IRQ_BOUND_PACKAGE_REVIEW_ONLY only on actual success. Upload original_control_phase2c_irq_pack.tar.gz even if refused.
+Board off; exact branch fast-forward, no discarded owner changes. [Technical record commands](../docs/M08_5_4_PHASE2C_IRQ_NATIVE_ACCEPTANCE_AND_BOUND_PACKAGE_2026_12_11.md#owner-local-verification) include focused tests, fresh offline output, archive ledger and expected marker. Run the additional `python3 -m unittest discover -s tests -p 'test_m08_application_control_phase2*.py' -v` to exercise restored and expanded tests; expected nine IRQ-focused tests OK; M08_PHASE2C_IRQ_BOUND_PACKAGE_REVIEW_ONLY only on actual success. Upload original_control_phase2c_irq_pack.tar.gz even if refused.
 
 ### References for resumption
 
