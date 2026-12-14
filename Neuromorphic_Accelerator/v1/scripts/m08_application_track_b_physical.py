@@ -41,6 +41,18 @@ recovery_quiet_preflight=previous.recovery_quiet_preflight
 INPUTS=tuple(dict.fromkeys((*pack.INPUTS,SELF,TEST,REVIEW,physical.SELF,previous.SELF)))
 
 
+def verify_smoke_log(raw):
+    """Only terminal framing may differ; the pinned archive remains immutable."""
+    marker=b"M085_XSDB_TERMINAL_SMOKE_PASS"
+    done=b"Offline XSDB terminal smoke PASS; no board connection attempted."
+    # PTY line endings and blank lines, SGR, and common terminal mode
+    # toggles. Allow these only between/around complete literal messages,
+    # never inside them. Unknown bytes and extra printable text fail closed.
+    fmt=rb"(?:[ \t\r\n]|\x1b\[(?:[0-9;]*m|\?(?:1|7|25|1034|2004)[hl])|\x1b[=>])*"
+    if len(raw)>4096 or not re.fullmatch(fmt+re.escape(marker)+fmt+rb"[\r\n]"+fmt+re.escape(done)+fmt,raw):
+        raise ValueError("offline XSDB smoke: unexpected archived bytes "+repr(raw[:512]))
+
+
 def validate(base,raw,rev):
     d=q.records(q.exact(raw,PACK_SHA,"exact scaled offline pack"))
     if d["owner_revision.txt"].decode().strip()!=PACK_REV:
@@ -52,9 +64,7 @@ def validate(base,raw,rev):
                boot_authorized=False,arm_authorized=False,xsdb_smoke_pass=True,
                xsdb_path=XSDB_PATH,runner_sha256=RUNNER_SHA,manifest_sha256=MANIFEST_SHA):
         raise ValueError("pack result scope")
-    if d["xsdb_smoke.log"].splitlines()!=[b"M085_XSDB_TERMINAL_SMOKE_PASS",
-        b"Offline XSDB terminal smoke PASS; no board connection attempted."]:
-        raise ValueError("offline XSDB smoke")
+    verify_smoke_log(d["xsdb_smoke.log"])
     with tempfile.TemporaryDirectory() as tmp:
         nd,values,inv,protected=pack.native_records(d["accepted_original_track_b_tfa_native.tar.gz"],Path(tmp),rev)
     route_raw=find_archive(base,pack.clock.ex.route.ARCHIVE,pack.clock.ex.ROUTE_SHA).read_bytes()
