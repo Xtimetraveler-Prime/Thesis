@@ -7,52 +7,51 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-14, America/Denver.  
-**Session mode:** Development; owner clock coverage and BL31 native PASS, offline package builder implemented; no assistant vendor run or physical operation.  
+**Session mode:** Development; owner offline package PASS; final cold pilot gate and independent scalar/transport/timing review implemented, final offline preflight pending. No board operation.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve stacked #93/#94.  
-**Inspected session-start HEAD:** `a76461cd80f10c73e43eb26c7c2df1474b720eec`; **functional revision / pre-handoff HEAD:** `0d50d5f92961ba03e249060bf0bc6ad9f12ab494`.  
-**Current milestone:** M08.5.5 ACTIVE — trained source/C/RTL, scaled geometry, disabled Linux, route, bit/XSA, baseline boot, protected FSBL/binding, clock coverage and BL31 native owner PASS; offline package builder implemented, preflight pending. M08.5.4 closed.  
+**Inspected session-start HEAD:** `a13ac57cc6e8017eb92c94fc780078112163851d`; **functional revision / pre-handoff HEAD:** `2ac166e3b0ba2beb8ab546ce78c887f48642b9ea`.  
+**Current milestone:** M08.5.5 ACTIVE — all trace1 native build and offline package owner PASS; final offline exact cold pilot preflight pending. M08.5.4 closed.  
 **Next milestone:** Phase 3 lifetime study after scaled baseline, then M08.6.
 
 ### Objective and completed work
 
-[Current record](../docs/M08_5_5_TRACK_B_NATIVE_PACK_2026_12_14.md) pins actual owner clock review and BL31 archive/LOAD/inventory, scoped acceptance of reported timing coverage, exact offline package and scaled UART gate. All 96 lifetime callbacks preserved; general ABI/original protected PMU. No prior native repeat or physical release.
+[Current record](../docs/M08_5_5_TRACK_B_TRACE1_PHYSICAL_GATE_2026_12_14.md) pins actual owner package original, manifest/runner and smoke; final exact one-shot gate, word-aligned DT transport (two zero bytes after bound FDT), nine prior consumed guards and independent 26x1010 trace/counter/timing validator. No new native build or physical launch. Original general ABI and 96 exchanges retained.
 
 ### Verification and acceptance
 
 | Boundary | Evidence | Actual status / outstanding |
 | --- | --- | --- |
 | Trained source/C/RTL and native geometry | [prior record](../docs/M08_5_5_TRACK_B_NATIVE_GEOMETRY_SOURCE_2026_12_14.md) | owner one trace-on/three trace-off PASS, both profiles staged |
-| Scaled Linux | [Linux record](../docs/M08_5_5_TRACK_B_DISABLED_LINUX_2026_12_14.md) | owner disabled native Linux PASS |
-| Route/export | [route](../docs/M08_5_5_TRACK_B_NATIVE_ROUTE_2026_12_14.md), [export](../docs/M08_5_5_TRACK_B_NATIVE_EXPORT_2026_12_14.md) | owner +0.373/+0.016 ns, pulse +3.5, zero DRC/methodology/routing errors; bit/XSA PASS; 16150 LUTs, 9745 FF |
-| Baseline boot/protected FSBL | [baseline](../docs/M08_5_5_TRACK_B_BOOT_INPUTS_2026_12_14.md), [protected](../docs/M08_5_5_TRACK_B_PROTECTED_FSBL_2026_12_14.md) | owner PS init/PM config, DT and binding PASS, no PMU rebuild |
-| BL31 | [BL31 record](../docs/M08_5_5_TRACK_B_BL31_NATIVE_2026_12_14.md), [current](../docs/M08_5_5_TRACK_B_NATIVE_PACK_2026_12_14.md) | owner native PASS, 10585 words, 96 callbacks/fault positions modeled PASS, exact inventory; prior BL31 CI 18/18 |
-| Clock coverage | [clock record](../docs/M08_5_5_TRACK_B_CLOCK_REVIEW_2026_12_14.md), [current](../docs/M08_5_5_TRACK_B_NATIVE_PACK_2026_12_14.md) | owner 12/12 zero, PL0 only timed pair, 55203 endpoints 0 failing; scoped timing coverage accepted, no general CDC proof. Previous exact CI 16/18 at review, 1202 passed/2 skips |
-| Offline package | `0d50d5f92961ba03e249060bf0bc6ad9f12ab494` | five tests implemented; CI and owner offline preflight pending |
-| Physical Track B | separate exact one-shot gate | NOT AUTHORIZED |
+| Scaled Linux | [Linux record](../docs/M08_5_5_TRACK_B_DISABLED_LINUX_2026_12_14.md) | owner native PASS |
+| Route/export/clock | [route](../docs/M08_5_5_TRACK_B_NATIVE_ROUTE_2026_12_14.md), [clock](../docs/M08_5_5_TRACK_B_CLOCK_REVIEW_2026_12_14.md) | owner +0.373/+0.016 ns, pulse +3.5, zero DRC/methodology/routing errors; bit/XSA PASS; 16150 LUTs, 9745 FF; 12 zero coverage checks; no general CDC proof |
+| Baseline boot/protected FSBL/BL31 | [native record](../docs/M08_5_5_TRACK_B_BL31_NATIVE_2026_12_14.md) | owner exact PS/PM config, FSBL/binding and native BL31 PASS, no PMU rebuild; 96 callbacks/fault positions modeled PASS |
+| Offline package | [pack record](../docs/M08_5_5_TRACK_B_NATIVE_PACK_2026_12_14.md), [current](../docs/M08_5_5_TRACK_B_TRACE1_PHYSICAL_GATE_2026_12_14.md) | owner original PASS, exact previous CI 18/18, 1207 passed/2 skips |
+| Final trace1 gate | `2ac166e3b0ba2beb8ab546ce78c887f48642b9ea` | five tests implemented, new CI and local verify-only pending; original archives not independently accessed |
+| Physical Track B | separate supervised one-shot after final verification | NOT YET RUN |
 | Prior physical baseline | [Phase 2D.2 acceptance](../docs/M08_5_4_PHASE2D2_PHYSICAL_ACCEPTANCE_2026_12_14.md) | nine consumed guards retained |
 | Phase 3 | [qualification study](../docs/M08_5_4_PHASE2C_LIFETIME_QUALIFICATION_2026_12_11.md) | source study only; 49 exchanges test-only |
 
 ### Outstanding issues and do-not-repeat constraints
 
-- Preserve all originals, nine consumed guards, original TRAIN pool, frozen twin and 96 exchanges. No TEST, warm reuse, prior native/physical repeat or merge.
-- Owner original bytes not opened by assistant; exact replay locally. BL31 actual revision not printed, two expected source-identical revisions allowed; clock expected latest revision.
-- Offline package derives runner only; no execution on hardware. Next independent native/runner review, scaled numerical/capture/counter/timestamp validator, historical guards and physical gate. No blanket CDC proof; preserve 5s image deadline.
+- Preserve all originals, nine guards, frozen twin and original TRAIN population, no TEST, warm reuse, prior native/physical repeat or merge.
+- New exact gate recomputes derived transport digest locally; 9212588 B aligned staging, bound DT prefix unchanged. No blanket CDC/lifetime fault proof; five-second kernel deadline remains. 600s host backstop and 2MiB UART cap are collection limits, not performance metrics.
+- No physical attempt this increment. Run final offline verification, review actual output and CI, then owner cold supervised single attempt using explicit CLI; never raw Tcl or automatic retry. Retain physical originals and independently accept all evidence before trace-off/full1024.
 
 ### Next concrete development task
 
-**Goal:** Owner offline exact scaled package preflight, then separate native package acceptance and one-shot cold pilot launcher.  
-**Relevant files:** [builder](../scripts/m08_application_track_b_native_pack.py), [tests](../tests/test_m08_application_track_b_native_pack.py), [record](../docs/M08_5_5_TRACK_B_NATIVE_PACK_2026_12_14.md).  
-**Sequence:** verify CI, five tests, owner offline preflight with prior Test4 loader, Tcl definitions and XSDB smoke; inspect actual manifest/runner; independent scalar trace/traffic/time validator, all nine consumed guards and cold exact package gate before physical. One/few-image before full1024.  
-**Stop:** no board, boot or arm from package preflight; never execute raw runner; no successful native replay. Compare first1023 ordinary frames/final trace separately after full parity.
+**Goal:** Verify final offline exact gate, then perform first cold scaled trace-one experiment on owner request.  
+**Relevant files:** [launcher](../scripts/m08_application_track_b_physical.py), [validator](../scripts/m08_application_track_b_uart_review.py), [tests](../tests/test_m08_application_track_b_physical.py), [record](../docs/M08_5_5_TRACK_B_TRACE1_PHYSICAL_GATE_2026_12_14.md).  
+**Sequence:** new CI and five focused tests, owner `--verify-only`, review actual derived transport identity and nine guards, issue explicit one-shot cold command only after passing. Compare 78780 trace fields, readouts, counters, timestamps, readbacks and fault logs. Then independent acceptance; distinct three-image and full1024 gates.  
+**Stop:** no board for verify-only; no consumed guard removal; no automatic retry or native rebuild. Power off on success/fault/timeout.
 
 ### Owner-local verification
 
-[Exact commands](../docs/M08_5_5_TRACK_B_NATIVE_PACK_2026_12_14.md#owner-local-commands). Pull branch fast-forward; existing exact BL31, clock, Linux, route and historical loader originals; KV260 off. Share result, clock disposition, manifest, smoke, SHA/path. Preserve any failure.
+[Exact commands](../docs/M08_5_5_TRACK_B_TRACE1_PHYSICAL_GATE_2026_12_14.md#owner-local-final-offline-verification). Pull branch fast-forward; exact native/package originals retained; KV260 off. Share final verify-only result and actual focused test output, preserve failures.
 
 ### References for resumption
 
-[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [approved sequence](../docs/M08_SCALED_TRACK_B_AND_PHASE3_SEQUENCE_2026_12_14.md), [current record](../docs/M08_5_5_TRACK_B_NATIVE_PACK_2026_12_14.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git history.
+[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [approved sequence](../docs/M08_SCALED_TRACK_B_AND_PHASE3_SEQUENCE_2026_12_14.md), [current record](../docs/M08_5_5_TRACK_B_TRACE1_PHYSICAL_GATE_2026_12_14.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git history.
 
 ## Accepted engineering foundations
 
