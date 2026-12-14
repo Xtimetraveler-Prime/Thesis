@@ -7,50 +7,50 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-14, America/Denver.  
-**Session mode:** Development; scaled disabled Linux build tooling and route source preparation; no vendor run by assistant or physical operation.  
+**Session mode:** Development; exact trace-one disabled Linux receipt gate and offline native route tooling; no assistant vendor run or physical operation.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), verified open/draft/unmerged; preserve stacked #93/#94.  
-**Inspected session-start HEAD:** `2cba392fa72e79970a8a997222d224e7083d9606`; **functional revision / pre-handoff HEAD:** `3a7add4127420d21c3c65a1c1836602f2f90b694`.  
-**Current milestone:** M08.5.5 ACTIVE — owner-trained source/C/RTL PASS, scaled wrapper CI and owner source staging PASS, first disabled Linux attempt refused on compiler package metadata drift; narrow correction implemented, native compilation pending. M08.5.4 closed.  
+**Inspected session-start HEAD:** `45588cbd62aa92660238cbfe23bba8282cf34c6a`; **functional revision / pre-handoff HEAD:** `f52cca200e1e4e3619833003f9b35b08a2b7d92b`.  
+**Current milestone:** M08.5.5 ACTIVE — owner-trained source/C/RTL, scaled wrapper/source staging and disabled Linux owner PASS; exact archive route gate implemented, native route pending. M08.5.4 closed.  
 **Next milestone:** Phase 3 lifetime study after scaled baseline, then M08.6.
 
 ### Objective and completed work
 
-[Current record](../docs/M08_5_5_TRACK_B_DISABLED_LINUX_2026_12_14.md) documents reviewed owner staging manifest, real CI, distinct Linux builder and route-only Tcl derivation. Reuse exact prior vendor config and committed inputs; select first original image for trace-on from pinned original three-frame header; retain exact trace-off three-frame option. Check actual owner symbol sizes, Image footprint, disabled DT, boot spans and original 1 MiB pool; no firmware binding or route execution. Follow-up: exact owner diff permits only the observed Ubuntu GCC 13.3.0 package string transition (24.04.1 to 24.04.2), verifies compiler log and pins actual resolved bytes throughout build; retain old and new configs. No compiler binary-equivalence claim.
+[Current record](../docs/M08_5_5_TRACK_B_NATIVE_ROUTE_2026_12_14.md) pins reported successful scaled native Linux original, actual footprint, config correction, exact archive replay and route-only launcher. No repeat Linux compilation, no inherited Track A bitstream/firmware binding. Trace1 route only; report negative slack honestly; later review native reports and exact compatible boot/lifetime path.
 
 ### Verification and acceptance
 
 | Boundary | Evidence | Actual status / outstanding |
 | --- | --- | --- |
-| Corrected trained admission CI | `525bf608dfd805d235bd84b5e4fb244079bdba03` | 18/18 PASS |
 | Original Track B trained source and parity | [prior record](../docs/M08_5_5_TRACK_B_NATIVE_GEOMETRY_SOURCE_2026_12_14.md) | Owner reported PASS on original one trace-on and three trace-off images. Do not repeat |
-| Scaled wrapper / source staging | `9ed941ab94dcc5493e248c8e8c87116ea4182c61`, [actual push job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49334102978/job/151811013682) | All eight new tests and full 1170 passed/2 skips; owner source staging PASS with both profiles. No local test log supplied; bytes checked by new builder |
-| Linux/route preparation | `2cba392fa72e79970a8a997222d224e7083d9606`; [actual CI](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49335414272/job/151815792826) | 18/18 CI success, 1174 passed/2 skips, all four tests PASS; owner first attempt refused after olddefconfig, no Image compile |
-| Exact compiler metadata correction | `3a7add4127420d21c3c65a1c1836602f2f90b694` | New strict review and regression implemented; current CI and native recovery pending. [Failure and recovery record](../docs/M08_5_5_TRACK_B_DISABLED_LINUX_2026_12_14.md#follow-up--exact-observed-ubuntu-gcc-package-revision) |
-| Native route / physical Track B | distinct exact receipt and route/boot/protection required | NOT RUN / NOT AUTHORIZED |
+| Scaled wrapper / source staging | `9ed941ab94dcc5493e248c8e8c87116ea4182c61` | 8 new tests PASS, owner staging PASS |
+| Compiler correction CI | `45588cbd62aa92660238cbfe23bba8282cf34c6a`, [actual CI](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49339112712/job/151829074753) | 18/18 PASS, 1175 passed/2 skips |
+| Scaled disabled Linux | `m08_track_b_linux_trace_on_PZsffaDK`, SHA `782faa0fd456e168523682f3ac95f9999dadf315adf6f655ad448bc3fda2f85e` | Owner reported PASS, actual memory matches; exact archive and owner rev not yet inspected independently. New local gate verifies before launch |
+| Native route gate | `f52cca200e1e4e3619833003f9b35b08a2b7d92b` | Four new tests implemented, new CI and actual route pending |
+| Physical Track B | distinct native report/boot/protection required | NOT AUTHORIZED |
 | Prior physical baseline | [Phase 2D.2 acceptance](../docs/M08_5_4_PHASE2D2_PHYSICAL_ACCEPTANCE_2026_12_14.md) | Ninth compact control accepted; all nine guards retained; no replay |
 | Phase 3 | [qualification study](../docs/M08_5_4_PHASE2C_LIFETIME_QUALIFICATION_2026_12_11.md) | source study only; 49 exchanges test-only |
 
 ### Outstanding issues and do-not-repeat constraints
 
 - Preserve nine consumed guards, frozen twin, original TRAIN population and 96 lifetime exchanges; no TEST access, warm reuse, prior native/physical replay or merge.
-- No actual native build, route, binding or physical authorization from source checks. Real linked Image/DT/LOAD, DRC/timing, boot/lifetime protection still require review. Owner local source archives and vendor tools unavailable here.
-- Preserve first failed Linux receipt `m08_track_b_linux_trace_on_kCl1eB8Q` (reported archive SHA `5115d7ed219014dc003b0e467bc9db0b1d2cb09276a058c3ea8b41847fe5f6f5`), no successful Image exists. Use fresh trace-on one-image build with corrected policy; stop on any other difference or failure.
+- Preserve first failed Linux receipt and successful scaled Linux archive; no successful native rebuild. Owner-local gate pins expected build revision and exact digest; resolve any mismatch against original bytes, not new build.
+- No native/physical release from route completion. Real DRC/timing/route/clock/PS protection and boot binding review pending; retain DCP and originals.
 
 ### Next concrete development task
 
-**Goal:** Verify new tests and review actual trace-on disabled Linux archive before implementing exact route receipt gate.  
-**Relevant files:** [new builder](../scripts/m08_application_track_b_linux.py), [tests](../tests/test_m08_application_track_b_linux.py), [record](../docs/M08_5_5_TRACK_B_DISABLED_LINUX_2026_12_14.md), [prior native route](../scripts/m08_application_native_route.py).  
-**Sequence:** check correction CI, run owner recovery commands; independently verify source/manifest, kernel symbol sizes and Image/DT/boot extents, then implement route gate and offline route.  
-**Stop:** no physical release, no manual route Tcl invocation from this checkpoint. Later one/few-image physical before full1024; compare first1023 ordinary frames and final selected trace separately to frozen twin.
+**Goal:** Run new exact-receipt offline trace1 route and review actual reports.  
+**Relevant files:** [launcher](../scripts/m08_application_track_b_native_route.py), [tests](../tests/test_m08_application_track_b_native_route.py), [record](../docs/M08_5_5_TRACK_B_NATIVE_ROUTE_2026_12_14.md).  
+**Sequence:** check CI, run owner route, inspect exact original receipt and DCP hash, review timing/DRC/clock/PS realization; then compatible firmware and lifetime binding, one/few-image physical before full1024.  
+**Stop:** no programming, hardware manager, or bitstream from this checkpoint; no reroute on reviewer-only failure. Compare first1023 ordinary frames and final trace separately against frozen twin after full parity.
 
 ### Owner-local verification
 
-[Exact recovery commands](../docs/M08_5_5_TRACK_B_DISABLED_LINUX_2026_12_14.md#owner-local-recovery-supersedes-earlier-build-command-only). Pull current branch fast-forward, run five focused tests, build trace-on in fresh directory using existing original admission and NATIVE_SOURCE, keep KV260 off. Share exact original Linux archive or first failure. No repeat of accepted trained parity/staging.
+[Exact commands](../docs/M08_5_5_TRACK_B_NATIVE_ROUTE_2026_12_14.md#owner-local-commands). Pull current branch fast-forward, four focused tests, source Vivado 2025.2, use existing successful Linux archive; KV260 off. Share route reports/original archive, preserve DCP. No repeat trained parity/staging/Linux.
 
 ### References for resumption
 
-[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [approved sequence](../docs/M08_SCALED_TRACK_B_AND_PHASE3_SEQUENCE_2026_12_14.md), [current record](../docs/M08_5_5_TRACK_B_DISABLED_LINUX_2026_12_14.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git history.
+[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [approved sequence](../docs/M08_SCALED_TRACK_B_AND_PHASE3_SEQUENCE_2026_12_14.md), [current record](../docs/M08_5_5_TRACK_B_NATIVE_ROUTE_2026_12_14.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git history.
 
 ## Accepted engineering foundations
 
