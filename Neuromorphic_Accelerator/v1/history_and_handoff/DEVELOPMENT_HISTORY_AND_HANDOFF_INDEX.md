@@ -7,10 +7,10 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-14, America/Denver.  
-**Session mode:** Development — full1024 Linux and binding ACCEPTED; BL31 and offline package gates implemented, new CI and owner native/pack pending. No hardware operation.  
+**Session mode:** Development — full1024 native BL31 and offline pack accepted; exact physical gate implemented; new CI and owner physical pending.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve stacked #93/#94.  
-**Inspected parent HEAD:** `c3ba6ccb4285119ac4181874673e59e347bb984b` (full1024 Linux owner revision, 18/18 CI).  
+**Inspected parent HEAD:** `698d830180c3afc797343d2b8ce351ab2d2a5ec1` (corrected native/pack owner revision, 18/18 CI).  
 **Last accepted functional / physical owner revision:** `d1201268b062955e594e793258ebc5410d811333`. Owner's current worktree not accessible; preserve changes.  
 **Current milestone:** M08.5.5 ACTIVE — scaled trace-one and three-image trace-off physical parity ACCEPTED; next full1024 matched baseline and separate final trace. M08.5.4 closed.  
 **Next milestone:** Phase 3 lifetime/control study after scaled Option A baseline, then M08.6 Option B; M08.7 formal comparison.
@@ -49,12 +49,12 @@ The [trace-off Linux original acceptance](../docs/M08_5_5_TRACK_B_TRACE_OFF_NATI
 
 **Goal:** Full original 1024-image trace-off Option A Track B baseline in one retained cold session; timing first1023, separate trace-enabled ordinal1023 later.  
 **Relevant files:** [full1024 Linux/binding contract](../docs/M08_5_5_TRACK_B_FULL1024_LINUX_2026_12_14.md), [builder](../scripts/m08_application_track_b_full1024_linux.py), [acceptance](../docs/M08_5_5_TRACK_B_TRACE_OFF_PHYSICAL_ACCEPTANCE_2026_12_14.md).  
-**Implementation/verification sequence:** [Full1024 Linux accepted and BL31/package gates](../docs/M08_5_5_TRACK_B_FULL1024_BL31_NATIVE_2026_12_14.md). Actual workload arrays/linked Image and binding independently verified; no rebuild of Linux/Vivado/Vitis/PMU/FSBL. Nine tests, new exact CI, one BL31 native build and offline package same revision. Review both originals, pin exact physical gate with 5400000ms UART/6000s host bounds, eleven prior guards and comparison-only original oracle; then separate final trace and Phase3.  
+**Implementation/verification sequence:** [Full1024 native package accepted and exact physical gate](../docs/M08_5_5_TRACK_B_FULL1024_PHYSICAL_GATE_2026_12_14.md). No native rebuild. Five tests, new exact CI, offline verification with pinned original oracle and eleven persistent guards; then one supervised cold CLI attempt. Independent acceptance before final selected trace and Phase3.  
 **Acceptance / stop condition:** Full 1024 frames, 10240 output counts and 1024 predictions exact, 86016 capture bytes, 27648 commands and 2729705472 accounted bytes, per-frame deadline, chronological raw intervals, retained allocation and exact readbacks; no terminal faults. First1023 ordinary service timing, final untraced and separate traced ordinal1023 labeled. No automatic retry, no raw Tcl, no TEST or prior consumed replay.
 
 ### Owner-local verification
 
-Use [BL31 and offline pack commands](../docs/M08_5_5_TRACK_B_FULL1024_BL31_NATIVE_2026_12_14.md#owner-local-commands-board-off). Exact accepted Linux original `~/Thesis_Evidence/M08/m08_track_b_full1024_linux_0DI7dQPe` SHA `137aaddeb87ba7992bbfc962dd71f8ecd9cbf4d4760bbdfc8aae22b5c6799695`. Nine tests and current CI, fresh native and pack outputs. Preserve all eleven guards and previous originals; no board or repeat accepted build.
+Use [exact full1024 physical commands](../docs/M08_5_5_TRACK_B_FULL1024_PHYSICAL_GATE_2026_12_14.md#owner-local-commands). Preserve accepted native/pack originals, all eleven guards and first failed native admission. Five tests, exact CI, offline verification, then cold supervised one-shot attempt only; power off, no retry.
 
 ### References for resumption
 
