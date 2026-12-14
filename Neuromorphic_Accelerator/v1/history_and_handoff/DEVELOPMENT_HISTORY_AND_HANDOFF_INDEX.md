@@ -10,7 +10,7 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 **Session mode:** Development; Phase 2C exact IRQ package accepted offline, distinct matched physical gate implemented.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve #93/#94.  
-**Inspected last functional revision:** `dd780529bf5e5b55e93eb2029a437d9dd574839f`  
+**Inspected last functional revision:** `c394b8652f45183b15b8613fcb8bad7fab8a89b9`  
 **Current milestone:** M08.5.4 Phase 2C; six accepted full1024 Track A controls; Phase 2B remains measured baseline.  
 **Next milestone:** Not authorized.
 
@@ -24,7 +24,7 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 | --- | --- |
 | Package owner revision `b43ec1a8b3da6f65fbcbac39f83a8dbd8202b12a` | 18/18 CI pass; [actual real C/RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49296224376/job/151676234762) 1130 pass/1 skip; 47/0 regression retained |
 | New native package | Independently ACCEPTED offline; exact payload, instruction and binding delta verified |
-| Physical gate functional revision `dd780529bf5e5b55e93eb2029a437d9dd574839f` | New four focused tests and exact CI pending at initial inspection; [PR real RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49297191314) |
+| Physical gate functional revision `dd780529bf5e5b55e93eb2029a437d9dd574839f` | Initial new guard-replay test exposed prior dictionary mutation; corrected, exact new CI pending. See technical record. |
 | Physical | Prior [Phase 2B acceptance](../docs/M08_5_4_PHASE2B_PMU_PHYSICAL_ACCEPTANCE_2026_12_11.md) unchanged, median 247.604 ms, 4.038 images/s; six consumed controls |
 
 ### Outstanding issues and do-not-repeat constraints
