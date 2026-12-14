@@ -107,7 +107,7 @@ def accepted(raw,rev):
         raise ValueError("population plan replay")
     for name,digest,size in (("Image","c8ddc03632199440a2b55883e4254e886e80c5fef4218a4240979085394dd1c6",8581128),
         ("linux_Image_padded.bin",IMAGE_SHA,9240576),("application_candidate.dtb",DT_SHA,46310),
-        ("initramfs.cpio",INITRD_SHA,3332),("owner.o","5aa5a64fc8b2109ab63fea94f42c7b776927a42471639bd5ff5855b9385b11",4035744),
+        ("initramfs.cpio",INITRD_SHA,3332),("owner.o","5aa5a64fc8b2109ab63fea94f42c7b776927a42471639bd5bdff5855b9385b11",4035744),
         ("vmlinux","32b6f6aa9f5b5c85a0f8d2224783a9a9548653388aa2ef581f36103f2a66a997",9407416)):
         q.exact(d[name],digest,"full1024 "+name,size)
     if d["linux_Image_padded.bin"]!=d["Image"]+bytes(9240576-len(d["Image"])):
