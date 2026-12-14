@@ -157,6 +157,57 @@ def check_symbols(text,trace,frames):
     return actual
 
 
+# Only the specific owner-observed Ubuntu compiler package revision is
+# admissible here. Do not normalize arbitrary Kconfig metadata or feature flags.
+CC_PREVIOUS=b"aarch64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+CC_CURRENT=b"aarch64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+
+
+def cc_config_line(version):
+    return b'CONFIG_CC_VERSION_TEXT="'+version+b'"'
+
+
+def review_config(accepted,resolved,compiler_log):
+    """Accept exact original or one exact, observed compiler-string delta.
+
+    The caller loads the separately pinned accepted config. Neither input is
+    rewritten. The actual resolved bytes become the new build's strict baseline.
+    """
+    old=cc_config_line(CC_PREVIOUS)
+    new=cc_config_line(CC_CURRENT)
+    lines=accepted.splitlines()
+    if (lines.count(old)!=1 or
+        sum(line.startswith(b"CONFIG_CC_VERSION_TEXT=") for line in lines)!=1 or
+        any(lines.count(line)!=1 for line in
+            (b"CONFIG_CC_IS_GCC=y",b"CONFIG_GCC_VERSION=130300",b"CONFIG_CLANG_VERSION=0"))):
+        raise ValueError("accepted compiler config identity")
+    if resolved==accepted:
+        version=CC_PREVIOUS
+        classification="EXACT_ACCEPTED_CONFIG"
+    elif accepted.count(old+b"\n")==1 and resolved==accepted.replace(old+b"\n",new+b"\n",1):
+        version=CC_CURRENT
+        classification="EXACT_OBSERVED_UBUNTU_GCC_PACKAGE_REVISION_ONLY"
+    else:
+        raise ValueError("resolved config drift beyond exact compiler package revision")
+    log=compiler_log.splitlines()
+    # linux.run records argv, actual stdout/stderr and exit code.
+    if len(log)<3 or log[1]!=version or log[-1]!=b"exit=0":
+        raise ValueError("compiler version log/config mismatch")
+    return dict(classification=classification,accepted_config_sha256=q.sha(accepted),
+                resolved_config_sha256=q.sha(resolved),
+                compiler_log_sha256=q.sha(compiler_log),
+                accepted_compiler=CC_PREVIOUS.decode("ascii"),
+                resolved_compiler=version.decode("ascii"),
+                changed_config_keys=[] if resolved==accepted else ["CONFIG_CC_VERSION_TEXT"],
+                all_other_config_bytes_identical=True,
+                compiler_binary_equivalence_claimed=False)
+
+
+def require_config_unchanged(expected,actual):
+    if actual!=expected:
+        raise ValueError("configuration changed after resolved-config admission")
+
+
 def build(out,base,admission,staged,profile,cross):
     receipt=out/"receipt";receipt.mkdir()
     result={"status":"INCOMPLETE","physical_authorized":False,"board_access":False,
@@ -201,7 +252,11 @@ def build(out,base,admission,staged,profile,cross):
         cmd=["make","-j2","ARCH=arm64","CROSS_COMPILE="+cross,"O="+str(obj)]
         run([cross+"gcc","--version"],"compiler.txt")
         run(cmd+["olddefconfig"],"config.txt",src,env)
-        if (obj/".config").read_bytes()!=cfg:raise ValueError("resolved config drift")
+        resolved=(obj/".config").read_bytes()
+        save("prebuild.config",resolved)
+        config_review=review_config(cfg,resolved,(receipt/"compiler.txt").read_bytes())
+        save("config_review.json",(json.dumps(config_review,indent=2)+"\n").encode())
+        result["config_review"]=config_review
         run(cmd+["Image"],"kernel_build.txt",src,env)
         log=(receipt/"kernel_build.txt").read_text()
         if not re.search(r"\bCC\s+drivers/misc/nps1_application/m08_application_static_owner\.o\b",log) or not re.search(r"\bLD\s+vmlinux\b",log):
@@ -228,8 +283,9 @@ def build(out,base,admission,staged,profile,cross):
              image_runtime_extent=extent),indent=2)+"\n").encode())
         replay=out/"replayed_Image"
         run([cross+"objcopy",*old_build.replay_args((receipt/"Image.cmd").read_text(),cross),obj/"vmlinux",replay],"image_replay.txt")
-        if replay.read_bytes()!=image or (obj/".config").read_bytes()!=cfg:
-            raise ValueError("Image replay/config mismatch")
+        require_config_unchanged(resolved,(obj/".config").read_bytes())
+        if replay.read_bytes()!=image:
+            raise ValueError("Image replay mismatch")
         result["linux_built"]=True
         run(cmd+[linux.BASE_DTB],"base_dtb_build.txt",src,env)
         vendor=obj/"arch/arm64/boot/dts"/linux.BASE_DTB
@@ -265,6 +321,7 @@ def build(out,base,admission,staged,profile,cross):
         run([cross+"objcopy","-O","binary",receipt/"bl33.elf",receipt/"bl33.bin"],"entry_binary.txt")
         run([cross+"readelf","-h","-lW",receipt/"bl33.elf"],"entry_readelf.txt")
         if not 0<(receipt/"bl33.bin").stat().st_size<=4096:raise ValueError("BL33 extent")
+        require_config_unchanged(resolved,(obj/".config").read_bytes())
         if any(p.suffix.lower() in (".bit",".pdi",".xsa") for p in out.rglob("*") if p.is_file()):
             raise ValueError("unexpected programming artifact")
         result.update(status=PASS,profile=profile,route_prepared=True,layout=meta,boot_spans=used,

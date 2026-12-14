@@ -12,6 +12,42 @@ import m08_application_track_b_linux as l
 
 
 class ScaledLinuxTests(unittest.TestCase):
+    def test_exact_compiler_revision_config_review(self):
+        old=(b"# fixture\n"+l.cc_config_line(l.CC_PREVIOUS)+b"\n"
+             b"CONFIG_CC_IS_GCC=y\nCONFIG_GCC_VERSION=130300\n"
+             b"CONFIG_CLANG_VERSION=0\nCONFIG_MODULES=n\n")
+        new=old.replace(l.cc_config_line(l.CC_PREVIOUS),l.cc_config_line(l.CC_CURRENT))
+        def log(version):
+            return b'["aarch64-linux-gnu-gcc", "--version"]\n'+version+b"\n\nexit=0\n"
+        for raw,version,classification,keys in (
+            (old,l.CC_PREVIOUS,"EXACT_ACCEPTED_CONFIG",[]),
+            (new,l.CC_CURRENT,"EXACT_OBSERVED_UBUNTU_GCC_PACKAGE_REVISION_ONLY",["CONFIG_CC_VERSION_TEXT"])):
+            result=l.review_config(old,raw,log(version))
+            self.assertEqual(result["classification"],classification)
+            self.assertEqual(result["changed_config_keys"],keys)
+            self.assertEqual(result["accepted_config_sha256"],l.q.sha(old))
+            self.assertEqual(result["resolved_config_sha256"],l.q.sha(raw))
+            self.assertTrue(result["all_other_config_bytes_identical"])
+            self.assertFalse(result["compiler_binary_equivalence_claimed"])
+        for mutated in (
+            new.replace(b"24.04.2",b"24.04.3"),
+            new.replace(b"CONFIG_GCC_VERSION=130300",b"CONFIG_GCC_VERSION=130400"),
+            new.replace(b"CONFIG_MODULES=n",b"CONFIG_MODULES=y"),
+            new.replace(b"# fixture",b"# changed"),
+            new+b"\n",
+            new+l.cc_config_line(l.CC_CURRENT)+b"\n"):
+            with self.assertRaises(ValueError):
+                l.review_config(old,mutated,log(l.CC_CURRENT))
+        with self.assertRaises(ValueError):l.review_config(old,new,log(l.CC_PREVIOUS))
+        with self.assertRaises(ValueError):l.review_config(old,old,log(l.CC_CURRENT))
+        with self.assertRaises(ValueError):
+            l.review_config(old,new,log(l.CC_CURRENT).replace(b"exit=0",b"exit=1"))
+        with self.assertRaises(ValueError):
+            l.review_config(old+b"CONFIG_CC_VERSION_TEXT=\"duplicate\"\n",new,log(l.CC_CURRENT))
+        l.require_config_unchanged(new,new)
+        for changed in (old,new+b"\n",new.replace(b"CONFIG_MODULES=n",b"CONFIG_MODULES=y")):
+            with self.assertRaises(ValueError):l.require_config_unchanged(new,changed)
+
     def test_owner_reported_stage_replay_and_mutations(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
