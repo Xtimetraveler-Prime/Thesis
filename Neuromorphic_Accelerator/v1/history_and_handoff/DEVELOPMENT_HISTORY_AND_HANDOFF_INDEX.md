@@ -7,10 +7,10 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-14, America/Denver.  
-**Session mode:** Development — trace-off protected FSBL/binding accepted; BL31 and offline package tooling implemented; owner native/pack and new CI pending. No hardware operation.  
+**Session mode:** Development — trace-off native BL31 and offline package accepted; exact cold physical gate and three-frame numerical reviewer implemented; new CI and owner offline/physical pending.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve stacked #93/#94.  
-**Inspected parent HEAD:** `eb45900d6c1d4a3e2d49b828b80479d8a75e9043` (protected FSBL gate, 18/18 CI).  
+**Inspected parent HEAD:** `a46d5d95ac1e23220e0e7d0fb3fb66f76cdbbbb3` (BL31/package gate, 18/18 CI).  
 **Last accepted functional / physical owner revision:** `27645f6a05245c17adaf9a6661af94e17a3b2ebe`. Owner's current worktree not accessible; inspect locally, preserve changes.  
 **Current milestone:** M08.5.5 ACTIVE — scaled trace-one physical parity ACCEPTED; next distinct three-image trace-off native/physical qualification, then full1024 matched baseline. M08.5.4 closed.  
 **Next milestone:** Phase 3 lifetime/control study after scaled Option A baseline, then M08.6 Option B; M08.7 formal comparison.
@@ -47,12 +47,12 @@ The [trace-off Linux original acceptance](../docs/M08_5_5_TRACK_B_TRACE_OFF_NATI
 
 **Goal:** Qualify the distinct three-image trace-off Option A Track B profile, ending with independent physical acceptance of three sequential original images in one retained cold session. The owner intends to run new physical tests in the next chat; no new physical release is established by this handoff.  
 **Relevant files:** [source admission](../scripts/m08_application_track_b_source.py), [native geometry](../scripts/m08_application_track_b_native_source.py), [disabled Linux builder](../scripts/m08_application_track_b_linux.py), [Linux tests](../tests/test_m08_application_track_b_linux.py), [native route](../scripts/m08_application_track_b_native_route.py), [trace-one launcher](../scripts/m08_application_track_b_physical.py), [UART reviewer](../scripts/m08_application_track_b_uart_review.py), [acceptance](../docs/M08_5_5_TRACK_B_TRACE1_PHYSICAL_ACCEPTANCE_2026_12_14.md).  
-**Implementation/verification sequence:** Use [exact trace-off BL31 and offline package gates](../docs/M08_5_5_TRACK_B_TRACE_OFF_BL31_NATIVE_2026_12_14.md). Prior native artifacts and protected FSBL/binding accepted; no rebuild/reroute/export. Six BL31 and three pack tests, exact new CI, one BL31 native build, then offline package in same revision if successful. Review both originals independently before exact one-shot physical gate; verify tenth persistent guard and all prior guards. Three-frame independent numerical/counter/timestamp review before full1024. No direct raw Tcl or automatic retry.  
+**Implementation/verification sequence:** [Exact trace-off cold gate](../docs/M08_5_5_TRACK_B_TRACE_OFF_PHYSICAL_GATE_2026_12_14.md) pins independently reviewed native/pack originals, all prior native builds accepted. Five new tests and exact CI, verify-only including ten prior guards, then one supervised cold CLI attempt if all pass. Independent three-frame original acceptance before full1024; no raw Tcl, retry or rebuild.  
 **Acceptance / stop condition:** Three original ordinals 0–2, trace false, three complete 84-byte frames (252 bytes total, source-derived), 30 output counts and three predictions match independent oracle, ordered IDs/timestamps, 27 commands and 2665728 accounted bytes per frame, 7997184 aggregate accounted bytes, valid reset/retained owner behavior, deadlines and exact staged payload/readback integrity; no terminal faults. These are expected checks, not observed physical results. Establish actual trace-off traffic/counter semantics from source and captured data rather than assuming cumulative vs per-frame layout. Independently accept the new original before proceeding to full1024. Stop at any refused gate and preserve first evidence; no physical or functional action in this handoff turn.
 
 ### Owner-local verification
 
-Use exact [BL31 and offline package contract commands](../docs/M08_5_5_TRACK_B_TRACE_OFF_BL31_NATIVE_2026_12_14.md#owner-local-commands-board-off). Protected original `~/Thesis_Evidence/M08/m08_track_b_trace_off_protected_fsbl_vbRWCzLc` accepted. Six BL31 and three pack tests, exact new CI, fresh exclusive outputs, expected native and offline package review-only markers. Preserve both originals and linked workspace. Stop on failure; no automatic rebuild or board action.
+Use [exact physical gate commands](../docs/M08_5_5_TRACK_B_TRACE_OFF_PHYSICAL_GATE_2026_12_14.md#owner-local-commands). Offline pack original `~/Thesis_Evidence/M08/m08_track_b_trace_off_native_pack_sajnw89z`; five focused tests, exact new CI, offline PASS and ten prior guards required before a cold supervised one-shot CLI attempt. Preserve original and guard; power off on completion or fault; no automatic retry.
 
 ### References for resumption
 
