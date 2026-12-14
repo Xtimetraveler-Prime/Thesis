@@ -7,16 +7,16 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-14, America/Denver.  
-**Session mode:** Development; scaled baseline native boot inputs owner PASS, protected FSBL binding builder implemented; no assistant vendor run or physical operation.  
+**Session mode:** Development; scaled protected FSBL and boot binding owner PASS; general-ABI BL31 builder implemented; no assistant vendor run or physical operation.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; preserve stacked #93/#94.  
-**Inspected session-start HEAD:** `d49d8f8249790e645421115cb94a0ab7ad0f838c`; **functional revision / pre-handoff HEAD:** `be74a3faa4093a931c87af6bfecb3adda439a840`.  
-**Current milestone:** M08.5.5 ACTIVE — trained source/C/RTL, scaled source, disabled Linux, route, offline bit/XSA and baseline boot inputs owner PASS; protected FSBL binding builder implemented, native pending. M08.5.4 closed.  
+**Inspected session-start HEAD:** `a56de23b30a0e3cf185c999c8adcb5167d1cb1c9`; **functional revision / pre-handoff HEAD:** `261f355d40893230cd86067a0d6f0f14caabe664`.  
+**Current milestone:** M08.5.5 ACTIVE — trained source/C/RTL, scaled source, disabled Linux, route, offline bit/XSA, baseline boot and protected FSBL binding owner PASS; general-ABI BL31 native builder implemented, native pending. M08.5.4 closed.  
 **Next milestone:** Phase 3 lifetime study after scaled baseline, then M08.6.
 
 ### Objective and completed work
 
-[Current record](../docs/M08_5_5_TRACK_B_PROTECTED_FSBL_2026_12_14.md) pins actual successful scaled baseline boot inputs, exact PS/BSP-init and linked PM configuration compatibility, candidate DT and nonoverlapping boot layout, and new protected FSBL/binding builder. No repeat prior native builds. Reuse accepted PMU; patch only verified original FSBL workspace; immutable baseline archive retained. No BL31/physical release yet.
+[Current record](../docs/M08_5_5_TRACK_B_BL31_NATIVE_2026_12_14.md) pins actual protected FSBL/binding, compatibility-first general ABI 0x10000 with original bound PMU (not optimized compact IRQ image), exact 96-callback test and native BL31/payload inventory builder. No prior native repeat or physical release.
 
 ### Verification and acceptance
 
@@ -24,9 +24,10 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 | --- | --- | --- |
 | Trained source/C/RTL and native geometry | [prior record](../docs/M08_5_5_TRACK_B_NATIVE_GEOMETRY_SOURCE_2026_12_14.md) | owner one trace-on/three trace-off PASS; both profiles staged; no replay |
 | Scaled Linux | [Linux record](../docs/M08_5_5_TRACK_B_DISABLED_LINUX_2026_12_14.md) | owner disabled native Linux PASS; exact config/footprint checked locally |
-| Route/export | [route record](../docs/M08_5_5_TRACK_B_NATIVE_ROUTE_2026_12_14.md), [export record](../docs/M08_5_5_TRACK_B_NATIVE_EXPORT_2026_12_14.md) | owner route +0.373/+0.016 ns, pulse +3.5 ns, zero DRC/methodology/routing errors; exact bit/XSA exported; 16150 LUTs, 9745 FF, zero BRAM/URAM/DSP; CDC review pending |
-| Baseline boot inputs | [baseline record](../docs/M08_5_5_TRACK_B_BOOT_INPUTS_2026_12_14.md), [current record](../docs/M08_5_5_TRACK_B_PROTECTED_FSBL_2026_12_14.md) | exact `d49d8f8249790e645421115cb94a0ab7ad0f838c` CI 18/18, 1187 passed/2 skips; owner baseline FSBL linked, PS init identical, PM config compatible, DT created, no PMU rebuild; original not opened by assistant |
-| Protected FSBL binding | `be74a3faa4093a931c87af6bfecb3adda439a840` | five tests implemented, new CI and actual native build pending |
+| Route/export | [route record](../docs/M08_5_5_TRACK_B_NATIVE_ROUTE_2026_12_14.md), [export record](../docs/M08_5_5_TRACK_B_NATIVE_EXPORT_2026_12_14.md) | owner route +0.373/+0.016 ns, pulse +3.5 ns, zero DRC/methodology/routing errors; exact bit/XSA exported; 16150 LUTs, 9745 FF, zero BRAM/URAM/DSP; CDC report header only, review pending |
+| Baseline boot inputs | [baseline record](../docs/M08_5_5_TRACK_B_BOOT_INPUTS_2026_12_14.md) | owner baseline linked, PS init identical, PM config compatible, DT created, no PMU rebuild |
+| Protected FSBL binding | [protected record](../docs/M08_5_5_TRACK_B_PROTECTED_FSBL_2026_12_14.md), [current record](../docs/M08_5_5_TRACK_B_BL31_NATIVE_2026_12_14.md) | exact `a56de23b30a0e3cf185c999c8adcb5167d1cb1c9` CI 18/18, 1192 passed/2 skips; owner protected FSBL and binding PASS, no physical authority, original not opened by assistant |
+| Scaled BL31 inventory | `261f355d40893230cd86067a0d6f0f14caabe664` | six tests implemented incl actual C provider fixture, CI and native pending |
 | Physical Track B | distinct exact native/boot/protection required | NOT AUTHORIZED |
 | Prior physical baseline | [Phase 2D.2 acceptance](../docs/M08_5_4_PHASE2D2_PHYSICAL_ACCEPTANCE_2026_12_14.md) | ninth compact control accepted, nine guards retained |
 | Phase 3 | [qualification study](../docs/M08_5_4_PHASE2C_LIFETIME_QUALIFICATION_2026_12_11.md) | source study only; 49 exchanges test-only |
@@ -34,23 +35,23 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ### Outstanding issues and do-not-repeat constraints
 
 - Preserve nine consumed guards, frozen twin, original TRAIN population and 96 lifetime exchanges; no TEST access, warm reuse, prior native/physical replay or merge.
-- Keep all failed and successful originals, including missing Vitis attempts and baseline archive. Native protected FSBL builder verifies and patches exact original generated workspace; on post-link reviewer refusal retain originals and repair reviewer, no automatic rebuild.
-- Actual CDC, protected FSBL/BL31 and exact retained lifetime/package review pending. No physical release.
+- Keep all failed and successful originals and patched FSBL workspace; no successful native rebuild. General ABI and original protected PMU for pilot, no packed ABI or compact profiling overlay; no timing equivalence claim.
+- CDC report header only; inspect existing clocks, interactions, interfaces and native log before physical gate. Native BL31 linked/loader/package review pending. No physical release.
 
 ### Next concrete development task
 
-**Goal:** Run exact scaled protected FSBL build and expected boot binding; inspect actual receipt.  
-**Relevant files:** [builder](../scripts/m08_application_track_b_protected_fsbl.py), [tests](../tests/test_m08_application_track_b_protected_fsbl.py), [record](../docs/M08_5_5_TRACK_B_PROTECTED_FSBL_2026_12_14.md).  
-**Sequence:** check new CI, five focused tests, existing Vitis 2025.2, owner exact protected FSBL/native binding; review CDC; compatible retained 96-exchange BL31 native build and package preflight; one/few-image physical before full1024.  
-**Stop:** no board, no boot or arm; no BL31 release from FSBL binding. No prior successful native replay. Compare first1023 ordinary frames and final trace separately against frozen twin after full parity.
+**Goal:** Run exact scaled BL31 native build and offline inventory.  
+**Relevant files:** [builder](../scripts/m08_application_track_b_tfa_native.py), [tests](../tests/test_m08_application_track_b_tfa_native.py), [record](../docs/M08_5_5_TRACK_B_BL31_NATIVE_2026_12_14.md).  
+**Sequence:** check new CI, six focused tests, owner native BL31 (real provider 96 callback/fault-position check), review linked tables, LOADs and CDC; then distinct native package and one-shot cold pilot gate; one/few-image physical before full1024.  
+**Stop:** no board, no boot or arm, no loader from native build; do not automatically repeat linked build on reviewer refusal. Compare first1023 ordinary frames and final trace separately against frozen twin after full parity.
 
 ### Owner-local verification
 
-[Exact commands](../docs/M08_5_5_TRACK_B_PROTECTED_FSBL_2026_12_14.md#owner-local-commands). Pull branch fast-forward; exact original baseline and prior archives; existing Vitis environment; KV260 off. Share result, binding and archive SHA, existing CDC report. Preserve patched workspace.
+[Exact commands](../docs/M08_5_5_TRACK_B_BL31_NATIVE_2026_12_14.md#owner-local-commands). Pull branch fast-forward; exact protected original; existing cross compiler and vendor Git checkout, KV260 off. Share native result/inventory/linked/lifetime and archive SHA, existing clock/CDC reports. Preserve original receipts.
 
 ### References for resumption
 
-[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [approved sequence](../docs/M08_SCALED_TRACK_B_AND_PHASE3_SEQUENCE_2026_12_14.md), [current record](../docs/M08_5_5_TRACK_B_PROTECTED_FSBL_2026_12_14.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git history.
+[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [approved sequence](../docs/M08_SCALED_TRACK_B_AND_PHASE3_SEQUENCE_2026_12_14.md), [current record](../docs/M08_5_5_TRACK_B_BL31_NATIVE_2026_12_14.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git history.
 
 ## Accepted engineering foundations
 
