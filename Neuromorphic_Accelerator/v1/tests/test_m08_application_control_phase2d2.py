@@ -9,7 +9,7 @@ import m08_application_control_phase2d2 as s
 
 class Phase2D2(unittest.TestCase):
     def test_exact_single_read_removal(self):
-        before=b"prefix\n"+s.OLD+b"suffix\n";after=before.replace(s.READ,b"")
+        before=b"prefix\n"+s.OLD+b"suffix\n";after=before.replace(s.OLD,s.NEW)
         with patch.object(s,"ORIGINAL_SHA",s.q.sha(before)), \
              patch.object(s,"CANDIDATE_SHA",s.q.sha(after)):
             self.assertEqual(s.specialize(before),after)
