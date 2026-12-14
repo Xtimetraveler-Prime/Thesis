@@ -11,7 +11,7 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), verified open/draft/unmerged; preserve stacked #93/#94.  
 **Inspected pre-handoff HEAD / last functional revision:** `615a7d170fd1a30075148cf12fba7467d1882908`  
-**Current milestone:** M08.5.5 ACTIVE — Option A Track B source admission and scaled C/RTL tests implemented, exact trained owner parity pending; no physical admission. M08.5.4 ACCEPTED/closed.  
+**Current milestone:** M08.5.5 ACTIVE — Option A Track B source admission and scaled C/RTL tests implemented and passed in CI, exact trained owner parity pending; no physical admission. M08.5.4 ACCEPTED/closed.  
 **Next milestone:** Phase 3 hardware-assisted lifetime study after scaled baseline, then M08.6, per approved sequence.
 
 ### Objective and completed work
@@ -23,7 +23,7 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 | Boundary | Revision / evidence | Actual status / outstanding |
 | --- | --- | --- |
 | Previous compact PC/C/RTL | Functional `2c646443cfd6691bab6ba81c2c53244b02a9754a`; physical owner `6af99283fa195599b36e3d7632f21706874f8e1a` | Previously accepted 18/18 push/PR each; [owner real C/RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49311348781/job/151729443661) 1156 passed/1 skip; not repeated for resumption |
-| New source and actual RTL | `615a7d170fd1a30075148cf12fba7467d1882908`; [push](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49319506186), [PR](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49319536724) | CI at source checkpoint 13/18 success, five running; real RTL conclusion pending; check exact revision and actual logs. Assistant local checkout/simulator unavailable |
+| New source and actual RTL | `615a7d170fd1a30075148cf12fba7467d1882908`; [push](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49319506186), [PR](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49319536724) | Both real C/RTL jobs PASS, actual logs each 1161 passed/2 skips (including owner-only), all five new runnable tests passed, 78 ticks/78780 updates; latest functional-SHA CI 16/18 success, two M08 entry workflows running. Assistant local checkout/simulator unavailable |
 | Exact original Track B | [source admission](../docs/M08_5_5_TRACK_B_SOURCE_ADMISSION_2026_12_14.md) | Original assets owner-local; admission and trained parity NOT RUN; synthetic tests do not prove trained parity |
 | Native and physical Track B | distinct geometry required | NOT RUN / NOT AUTHORIZED; no inherited compact binding or timing |
 | Prior physical baseline | [Phase 2D.2 acceptance](../docs/M08_5_4_PHASE2D2_PHYSICAL_ACCEPTANCE_2026_12_14.md) | Ninth compact full1024 control accepted: mean239.938720 ms, median239.877284 ms, P95 240.522856 ms, 4.167698 images/s; 10240 counts/1024 predictions, six DDR readbacks. Keep all nine consumed guards |
