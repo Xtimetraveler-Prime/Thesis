@@ -7,16 +7,16 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-14, America/Denver.  
-**Session mode:** Development; exact trace-one disabled Linux receipt gate and offline native route tooling; no assistant vendor run or physical operation.  
+**Session mode:** Development; exact trace1 native export preflight verified by owner; environment recovery only, no assistant vendor run or physical operation.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), verified open/draft/unmerged; preserve stacked #93/#94.  
-**Inspected session-start HEAD:** `9650cc2116b6c306aa9f04ca8d893118daa8f7ae`; **functional revision / pre-handoff HEAD:** `b3e90036990e9421a759ded98e2e5bdd7fcba96e`.  
-**Current milestone:** M08.5.5 ACTIVE — owner-trained source/C/RTL, scaled wrapper/source staging and disabled Linux owner PASS; owner route review-only PASS at 100 MHz, exact offline export gate implemented. M08.5.4 closed.  
+**Inspected session-start HEAD:** `35dc80c749478b1b42f6257ff69283c20a554fce`; **functional revision:** `b3e90036990e9421a759ded98e2e5bdd7fcba96e` (unchanged).  
+**Current milestone:** M08.5.5 ACTIVE — owner-trained source/C/RTL, scaled wrapper/source staging and disabled Linux owner PASS; owner route review-only PASS at 100 MHz, exact offline export preflight owner PASS, export stopped before Vivado invocation (missing PATH). M08.5.4 closed.  
 **Next milestone:** Phase 3 lifetime study after scaled baseline, then M08.6.
 
 ### Objective and completed work
 
-[Current record](../docs/M08_5_5_TRACK_B_NATIVE_ROUTE_2026_12_14.md) pins reported successful scaled native Linux original, actual footprint, config correction, exact archive replay and route-only launcher. No repeat Linux compilation, no inherited Track A bitstream/firmware binding. Trace1 route only; report negative slack honestly; later review native reports and exact compatible boot/lifetime path.
+[Current record](../docs/M08_5_5_TRACK_B_NATIVE_EXPORT_2026_12_14.md) pins the owner-reported successful exact export preflight (route/Linux/DCP identity and complete timing/DRC/methodology) and first environment-only refusal. Restore Vivado 2025.2 PATH and execute only offline export. No repeat Linux or implementation, no inherited Track A bitstream/firmware binding.
 
 ### Verification and acceptance
 
@@ -27,7 +27,7 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 | Compiler correction CI | `45588cbd62aa92660238cbfe23bba8282cf34c6a`, [actual CI](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49339112712/job/151829074753) | 18/18 PASS, 1175 passed/2 skips |
 | Scaled disabled Linux | `m08_track_b_linux_trace_on_PZsffaDK`, SHA `782faa0fd456e168523682f3ac95f9999dadf315adf6f655ad448bc3fda2f85e` | Owner reported PASS, actual memory matches; exact archive and owner rev not yet inspected independently. New local gate verifies before launch |
 | Native route | `9650cc2116b6c306aa9f04ca8d893118daa8f7ae` | 18/18 CI PASS, 1179 passed/2 skips; owner reports 17829/17829 routed nets, zero DRC/routing errors, +0.373/+0.016 ns slack; original exact archive not opened here |
-| Exact offline export | `b3e90036990e9421a759ded98e2e5bdd7fcba96e` | Three tests and source gate implemented; CI/native export pending; [current record](../docs/M08_5_5_TRACK_B_NATIVE_EXPORT_2026_12_14.md) |
+| Exact offline export | `35dc80c749478b1b42f6257ff69283c20a554fce`, [actual CI](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49347124003/job/151857957253) | 18/18 PASS, 1182 passed/2 skips; owner preflight PASS (setup +0.373, hold +0.016, pulse +3.5 ns, zero DRC/methodology), copied project verified. Export NOT STARTED (Vivado PATH missing); [current record](../docs/M08_5_5_TRACK_B_NATIVE_EXPORT_2026_12_14.md) |
 | Physical Track B | distinct native report/boot/protection required | NOT AUTHORIZED |
 | Prior physical baseline | [Phase 2D.2 acceptance](../docs/M08_5_4_PHASE2D2_PHYSICAL_ACCEPTANCE_2026_12_14.md) | Ninth compact control accepted; all nine guards retained; no replay |
 | Phase 3 | [qualification study](../docs/M08_5_4_PHASE2C_LIFETIME_QUALIFICATION_2026_12_11.md) | source study only; 49 exchanges test-only |
@@ -36,22 +36,23 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 - Preserve nine consumed guards, frozen twin, original TRAIN population and 96 lifetime exchanges; no TEST access, warm reuse, prior native/physical replay or merge.
 - Preserve first failed Linux receipt and successful scaled Linux archive; no successful native rebuild. Owner-local gate pins expected build revision and exact digest; resolve any mismatch against original bytes, not new build.
-- No native/physical release from route completion or offline export. Real DRC/timing/route/clock/PS protection and boot binding review pending; retain DCP and originals.
+- Preserve failed export `m08_track_b_native_export_trace_on_3cV3jP2Z` and original archive SHA `b30ba98680b78e6ed7ec235ee2091921199496362c818bfee985921069b0e0e0`. No functional change or reroute; restore Vivado 2025.2 in same shell and use fresh export output.
+- No native/physical release from route completion or offline export. Owner complete timing/DRC/methodology preflight passed; actual utilization rows, CDC/PS protection and boot binding review pending; retain DCP and originals.
 
 ### Next concrete development task
 
 **Goal:** Review exact original trace1 route and export offline bit/XSA from existing checkpoint.  
 **Relevant files:** [export](../scripts/m08_application_track_b_native_export.py), [tests](../tests/test_m08_application_track_b_native_export.py), [record](../docs/M08_5_5_TRACK_B_NATIVE_EXPORT_2026_12_14.md).  
-**Sequence:** check CI, run exact export gate (original route and DCP, timing/DRC/methodology, copied workspace), review bit/XSA and PS/CDC reports, then compatible firmware and lifetime binding, one/few-image physical before full1024.  
+**Sequence:** CI and owner export preflight passed; source Vivado 2025.2 and confirm version, run only exact export in fresh directory, review bit/XSA and PS/CDC reports, then compatible firmware and lifetime binding, one/few-image physical before full1024.  
 **Stop:** offline bit/XSA only; no programming or hardware manager; no reroute on reviewer-only failure. Compare first1023 ordinary frames and final trace separately against frozen twin after full parity.
 
 ### Owner-local verification
 
-[Exact commands](../docs/M08_5_5_TRACK_B_NATIVE_EXPORT_2026_12_14.md#owner-local-commands). Pull current branch fast-forward, three focused tests, existing Vivado 2025.2, exact existing Linux/route originals; KV260 off. Share export result and utilization; preserve DCP. No repeat trained parity/staging/Linux/route.
+[Exact commands](../docs/M08_5_5_TRACK_B_NATIVE_EXPORT_2026_12_14.md#owner-local-commands). Pull current branch fast-forward (docs only), three focused tests already PASS in CI, source existing Vivado 2025.2 settings in same shell, exact existing Linux/route originals; KV260 off. Share export result and utilization; preserve DCP. No repeat trained parity/staging/Linux/route.
 
 ### References for resumption
 
-[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [approved sequence](../docs/M08_SCALED_TRACK_B_AND_PHASE3_SEQUENCE_2026_12_14.md), [current record](../docs/M08_5_5_TRACK_B_NATIVE_ROUTE_2026_12_14.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git history.
+[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [approved sequence](../docs/M08_SCALED_TRACK_B_AND_PHASE3_SEQUENCE_2026_12_14.md), [current record](../docs/M08_5_5_TRACK_B_NATIVE_EXPORT_2026_12_14.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git history.
 
 ## Accepted engineering foundations
 
