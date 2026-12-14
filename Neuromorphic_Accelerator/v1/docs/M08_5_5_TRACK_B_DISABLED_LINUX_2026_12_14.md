@@ -62,3 +62,41 @@ Expected status `M08_TRACK_B_DISABLED_LINUX_BUILD_ONLY_PASS`, actual linux_built
 ## Next boundary
 
 Review the actual new archive, exact source/effective overlay, actual Linux image memory bounds and disabled DT. Implement the exact route receipt gate and run distinct offline Vivado route only after that review; then assess DRC/timing and compatible boot/firmware binding, before any new physical gate. Preserve nine consumed guards, frozen twin, original TRAIN population and sealed TEST. No merge or board operation.
+
+## Follow-up — exact observed Ubuntu GCC package revision
+
+Owner first scaled native attempt at `2cba392fa72e79970a8a997222d224e7083d9606`: `~/Thesis_Evidence/M08/m08_track_b_linux_trace_on_kCl1eB8Q/original_application_track_b_linux_build.tar.gz`, owner-reported SHA256 `5115d7ed219014dc003b0e467bc9db0b1d2cb09276a058c3ea8b41847fe5f6f5`. Preserve the directory and archive unchanged. Original result INCOMPLETE, error "resolved config drift"; olddefconfig exit 0, kernel Image compile not entered, no native/physical authorization. Original archive not independently opened here. Owner's read-only diff shows exactly one changed line: CONFIG_CC_VERSION_TEXT from "aarch64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0" to "aarch64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0". GCC numeric version 130300 and CLANG_VERSION 0 unchanged. Compiler log matches new version; owner reports ld 2.42 and host GCC 13.3.0 package 24.04.2. This establishes an observed config metadata delta, not identical compiler binaries or equivalent code generation.
+
+Exact prior published HEAD `2cba392fa72e79970a8a997222d224e7083d9606` CI: 18/18 successful; [actual real C/RTL push job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49335414272/job/151815792826) 1176 tests, 1174 passed/2 skipped, four new Linux source tests passed. This does not certify native compilation.
+
+Functional correction `3a7add4127420d21c3c65a1c1836602f2f90b694`: Track B builder alone accepts the original pinned config byte-for-byte or that one exact line replacement and verifies the actual compiler log's version and successful exit. All other bytes must match, including feature flags and other metadata; no arbitrary normalization or version wildcard. Retain accepted.config, actual prebuild.config, compiler.txt and config_review.json (both config SHA256s, log SHA256, explicit non-equivalence statement), and final resolved.config. Require exact equality with admitted resolved bytes after Image replay and at terminal success, not the old metadata string. Original vendor/config pins, Track A scripts, native Image/DT/range checks, firmware/physical gates unchanged. New test covers both admissible cases and refusal for unreviewed compiler, numeric/feature/whitespace/duplicate changes, mismatched/failing compiler log, and post-admission drift. New exact-head CI and actual native build pending at checkpoint; assistant has not run the repository suite or vendor tools.
+
+### Owner-local recovery (supersedes earlier build command only)
+
+Keep original failed archive; no successful native build to repeat. KV260 off. Use the existing admitted and staged source directories. Run:
+
+```bash
+cd ~/Git/Thesis
+git status --short
+git branch --show-current
+git pull --ff-only origin agent/neuromorphic-accelerator-v1-m08-matched-experiments
+git log -2 --oneline
+source ~/Git/Thesis/.venv-p08/bin/activate
+cd Neuromorphic_Accelerator/v1
+export PYTHONDONTWRITEBYTECODE=1
+python3 -m unittest discover -s tests -p 'test_m08_application_track_b_linux.py' -v
+```
+
+Expected five tests pass; stop on failure. Then use a fresh build directory:
+
+```bash
+ADMISSION="$HOME/Thesis_Evidence/M08/m08_track_b_source_20261214T161510Z"
+NATIVE_SOURCE="$HOME/Thesis_Evidence/M08/m08_track_b_native_source_20261214T162506Z"
+LINUX_B="$(mktemp -d "$HOME/Thesis_Evidence/M08/m08_track_b_linux_trace_on_XXXXXXXX")"
+python3 scripts/m08_application_track_b_linux.py --admission "$ADMISSION" --native-source "$NATIVE_SOURCE" --profile trace_on --out "$LINUX_B"
+cat "$LINUX_B/receipt/result.json"
+cat "$LINUX_B/receipt/config_review.json"
+sha256sum "$LINUX_B/original_application_track_b_linux_build.tar.gz"
+```
+
+On success additionally share owner_memory.json and boot_layout.json plus original archive for independent review. Expected classification EXACT_OBSERVED_UBUNTU_GCC_PACKAGE_REVISION_ONLY and M08_TRACK_B_DISABLED_LINUX_BUILD_ONLY_PASS, all physical flags false. Any new difference or subsequent failure: preserve the new receipt and diagnose; no automatic rebuild, no route Tcl invocation, no board operation. Next task remains actual scaled disabled Linux receipt review and exact route admission.
