@@ -5,6 +5,8 @@ Offline verification does not touch the UART, JTAG, persistent attempt guard or
 board. A later independently reviewed trained AXI replay pin is mandatory.
 """
 import argparse
+import contextlib
+import io
 import hashlib
 import json
 import os
@@ -24,7 +26,7 @@ RUNNER_SHA="16ccf5a0206f0b4a6f0ec4bf98001593ff21d77bf509f0d88bd89cd43977f8fd"
 MANIFEST_SHA="67af7357a282abc665f0d52f45f3ba17fbb2302a6d11b24e537c031502cf8ca8"
 ORIGINAL_RUNNER_SHA="9462a820097b7f0d29295925c4a3bf0844014456174b2797a75d30f508280cf7"
 SMOKE_SHA="8c64a26c1699a2ea7dfef401a9ad1c34cc40056d88e543ea0ea541f714bea272"
-PIXELS_SHA="5978f00e0f60c14e1ee17a73f08f071516de8d0eb89b0e7cab1753d53d7fcd3"
+PIXELS_SHA="5978f00e0f60c14e1ee17ea73f08f071516de8d0eb89b0e7cab1753d53d7fcd3"
 XSDB_PATH="/home/dna/Vivado/2025.2/Vivado/bin/xsdb"
 ATTEMPT="m08_option_b_track_a_attempt_"+PACK_SHA+".json"
 PREFIX="m08_option_b_track_a_physical_"
@@ -39,7 +41,10 @@ HOST_BACKSTOP_SECONDS=360
 UART_LIMIT=512*1024
 # Do not replace this with an operator-supplied value. Only a reviewed commit
 # pinning the original trained report may open the cold execution path.
-TRAINED_REPLAY_SHA=None
+TRAINED_REPLAY_SHA="f6a9dd9d443866f9ef3160982c6114b5d966698a82cdfc937ee9e16b22600dbe"
+TRAINED_REPLAY_BYTES=1269
+# The exact report is pinned; owner-local guard/terminal qualification and
+# exact-head CI are still required before unlocking the physical release.
 RELEASE_REVIEWED=False
 
 
@@ -74,17 +79,22 @@ def replay_report(raw):
             raise ValueError("trace-dependent traffic")
         if h=="32" and (rows[0]["logical"],rows[0]["backing"],rows[0]["backing_bytes"])!=(2625,1413,42000):
             raise ValueError("Track A independent expected traffic")
-        if h=="1000" and not 1212*63<=rows[0]["logical"]<=1212*63+25000:
-            raise ValueError("Track B signed8 row extent")
+        if h=="1000" and (rows[0]["logical"],rows[0]["backing"],rows[0]["backing_bytes"])!=(77845,6559,1245520):
+            raise ValueError("Track B independently reviewed traffic")
     return r
 
 
-def require_release(raw):
-    if not RELEASE_REVIEWED or TRAINED_REPLAY_SHA is None:
-        raise ValueError("physical release LOCKED: independently accepted trained AXI replay required")
-    if raw is None or sha(raw)!=TRAINED_REPLAY_SHA:
+def reviewed_replay(raw):
+    if (raw is None or len(raw)!=TRAINED_REPLAY_BYTES
+            or TRAINED_REPLAY_SHA is None or sha(raw)!=TRAINED_REPLAY_SHA):
         raise ValueError("exact independently accepted trained replay required")
     return replay_report(raw)
+
+
+def require_release(raw):
+    if not RELEASE_REVIEWED:
+        raise ValueError("physical release LOCKED: owner-local guard/terminal and CI qualification required")
+    return reviewed_replay(raw)
 
 
 def validate(raw,rev):
@@ -156,6 +166,39 @@ def prior_guards(base,rev):
     guard=q.exact(path.read_bytes(),"98c5778d70059b2582fedf298b6e604804d081f25238f187ef4e2ef2f3f15b2c","thirteenth consumed guard")
     if guard!=d["attempt.json"]:raise ValueError("thirteenth guard/archive mismatch")
     return dict(retained,consumed_track_b_selected_trace_attempt_json=guard)
+
+
+def require_unused_attempt(base):
+    path=base/ATTEMPT
+    if path.exists() or path.is_symlink():
+        raise ValueError("attempt already consumed")
+
+
+def fresh_xsdb_smoke():
+    """Use the existing dedicated PTY smoke, with no connect/target commands."""
+    import m08_m085_startup_physical_session as host
+    xsdb=shutil.which("xsdb")
+    if not xsdb or str(Path(xsdb).resolve())!=XSDB_PATH:
+        raise ValueError("exact reviewed XSDB required")
+    log=io.StringIO()
+    with contextlib.redirect_stdout(log):
+        rc=host.check_xsdb()
+    raw=log.getvalue().encode()
+    if rc!=0 or raw.count(host.SMOKE_MARKER.encode())!=1:
+        raise ValueError("fresh offline XSDB terminal smoke")
+    return raw
+
+
+def offline_preflight(base,rev,replay):
+    """Read-only owner qualification; no UART, reserve, launch or board access."""
+    reviewed_replay(replay)
+    require_unused_attempt(base)
+    prior=prior_guards(base,rev)
+    if len(prior)!=13:
+        raise ValueError("thirteen historical guards required")
+    smoke=fresh_xsdb_smoke()
+    require_unused_attempt(base)
+    return prior,smoke
 
 
 def reserve(base,out,rev,replay):
@@ -256,9 +299,8 @@ def execute(base,out,archive,replay,uart,prepared,rev):
     import m08_application_physical as physical
     q=pack.q
     d,m,runner,bundle,reference=prepared
-    # Guard chain and UART identity checked before opening the device.
-    prior=prior_guards(base,rev)
-    if (base/ATTEMPT).exists() or (base/ATTEMPT).is_symlink():raise ValueError("attempt already consumed")
+    # Recheck the exact gate on the execution invocation before UART access.
+    prior,smoke=offline_preflight(base,rev,replay)
     uart=physical.uart_preflight(uart)
     session=out/"receipt";session.mkdir()
     result=dict(status="INCOMPLETE_OR_FAILED",host_complete=False,physical_ddr_verified=False,
@@ -269,6 +311,7 @@ def execute(base,out,archive,replay,uart,prepared,rev):
         q.write(session,"owner_revision.txt",(rev+"\n").encode())
         q.write(session,"accepted_"+pack.ARCHIVE,archive.read_bytes())
         q.write(session,"accepted_trained_axi_replay.json",replay)
+        q.write(session,"fresh_xsdb_smoke.log",smoke)
         for name,v in prior.items():q.write(session,name,v)
         q.write(session,"manifest.json",d["manifest.json"])
         q.write(session,q.RUNNER,runner);q.syntax_check(runner,session)
@@ -311,6 +354,7 @@ def main():
     a=p.parse_args()
     try:
         replay=None if a.replay is None else a.replay.read_bytes()
+        reviewed_replay(replay)
         if a.run_nbo1:
             require_release(replay) # before any device or guard operation
             if not a.approve_cold_nbo1 or a.out is None:raise ValueError("explicit cold CLI approval and fresh output required")
@@ -324,12 +368,14 @@ def main():
         rev=q.current_revision();prepared=validate(archive.read_bytes(),rev)
         with tempfile.TemporaryDirectory() as tmp:q.syntax_check(prepared[2],Path(tmp))
         if a.verify_only:
-            report=None if replay is None else replay_report(replay)
-            print(json.dumps(dict(status=OFFLINE,pack_sha256=PACK_SHA,runner_sha256=RUNNER_SHA,
+            prior,smoke=offline_preflight(base,rev,replay)
+            print(json.dumps(dict(status=OFFLINE,owner_revision=rev,pack_sha256=PACK_SHA,runner_sha256=RUNNER_SHA,
                 manifest_sha256=MANIFEST_SHA,debugger_staging_bytes=DDR_BYTES,
-                replay_schema_checked=report is not None,trained_replay_sha256=None if replay is None else sha(replay),
+                replay_schema_checked=True,trained_replay_sha256=sha(replay),pixels_sha256=PIXELS_SHA,
+                historical_guards_verified=len(prior),xsdb_path=XSDB_PATH,xsdb_smoke_pass=True,
+                xsdb_smoke_sha256=sha(smoke),xsdb_smoke_log=smoke.decode(),
                 release_reviewed=RELEASE_REVIEWED,physical_authorized=False,board_access=False,
-                attempt_reserved=False,attempt_already_consumed=(base/ATTEMPT).exists()),indent=2))
+                attempt_reserved=False,attempt_already_consumed=False),indent=2))
             return 0
         out=a.out.resolve(strict=True)
         if a.out.is_symlink() or out.parent!=base or not out.name.startswith(PREFIX) or not out.is_dir() or any(out.iterdir()):

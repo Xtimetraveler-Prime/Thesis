@@ -102,7 +102,7 @@ M08.5 and combined M08.6–7 remain the two broad parent acceptance gates. Sub-m
 
 Test4 and all nine accepted full1024 Track A originals must not be repeated. Native application route and physical MNIST established for reviewed configurations including trace-off and packed-live; packed device-reported traffic reduction physically confirmed. Externally instrumented DDR traffic, substantial/repeatable latency speedup, component timing attribution, global drain and general safe warm reuse not established. Accepted controls are not the final optimized implementation.
 
-**Next development action:** [Trained replay and physical handoff](docs/M08_6_3C6_TRACK_A_TRAINED_REPLAY_AND_PHYSICAL_HANDOFF_2026_12_15.md); correct launcher pixel pin, qualify original trained report and exact release/guard/XSDB preflight, then first supervised cold Option B Track A correctness-only pilot; no repeat accepted artifacts, retain all 96 exchanges and thirteen guards.
+**Next development action:** [Exact trained replay and offline release preflight](docs/M08_6_3C6_TRACK_A_EXACT_REPLAY_AND_OFFLINE_RELEASE_PREFLIGHT_2026_12_15.md); corrected launcher pixel pin and exact original replay pin implemented, release locked pending exact-head CI and owner offline guard/XSDB qualification, then first supervised cold Option B Track A correctness-only pilot; no repeat accepted artifacts, retain all 96 exchanges and thirteen guards.
 
 ## 6. Documentation and working method
 
