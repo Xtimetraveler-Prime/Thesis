@@ -1,8 +1,8 @@
 # Neuromorphic Accelerator v1 — research roadmap
 
 **Updated:** 2026-12-15 (America/Denver)  
-**Current gate:** M08.5.5 CLOSED; Phase 3 CLOSED (keep 96; no equivalent reduction); M08.6.1 CLOSED (offline); M08.6.2B causal neural tick integration active.  
-**Next gate:** M08.6.2 parallel synaptic accumulation and trained RTL parity; retain all 96 exchanges
+**Current gate:** M08.5.5 CLOSED; Phase 3 CLOSED (keep 96; no equivalent reduction); M08.6.1 CLOSED (offline); M08.6.2 locally accepted; M08.6.3A autonomous frame active (M08.6.2 final CI pending).  
+**Next gate:** M08.6.3 autonomous frame and memory-service optimization; retain all 96 exchanges
 
 This is the authoritative current research plan, not a chronological lab notebook. Read the [architecture and comparison contract](docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) for terminology and design decisions and the [development history and handoff index](history_and_handoff/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md) for implementation details, original evidence, troubleshooting and resumption instructions. Dated records are historical unless the current roadmap explicitly identifies them as active.
 
@@ -71,8 +71,8 @@ The protected DDR-backed signed16 Test4 is accepted. The remaining M08.5 work ex
 | Sub-milestone | Deliverable / acceptance | Status |
 | --- | --- | --- |
 | M08.6.1 | Compact, versioned axon-indexed weights/CSR or equivalent; derive safe numeric widths, residency and DDR bounds | CLOSED (offline) — [NWB1 format and trained weight admission](docs/M08_6_1_AXON_MAJOR_WEIGHT_FORMAT_2026_12_15.md); [relative memory and reader](docs/M08_6_1B_MEMORY_AND_WEIGHT_READER_2026_12_15.md) owner summary and 17/17 CI PASS |
-| M08.6.2 | Parallel/pipelined PL event ingestion and weighted accumulation, exactly matched to frozen numerical reference | ACTIVE — [16-lane accumulator](docs/M08_6_2A_PARALLEL_ACCUMULATION_2026_12_15.md); synthetic CI 17/17 and trained replay PASS; [causal tick engine](docs/M08_6_2B_CAUSAL_TICK_ENGINE_2026_12_15.md) implemented, pending RTL |
-| M08.6.3 | Integrated autonomous scheduling, tick barriers, routing, caching and legal sparse-update skipping; preserve both options, general/specialized paths and fault protection | Planned |
+| M08.6.2 | Parallel/pipelined PL event ingestion and weighted accumulation, exactly matched to frozen numerical reference | ACTIVE — [16-lane accumulator](docs/M08_6_2A_PARALLEL_ACCUMULATION_2026_12_15.md); synthetic CI 17/17 and trained replay PASS; [causal tick engine](docs/M08_6_2B_CAUSAL_TICK_ENGINE_2026_12_15.md) owner synthetic and trained RTL PASS; final CI pending |
+| M08.6.3 | Integrated autonomous scheduling, tick barriers, routing, caching and legal sparse-update skipping; preserve both options, general/specialized paths and fault protection | ACTIVE — [autonomous frame](docs/M08_6_3A_AUTONOMOUS_FRAME_2026_12_15.md); synthetic CI and frozen-image replay pending |
 | M08.6.4 | Physical Option B Track A and Track B, complete frame and application population parity | Planned |
 
 ### M08.7 — Matched evaluation
@@ -102,7 +102,7 @@ M08.5 and combined M08.6–7 remain the two broad parent acceptance gates. Sub-m
 
 Test4 and all nine accepted full1024 Track A originals must not be repeated. Native application route and physical MNIST established for reviewed configurations including trace-off and packed-live; packed device-reported traffic reduction physically confirmed. Externally instrumented DDR traffic, substantial/repeatable latency speedup, component timing attribution, global drain and general safe warm reuse not established. Accepted controls are not the final optimized implementation.
 
-**Next development action:** [M08.6.2B causal tick engine](docs/M08_6_2B_CAUSAL_TICK_ENGINE_2026_12_15.md); verify trained and synthetic full 26-tick RTL, then M08.6.3 autonomous frame and memory service. Keep 96 and thirteen guards; no native or physical authorization.
+**Next development action:** [M08.6.3A autonomous frame](docs/M08_6_3A_AUTONOMOUS_FRAME_2026_12_15.md); verify final M08.6.2 CI and autonomous synthetic/frozen image replay, then burst/residency memory service. Retain 96 and thirteen guards; no native or physical authorization.
 
 ## 6. Documentation and working method
 

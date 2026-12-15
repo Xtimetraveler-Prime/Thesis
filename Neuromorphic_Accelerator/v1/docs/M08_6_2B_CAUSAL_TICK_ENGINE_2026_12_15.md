@@ -21,3 +21,7 @@ python3 scripts/m08_option_b_tick_replay.py --images "$OUT/nwb1"
 ```
 
 Expected 13 focused tests OK, no skips. Markers hidden32 ticks26 groups78 neurons1092 fields6552 fault_cases7; hidden1000 ticks26 groups1664 neurons26260 fields157560 fault_cases7; trained replay final M08_OPTION_B_TRAINED_CAUSAL_TICK_REPLAY_ONLY_KEEP_96. New tests and replay pending, no native or board. Preserve 96 exchanges, thirteen guards and sealed TEST. Stop on mismatch.
+
+## Owner verification update
+
+13 focused tests OK in42.016s; both trained causal markers exact, finish520981000/4220201000 ps. M08.6.2 locally accepted; exact CI16/17 PASS, final M08 pending at inspection. See [autonomous frame](M08_6_3A_AUTONOMOUS_FRAME_2026_12_15.md). No physical authority.

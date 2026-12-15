@@ -7,12 +7,12 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-15, America/Denver.  
-**Session mode:** M08.6.2B offline causal neural tick development; Phase 3D.1 17/17 CI and owner PASS; Phase 3E owner report and 17/17 CI PASS; Phase 3 CLOSED, retain 96.  
+**Session mode:** M08.6.3A offline autonomous frame development; Phase 3D.1 17/17 CI and owner PASS; Phase 3E owner report and 17/17 CI PASS; Phase 3 CLOSED, retain 96.  
 **Repository / project:** Xtimetraveler-Prime/Thesis, Neuromorphic_Accelerator/v1.  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`, new Phase 3 branch from integrated main `6a568bfe7adb4cc32829824b617c34daa059979a`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96), open/draft against main; verify live head. Historical stacked PRs #93–95 retain original base branches and refs; their commits are now included in main via fast-forward.  
 **Inspected functional HEAD / last physical owner revision:** `a4f4007ef0ab42366c14611738f5424bc54b4b09`, 18/18 CI PASS.  
 **Current milestone:** M08.5.5 CLOSED; Option A Track A/B accepted.  
-**Next milestone:** M08.6.2B ACTIVE — causal neural ticks; M08.6.1 closed offline; Phase 3 study CLOSED.
+**Next milestone:** M08.6.3A ACTIVE — autonomous frame; M08.6.2 locally accepted, CI pending; M08.6.1 closed offline; Phase 3 study CLOSED.
 
 ### Objective and completed work
 
@@ -30,11 +30,11 @@ Preserve all thirteen attempts and first failures, original model/weights/order,
 
 ### Next concrete development task
 
-[M08.6.2B causal tick engine](../docs/M08_6_2B_CAUSAL_TICK_ENGINE_2026_12_15.md): M08.6.2A trained owner markers and exact synthetic CI17/17 PASS. Fixed full-decay general LIF16 lanes, separate previous/next hidden bitmaps, 26-tick frame/tick sequence and provisional trace; synthetic and trained-weight replay with synthetic pixels against frozen scalar oracle pending. Next verify and M08.6.3 frame scheduler and exact frozen TRAIN input. No native/board/merge; retain 96 and thirteen guards.
+[M08.6.3A autonomous frame](../docs/M08_6_3A_AUTONOMOUS_FRAME_2026_12_15.md): owner causal 13 tests and trained replay PASS, 16/17 CI completed, M08 pending at inspection. New 25-row staged frame and implicit drain scheduler, trace on/off and fresh-frame comparisons, frozen TRAIN pool replay implemented. Next exact CI and owner frozen ordinal0 replay, memory service. Retain96 and thirteen guards; no board/native/merge.
 
 ### Owner-local verification
 
-Use [M08.6.2B commands](../docs/M08_6_2B_CAUSAL_TICK_ENGINE_2026_12_15.md). Thirteen Option B tests, trained causal replay using four existing NWB1 images; send terminal output. No regeneration, native or board.
+Use [M08.6.3A commands](../docs/M08_6_3A_AUTONOMOUS_FRAME_2026_12_15.md). Sixteen Option B tests, exact frozen pool and existing four NWB1 images; no regeneration/native/board.
 
 ### References for resumption
 
