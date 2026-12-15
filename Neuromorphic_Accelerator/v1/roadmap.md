@@ -1,7 +1,7 @@
 # Neuromorphic Accelerator v1 — research roadmap
 
 **Updated:** 2026-12-15 (America/Denver)  
-**Current gate:** M08.5.5 CLOSED; Phase 3 CLOSED (keep 96; no equivalent reduction); M08.6.1 CLOSED (offline); M08.6.2 CLOSED (offline); M08.6.3A accepted offline; M08.6.3B.1 cache study closed; M08.6.3B.2 burst and M08.6.3C.1 AXI read boundary active.  
+**Current gate:** M08.5.5 CLOSED; Phase 3 CLOSED (keep 96; no equivalent reduction); M08.6.1 CLOSED (offline); M08.6.2 CLOSED (offline); M08.6.3A accepted offline; M08.6.3B.1 cache study closed; M08.6.3B.2/C.1 accepted offline; M08.6.3C.2 protected frame source active.  
 **Next gate:** M08.6.3 autonomous frame and memory-service optimization; retain all 96 exchanges
 
 This is the authoritative current research plan, not a chronological lab notebook. Read the [architecture and comparison contract](docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) for terminology and design decisions and the [development history and handoff index](history_and_handoff/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md) for implementation details, original evidence, troubleshooting and resumption instructions. Dated records are historical unless the current roadmap explicitly identifies them as active.
@@ -72,7 +72,7 @@ The protected DDR-backed signed16 Test4 is accepted. The remaining M08.5 work ex
 | --- | --- | --- |
 | M08.6.1 | Compact, versioned axon-indexed weights/CSR or equivalent; derive safe numeric widths, residency and DDR bounds | CLOSED (offline) — [NWB1 format and trained weight admission](docs/M08_6_1_AXON_MAJOR_WEIGHT_FORMAT_2026_12_15.md); [relative memory and reader](docs/M08_6_1B_MEMORY_AND_WEIGHT_READER_2026_12_15.md) owner summary and 17/17 CI PASS |
 | M08.6.2 | Parallel/pipelined PL event ingestion and weighted accumulation, exactly matched to frozen numerical reference | CLOSED (offline) — [16-lane accumulator](docs/M08_6_2A_PARALLEL_ACCUMULATION_2026_12_15.md); synthetic CI 17/17 and trained replay PASS; [causal tick engine](docs/M08_6_2B_CAUSAL_TICK_ENGINE_2026_12_15.md) owner synthetic and trained RTL PASS; final CI 17/17 PASS |
-| M08.6.3 | Integrated autonomous scheduling, tick barriers, routing, caching and legal sparse-update skipping; preserve both options, general/specialized paths and fault protection | ACTIVE — [autonomous frame](docs/M08_6_3A_AUTONOMOUS_FRAME_2026_12_15.md); synthetic CI17/17 and frozen ordinal0 PASS; [cache](docs/M08_6_3B1_WEIGHT_CACHE_2026_12_15.md) CI17/17 and owner paired PASS, negative cycle result; [bounded burst](docs/M08_6_3B2_BURST_STREAMING_2026_12_15.md) implemented, pending replay; [AXI read boundary](docs/M08_6_3C1_AXI_READ_BOUNDARY_2026_12_15.md) implemented, pending RTL |
+| M08.6.3 | Integrated autonomous scheduling, tick barriers, routing, caching and legal sparse-update skipping; preserve both options, general/specialized paths and fault protection | ACTIVE — [autonomous frame](docs/M08_6_3A_AUTONOMOUS_FRAME_2026_12_15.md); synthetic CI17/17 and frozen ordinal0 PASS; [cache](docs/M08_6_3B1_WEIGHT_CACHE_2026_12_15.md) CI17/17 and owner paired PASS, negative cycle result; [bounded burst](docs/M08_6_3B2_BURST_STREAMING_2026_12_15.md) owner and CI17/17 PASS; [AXI read boundary](docs/M08_6_3C1_AXI_READ_BOUNDARY_2026_12_15.md) owner and CI PASS; [protected frame source](docs/M08_6_3C2_PROTECTED_FRAME_SOURCE_2026_12_15.md) implemented, RTL pending |
 | M08.6.4 | Physical Option B Track A and Track B, complete frame and application population parity | Planned |
 
 ### M08.7 — Matched evaluation
@@ -102,7 +102,7 @@ M08.5 and combined M08.6–7 remain the two broad parent acceptance gates. Sub-m
 
 Test4 and all nine accepted full1024 Track A originals must not be repeated. Native application route and physical MNIST established for reviewed configurations including trace-off and packed-live; packed device-reported traffic reduction physically confirmed. Externally instrumented DDR traffic, substantial/repeatable latency speedup, component timing attribution, global drain and general safe warm reuse not established. Accepted controls are not the final optimized implementation.
 
-**Next development action:** [M08.6.3B.2 burst](docs/M08_6_3B2_BURST_STREAMING_2026_12_15.md) and [M08.6.3C.1 AXI read](docs/M08_6_3C1_AXI_READ_BOUNDARY_2026_12_15.md); verify both, then lifetime/transport integration and native gate. No physical release; keep96 and thirteen guards.
+**Next development action:** [M08.6.3C.2 protected frame](docs/M08_6_3C2_PROTECTED_FRAME_SOURCE_2026_12_15.md); verify actual HPM RTL, then host/provider/package binding and native route. Retain96 and thirteen guards; no physical release.
 
 ## 6. Documentation and working method
 

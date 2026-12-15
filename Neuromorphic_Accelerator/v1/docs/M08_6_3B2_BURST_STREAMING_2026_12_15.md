@@ -44,3 +44,7 @@ Expected two focused tests, unit marker M08_OPTION_B_BURST_BUFFER_PASS requests=
 ## Follow-on preparation
 
 See [AXI read boundary](M08_6_3C1_AXI_READ_BOUNDARY_2026_12_15.md) for combined verification. Both pending; no inferred acceptance.
+
+## Acceptance update
+
+Owner and exact CI17/17 PASS; select burst AXI, see [C.2 metrics](M08_6_3C2_PROTECTED_FRAME_SOURCE_2026_12_15.md). Offline only.

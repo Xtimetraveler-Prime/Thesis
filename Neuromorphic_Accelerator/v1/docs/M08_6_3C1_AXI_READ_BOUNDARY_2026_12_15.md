@@ -23,3 +23,7 @@ python3 scripts/m08_option_b_axi_replay.py --images "$OUT/nwb1" --pixels "$PIXEL
 ```
 
 Expected burst and AXI unit markers, paired frame results and status M08_OPTION_B_BURST_REPLAY_ONLY_KEEP_96 / M08_OPTION_B_AXI_FRAME_REPLAY_ONLY_KEEP_96. No board/native. Stop on any failure. Next: decide burst/serial based on measured replay, bind actual kernel-owned/EL3/PMU lifetime and frame/result/trace transport plus retained monitors, then native synth/route and package gate. Retain96 exchanges, thirteen guards, frozen twin and sealed TEST. Physical gate remains blocked.
+
+## Acceptance update
+
+Exact HEAD 7a1a4ccc CI17/17 and owner frozen ordinal0 AXI/burst reports PASS. See [protected HPM source](M08_6_3C2_PROTECTED_FRAME_SOURCE_2026_12_15.md) for measured cycle counts and next gate. Offline only.
