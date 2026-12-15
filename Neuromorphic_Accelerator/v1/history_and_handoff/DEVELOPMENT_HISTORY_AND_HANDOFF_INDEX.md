@@ -7,15 +7,17 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-15, America/Denver.  
-**Session mode:** Handoff-only — owner requested transfer to a new development chat after full1024 acceptance/comparison; no new functional implementation or hardware operation in this increment. Next chat uses the normal continuation prompt.  
+**Session mode:** Development — selected ordinal1023 offline Linux/binding builder implemented; native and exact-head CI verification pending. No board operation.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`.  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; base `agent/neuromorphic-accelerator-v1-m08-d3d3a-page-ownership`; preserve stacked #93/#94.  
-**Inspected pre-handoff HEAD:** `a35e021c3174754d9e9f6c8950472800c324eeac` (documentation-only population acceptance/comparison).  
+**Inspected parent HEAD:** `59a43d8aa2fcbc7a2188479e51e3af2b10f1ae19` (handoff-only). The resulting source commit is the next exact live HEAD; the prior accepted physical revision below is unchanged.  
 **Last functional / accepted physical owner revision:** `f3e89cab1d0cd2c1824f92967bfc2b6cae7357d2`. Owner's actual worktree and persistent disk guards not accessible here; preserve local changes.  
 **Current milestone:** M08.5.5 ACTIVE — full1024 Option A Track B baseline and descriptive twin comparison ACCEPTED. Only separate selected trace ordinal 1023 and closeout remain. M08.5.4 CLOSED.  
 **Next milestone:** Phase 3 lifetime/control-path study after closeout, then M08.6 Option B; M08.7 formal comparison remains later. Follow the [owner-approved sequence](../docs/M08_SCALED_TRACK_B_AND_PHASE3_SEQUENCE_2026_12_14.md).
 
 ### Objective and completed work
+
+New [selected trace Linux/binding preparation](../docs/M08_5_5_TRACK_B_SELECTED_TRACE_LINUX_2026_12_15.md): exact dual-archive and workload admission, independent selected recurrence, trace-on Linux-only native candidate with unchanged outer artifact reuse. Six new source tests; actual exact-head results pending. Owner-local originals/compiler unavailable in this session. No new native or physical result.
 
 Establish a physically measured baseline on the frozen 784→1000→10 Track B model (1010 neurons, eight PL lanes, 26 ticks, PS-assisted synaptic accumulation/routing). The [full1024 physical acceptance and comparison](../docs/M08_5_5_TRACK_B_FULL1024_PHYSICAL_ACCEPTANCE_AND_COMPARISON_2026_12_15.md) is the canonical result and evidence inventory: independently inspected actual original, 194/194 ledger, all 10240 counts and 1024 predictions match original scalar oracle, six DDR readbacks exact, 27648 commands, 2729705472 accounted bytes, no deadline violation or RCU/lockup warnings. First 1023 ordinary frames: median 349.651837 ms, nearest-rank P95 358.015701 ms; all-image service-window throughput 2.867879 images/s. Frozen V2 authenticate-once twin median 7225.137459 ms gives descriptive 20.66× median ratio, not a paired/repeated or PL-only speedup. Timing/tracing/protection differ. Raw twin timing is owner-local and not necessary for this scoped closeout; no new twin run. Original scalar oracle was reopened from the physical archive; no official TEST access.
 
@@ -42,14 +44,14 @@ Earlier [trace-one pilot](../docs/M08_5_5_TRACK_B_TRACE1_PHYSICAL_ACCEPTANCE_202
 
 ### Next concrete development task
 
-**Goal:** Implement the distinct ordinal1023 trace-one workload/Linux/binding preparation as the next coherent offline increment, then qualify the new package and complete the remaining M08.5.5 physical trace. Do not launch old pilot or full1024 scripts.  
+**Goal:** Verify the new selected ordinal1023 offline builder and inspect the owner-produced native Linux/binding original; then implement the distinct BL31/pack gates from actual evidence. Do not launch old pilot or full1024 scripts.  
 **Relevant actual sources:** [full1024 Linux builder](../scripts/m08_application_track_b_full1024_linux.py) (exact original replay and workload-dependent Linux derivation), [trace-one Linux builder](../scripts/m08_application_track_b_linux.py) (trace-mode overlay and symbol extents), [trace-one UART reviewer](../scripts/m08_application_track_b_uart_review.py) (host-only signed64 recurrence and row comparison), [trace-one physical gate](../scripts/m08_application_track_b_physical.py), [full1024 physical gate](../scripts/m08_application_track_b_full1024_physical.py) (latest eleven-prior-guard verification; extend for the consumed twelfth), [trace-one gate tests](../tests/test_m08_application_track_b_physical.py), [full1024 physical tests](../tests/test_m08_application_track_b_full1024_physical.py). Read actual source before deriving a new gate.  
 **Implementation/verification sequence:** Admit exact full1024 physical original and scalar oracle and prior trace-one physical/native originals. Select only the final 784 bytes of the original ordered pool; verify ordinal/source-index/pixel digest and unchanged trained weights/records. Derive a new one-image trace-enabled workload with correct population metadata, independent recurrence and focused mutation tests. Keep comparison oracle host-only; check trace workspace/capture extents and original layout. Reuse verified trace-one outer artifacts, build only changed Linux and bound BL31 inputs, replay native/pack and all twelve guard identities in a distinct exact physical gate. Fresh exact-commit CI, owner-local native evidence and package verification before one supervised cold attempt. No hardware release is created by this handoff.  
 **Acceptance / stop condition:** 315204-byte capture (4926 hex lines), 26×1010 = 26260 trace rows / 78780 count-spike-voltage fields, all independently exact; ten output counts and prediction equal original scalar row, check original FNV scope and report whether reproduced, exact DDR readbacks, one retained owner, no terminal or deadline faults. Clearly label separate selected trace and timing. Stop on any mismatch or missing original; preserve evidence. When accepted, record closeout, then proceed to Phase3 source/control audit per approved order (not before). Formal M08.7 remains separate.
 
 ### Owner-local verification
 
-Handoff-only: no regression rerun, native build or hardware operation is requested. Pull and inspect the canonical checkpoint, keeping KV260 off:
+Development: run the six targeted new source tests, check exact-head CI, then use the board-off native Linux-only commands in the [selected trace preparation record](../docs/M08_5_5_TRACK_B_SELECTED_TRACE_LINUX_2026_12_15.md). No accepted run/build replay. Pull and inspect the canonical checkpoint, keeping KV260 off:
 
 ```bash
 cd ~/Git/Thesis
@@ -61,7 +63,7 @@ git log -1 --oneline
 cd Neuromorphic_Accelerator/v1
 ```
 
-Expected branch is the active branch above; if dirty/divergent, preserve changes and stop rather than switching or forcing. The next development chat must supply exact new tests/commands after implementing the distinct selected-image gate.
+Expected branch is the active branch above; if dirty/divergent, preserve changes and stop rather than switching or forcing. Exact new tests/native commands and expected markers are in the selected trace preparation record. Stop on missing original, failed test or CI; do not start a board run.
 
 Existing originals required for resumption (do not regenerate):
 - Full1024 physical archive: `~/Thesis_Evidence/M08/m08_track_b_full1024_physical_Tmmn1DjD/original_application_track_b_full1024_physical.tar.gz`, SHA256 `9920a49cbef4b800188d41fe15d309fda8452d74bd979d7565709b489726c3ba`. Contains original scalar oracle, full workload through nested originals, accepted pack and eleven prior guards.

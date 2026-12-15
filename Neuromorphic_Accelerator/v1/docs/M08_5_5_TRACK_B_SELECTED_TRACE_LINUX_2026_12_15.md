@@ -1,0 +1,46 @@
+# M08.5.5 — selected ordinal1023 trace Linux/binding preparation
+
+2026-12-15 | PR #95 | inspected parent 59a43d8aa2fcbc7a2188479e51e3af2b10f1ae19. Source implementation only; native and physical results pending.
+
+The [population acceptance](M08_5_5_TRACK_B_FULL1024_PHYSICAL_ACCEPTANCE_AND_COMPARISON_2026_12_15.md) and [trace-one acceptance](M08_5_5_TRACK_B_TRACE1_PHYSICAL_ACCEPTANCE_2026_12_14.md) remain unchanged. The new [offline builder](../scripts/m08_application_track_b_selected_trace_linux.py) checks both pinned physical archives/ledgers, source identities, exact pack/staged bytes and prior readbacks, and the tenth/twelfth persistent guard copies. It reopens the pinned trace-one Linux original and replays its source admission. Selects final 784 bytes only, compares the header derived independently from trace-on ordinal0 and trace-off full1024 (all other weight/record/header bytes must match), and validates the original scalar row order and selected input. Independent host-only recurrence must match ten counts/prediction, produces 26260 rows and 78780 fields, and cross-checks the accepted final untraced raw row. Original scalar FNV is recorded but its scope is not reproduced by this step. No oracle outputs in effective device source.
+
+Build only workload-dependent Linux using the original trace-enabled configuration/upstream pins; require actual owner and linked Image evidence, exact source overlay except workload header, actual 315120-byte trace workspace and 315204-byte capture symbols, exact Image replay and boot memory bounds. Reuse the exact original PID1/initrd, BL33, bitstream, protected FSBL and PMU; regenerate the DT from unchanged disabled original and require byte identity to previously bound DT. Generate fresh trusted binding (not BL31), archive inputs and results even on failure. No vendor FPGA/Vitis, board interaction, new release, or allocation-release authorization.
+
+Six focused tests exercise double derivation, invalid input/metadata, independent synthetic recurrence causality, final untraced row cross-check, geometry and original SHA refusal. The metadata fixture mocks the recurrence; real recurrence runs separately in test and with exact owner data during native prep. Existing CI wildcard discovers the new tests. No private owner archive or native cross-compiler is accessible in the assistant runtime; exact trained derivation and build remain owner-local. No new hardware permission or change to accepted records. The later exact cold gate must independently verify **all twelve** persistent prior guards (not merely the two checked by this prep).
+
+## Owner-local verification (KV260 off)
+
+From the active branch (preserve local changes, no force):
+```bash
+cd ~/Git/Thesis
+git status --short
+git branch --show-current
+git fetch origin
+git pull --ff-only origin agent/neuromorphic-accelerator-v1-m08-matched-experiments
+git log -1 --oneline
+source ~/Git/Thesis/.venv-p08/bin/activate
+cd Neuromorphic_Accelerator/v1
+export PYTHONDONTWRITEBYTECODE=1
+python3 -m unittest discover -s tests -p 'test_m08_application_track_b_selected_trace_linux.py' -v
+```
+
+Expected six tests OK; stop on failure or non-green exact-head CI. Only after source verification, use the original owner-local files (do not regenerate). Locate the exact trace-one Linux original with the SHA below; do not choose trace-off Linux.
+
+```bash
+BASE="$HOME/Thesis_Evidence/M08"
+FULL="$BASE/m08_track_b_full1024_physical_Tmmn1DjD/original_application_track_b_full1024_physical.tar.gz"
+PILOT="$BASE/m08_track_b_trace1_physical_VzqBuCIt/original_application_track_b_trace1_physical.tar.gz"
+find "$BASE" -type f -name original_application_track_b_linux_build.tar.gz -exec sha256sum {} +
+read -r -p "Exact trace-one Linux original path (SHA 782faa0fd456e168523682f3ac95f9999dadf315adf6f655ad448bc3fda2f85e): " LINUX
+sha256sum "$FULL" "$PILOT" "$LINUX"
+command -v git make gcc flex bison bc dtc fdtput aarch64-linux-gnu-gcc aarch64-linux-gnu-readelf aarch64-linux-gnu-objcopy aarch64-linux-gnu-objdump
+OUT="$(mktemp -d "$BASE/m08_track_b_selected_trace_linux_XXXXXXXX")"
+python3 scripts/m08_application_track_b_selected_trace_linux.py --physical "$FULL" --pilot-original "$PILOT" --linux-original "$LINUX" --out "$OUT"
+cat "$OUT/receipt/result.json"
+cat "$OUT/receipt/comparison_only_reference.json"
+cat "$OUT/receipt/owner_memory.json"
+cat "$OUT/receipt/binding/binding.json"
+sha256sum "$OUT/original_application_track_b_selected_trace_linux.tar.gz"
+```
+
+Expected (not yet observed) M08_TRACK_B_SELECTED_TRACE_LINUX_BINDING_REVIEW_ONLY with linux_built/binding_created true; physical/BL31/FSBL/PMU/bitstream actions false. Preserve receipt even on failure; share original archive and result for independent review, not a repeated native run. Next: exact new binding/BL31 and pack gate only after native evidence review, then distinct selected physical gate with all prior guards; never launch either consumed script.
