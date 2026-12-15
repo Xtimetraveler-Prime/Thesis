@@ -10,15 +10,15 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 **Session mode:** Development / native TF-A accepted; offline capture oracle, PC-only; no board or merge.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`.  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`, [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96), verified open/draft/unmerged against main; preserve #93–95.  
-**Inspected parent:** `a012f9e05698cf75893f6e6375b902ead830cd2e`; owner focused test reported 3 PASS / 1 ERROR from stale synthetic bitstream key; corrected test fixture only, native loader unchanged. Verify current HEAD and CI.  
+**Inspected parent:** `475733e1218fd8fcf192aabb9636f21fea00b1bd`; original offline NBO1 loader ACCEPTED; distinct cold launcher implemented but release locked pending trained AXI original. Verify exact HEAD and CI.  
 **Last accepted native route:** `2d46b83855b5101de9eca6d66324ca6ef760a8f3` (Option B Track A C.5).  
 **Last accepted physical:** `a4f4007ef0ab42366c14611738f5424bc54b4b09` (Option A final selected trace).  
-**Current milestone:** M08.6.3C.6 ACTIVE — Track A disabled Linux and exact bit/XSA export ACCEPTED; baseline boot inputs ACCEPTED; protected FSBL ACCEPTED; NBO1 TF-A ACCEPTED offline; capture oracle ACCEPTED offline; loader qualification active; Track B timing FAIL. M08.5.5 and Phase 3 CLOSED (keep 96), M08.6.1/6.2 closed offline, prior 6.3 scoped results retained.  
+**Current milestone:** M08.6.3C.6 ACTIVE — Track A disabled Linux and exact bit/XSA export ACCEPTED; baseline boot inputs ACCEPTED; protected FSBL ACCEPTED; NBO1 TF-A ACCEPTED offline; capture oracle ACCEPTED offline; loader ACCEPTED offline; locked cold launcher qualification active; Track B timing FAIL. M08.5.5 and Phase 3 CLOSED (keep 96), M08.6.1/6.2 closed offline, prior 6.3 scoped results retained.  
 **Next milestone:** finish native Option B Track A integration before M08.6.4 physical inference; separate Track B timing repair before scaled physical execution; M08.7 matched evaluation later.
 
 ### Objective and completed work
 
-[Capture acceptance and offline loader](../docs/M08_6_3C6_TRACK_A_CAPTURE_ACCEPTANCE_AND_LOADER_2026_12_15.md): 122/122 ledger, independent exact 26276-byte oracle, prediction1, 6552 fields. New offline loader candidate derived from historical exact Test4 transport, word-aligned DT transfer, structural UART gate; no physical release. [Fixture naming correction](../docs/M08_6_3C6_TRACK_A_LOADER_TEST_FIX_2026_12_15.md): only the synthetic transformation fixture changed; production loader and accepted archives unchanged.
+[Loader acceptance and locked cold launcher](../docs/M08_6_3C6_TRACK_A_LOADER_ACCEPTANCE_AND_COLD_GATE_2026_12_15.md): actual 143/143 receipt, exact historical Tcl delta, all nine staged files and six DDR spans, native XSDB smoke verified; distinct cold launcher and tests, physical release locked pending trained replay original.
 
 ### Verification and acceptance
 
@@ -35,7 +35,8 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 | Protected FSBL | Actual protected ELF/config/handoff and original payloads verified | ACCEPTED offline; no repeat |
 | Native NBO1 TF-A | Actual native build PASS, exact binding/inventory | ACCEPTED offline; no repeat |
 | Capture oracle | Actual 122/122 receipt and independent byte-exact 6552-field oracle | ACCEPTED offline; no repeat |
-| Offline NBO1 loader | Owner 3/4 tests passed; transformation fixture had stale bitstream key, corrected | Re-run focused tests, exact CI and offline original pending |
+| Offline NBO1 loader | Actual original 143/143, exact payloads and smoke PASS | ACCEPTED offline; no repeat |
+| One-shot cold gate | Source and focused regressions; release deliberately locked | Trained original, exact CI and release pin required |
 | Option B physical | No physical result or loader qualification | Offline oracle, trained replay, loader/release review; separate full-service timing instrumentation |
 
 ### Outstanding issues and do-not-repeat constraints
@@ -46,32 +47,25 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 ### Next concrete development task
 
-Offline loader preflight only. [Runner](../scripts/m08_option_b_track_a_native_pack.py), [tests](../tests/test_m08_option_b_track_a_native_pack.py). Retrieve trained AXI replay JSON; no physical release until both accepted and distinct one-shot launcher reviewed. Board off; do not run Tcl directly.
+Run focused cold gate tests and verify-only against accepted loader. Retrieve original trained AXI replay JSON; physical release locked pending acceptance and exact CI. Do not execute generated Tcl.
 
 ### Owner-local verification
 
 ```bash
 cd ~/Git/Thesis
 git status --short
-git branch --show-current
 git fetch origin
 git pull --ff-only origin agent/neuromorphic-accelerator-v1-phase3-lifetime
 git log -1 --oneline
 source ~/Git/Thesis/.venv-p08/bin/activate
 cd Neuromorphic_Accelerator/v1
 export PYTHONDONTWRITEBYTECODE=1
-python3 -m unittest discover -s tests -p 'test_m08_option_b_track_a_native_pack.py' -v
-BASE="$HOME/Thesis_Evidence/M08"
-REVIEW="$REVIEW_A/original_option_b_track_a_capture_review.tar.gz"
-sha256sum "$REVIEW"
-which xsdb tclsh fdtput
-PACK_A=$(mktemp -d "$BASE/m08_option_b_track_a_native_pack_XXXXXXXX")
-python3 scripts/m08_option_b_track_a_native_pack.py --review "$REVIEW" --out "$PACK_A"
-cat "$PACK_A/receipt/result.json"
-sha256sum "$PACK_A/original_option_b_track_a_native_pack.tar.gz"
+python3 -m unittest discover -s tests -p 'test_m08_option_b_track_a_physical.py' -v
+python3 scripts/m08_option_b_track_a_physical.py --verify-only --pack "$PACK_A/original_option_b_track_a_native_pack.tar.gz"
+find "$HOME/Thesis_Evidence/M08" -name axi_timing_repair_review.json -print
 ```
 
-Expected M08_OPTION_B_TRACK_A_OFFLINE_LOADER_PREFLIGHT_ONLY. Send original even on failure. No board or reroute/rebuild. If REVIEW_A unset locate exact original by digest. Source Vivado 2025.2 settings if needed.
+Expected M08_OPTION_B_TRACK_A_COLD_GATE_OFFLINE_ONLY. No hardware or guard consumption. Provide the original trained report; run actual trained replay only if no existing original. No accepted build repeats.
 
 ### References for resumption
 
