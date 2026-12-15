@@ -1,7 +1,7 @@
 # Neuromorphic Accelerator v1 — research roadmap
 
 **Updated:** 2026-12-15 (America/Denver)  
-**Current gate:** M08.5.5 CLOSED; Phase 3 keep-96 disposition, final C regression pending; M08.6.1A offline weight representation active.  
+**Current gate:** M08.5.5 CLOSED; Phase 3 CLOSED (keep 96; no equivalent reduction); M08.6.1A offline weight representation active.  
 **Next gate:** M08.6.1 exact frozen synaptic image admission and memory hierarchy; retain all 96 exchanges
 
 This is the authoritative current research plan, not a chronological lab notebook. Read the [architecture and comparison contract](docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) for terminology and design decisions and the [development history and handoff index](history_and_handoff/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md) for implementation details, original evidence, troubleshooting and resumption instructions. Dated records are historical unless the current roadmap explicitly identifies them as active.
@@ -102,7 +102,7 @@ M08.5 and combined M08.6–7 remain the two broad parent acceptance gates. Sub-m
 
 Test4 and all nine accepted full1024 Track A originals must not be repeated. Native application route and physical MNIST established for reviewed configurations including trace-off and packed-live; packed device-reported traffic reduction physically confirmed. Externally instrumented DDR traffic, substantial/repeatable latency speedup, component timing attribution, global drain and general safe warm reuse not established. Accepted controls are not the final optimized implementation.
 
-**Next development action:** [M08.6.1A weight representation](docs/M08_6_1_AXON_MAJOR_WEIGHT_FORMAT_2026_12_15.md); verify final Phase 3 C/CI and close study with 96 retained, no Phase 3F deployment. Admit exact frozen Track A/B weight images, then memory budget and M08.6.2 PL accumulation. Preserve all thirteen guards, frozen twin and sealed TEST. No native or physical authorization.
+**Next development action:** [M08.6.1A weight representation](docs/M08_6_1_AXON_MAJOR_WEIGHT_FORMAT_2026_12_15.md); Phase 3 study CLOSED with 96 retained and final 17/17 CI PASS, no Phase 3F deployment. Admit exact frozen Track A/B weight images, then memory budget and M08.6.2 PL accumulation. Preserve all thirteen guards, frozen twin and sealed TEST. No native or physical authorization.
 
 ## 6. Documentation and working method
 
