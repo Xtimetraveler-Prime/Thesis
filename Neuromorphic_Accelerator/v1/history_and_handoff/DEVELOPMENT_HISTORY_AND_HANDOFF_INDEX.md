@@ -2,23 +2,23 @@
 
 This is the current navigation and resumption document for Neuromorphic Accelerator v1. The [roadmap](../roadmap.md) controls current scope, numbering and statuses. The [application architecture and comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) controls future workload/implementation definitions and numerical/measurement boundaries. Older next-chat handoffs describe the state at their dates; do not execute their task queues or physical commands merely because their headings say "authoritative".
 
-For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the [handoff protocol](../development/HANDOFF_PROTOCOL.md), and the [reusable continuation prompt](../development/templates/CONTINUATION_PROMPT.md). These define the reusable process; this index defines the current checkpoint.
+For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the [native TF-A acceptance and capture oracle](../docs/M08_6_3C6_TRACK_A_TFA_ACCEPTANCE_AND_CAPTURE_ORACLE_2026_12_15.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md), and the [reusable continuation prompt](../development/templates/CONTINUATION_PROMPT.md). These define the reusable process; this index defines the current checkpoint.
 
 ## Current handoff
 
 **As of:** 2026-12-15, America/Denver.  
-**Session mode:** Development / native Option B TF-A candidate, PC-only; no board or merge.  
+**Session mode:** Development / native TF-A accepted; offline capture oracle, PC-only; no board or merge.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`.  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`, [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96), verified open/draft/unmerged against main; preserve #93–95.  
-**Inspected parent:** `61a96efa1ebe7c705d9816644a69f5ba9b3f732b`; first TF-A attempt stopped at stale Option A workload key before native build; corrected source and regression added. Verify current HEAD and CI.  
+**Inspected parent:** `715dfe83be47f57b1b2cbfc16618afcfff981b25`; native TF-A original accepted, offline capture oracle/inventory review added; verify current HEAD and CI.  
 **Last accepted native route:** `2d46b83855b5101de9eca6d66324ca6ef760a8f3` (Option B Track A C.5).  
 **Last accepted physical:** `a4f4007ef0ab42366c14611738f5424bc54b4b09` (Option A final selected trace).  
-**Current milestone:** M08.6.3C.6 ACTIVE — Track A disabled Linux and exact bit/XSA export ACCEPTED; baseline boot inputs ACCEPTED; protected FSBL ACCEPTED; NBO1 TF-A candidate; Track B timing FAIL. M08.5.5 and Phase 3 CLOSED (keep 96), M08.6.1/6.2 closed offline, prior 6.3 scoped results retained.  
+**Current milestone:** M08.6.3C.6 ACTIVE — Track A disabled Linux and exact bit/XSA export ACCEPTED; baseline boot inputs ACCEPTED; protected FSBL ACCEPTED; NBO1 TF-A ACCEPTED offline; capture oracle/release review active; Track B timing FAIL. M08.5.5 and Phase 3 CLOSED (keep 96), M08.6.1/6.2 closed offline, prior 6.3 scoped results retained.  
 **Next milestone:** finish native Option B Track A integration before M08.6.4 physical inference; separate Track B timing repair before scaled physical execution; M08.7 matched evaluation later.
 
 ### Objective and completed work
 
-[Protected FSBL acceptance and TF-A candidate](../docs/M08_6_3C6_TRACK_A_PROTECTED_FSBL_ACCEPTANCE_AND_TFA_2026_12_15.md): original 122/122 ledger, actual changed ELF and linked config equal to prior PMU, fixed handoff symbol, original payloads identical. New exact NBO1 boot binding, offline enabled-owner DT, 96-check host regression and isolated native TF-A build/inventory runner. No physical permission. [First native TF-A refusal and workload-name correction](../docs/M08_6_3C6_TRACK_A_TFA_WORKLOAD_NAME_FIX_2026_12_15.md): exact Option B header restored; all ten original payloads independently compared.
+[Native TF-A acceptance and capture oracle](../docs/M08_6_3C6_TRACK_A_TFA_ACCEPTANCE_AND_CAPTURE_ORACLE_2026_12_15.md): actual 186/186 ledger, native BL31 ELF/load segments, 10574 instruction words, linked binding and all payloads independently verified. New offline inventory replay and host capture oracle; no physical release.
 
 ### Verification and acceptance
 
@@ -33,22 +33,21 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 | Track A export | Original 42/42 ledger, exact bit/XSA and HWH/PS init; reopened route +0.116/+0.012ns | ACCEPTED offline; no repeat |
 | Baseline boot inputs | Original 123/123 ledger, linked FSBL config exact to prior PMU; disabled DT | ACCEPTED offline; no repeat |
 | Protected FSBL | Actual protected ELF/config/handoff and original payloads verified | ACCEPTED offline; no repeat |
-| Native NBO1 TF-A | Source candidate and tests | First owner attempt failed pre-build on stale header name; corrected gate; new CI and fresh retry pending |
-| Option B physical/TF-A | No native bound service or physical result | NBO1 TF-A binding, capture oracle/timing and release review |
+| Native NBO1 TF-A | Actual native build PASS, exact binding/inventory | ACCEPTED offline; no repeat |
+| Capture oracle | Independent host calculation from actual admitted arrays; 6552 fields | Owner offline replay and exact CI pending |
+| Option B physical | No physical result or loader qualification | Offline oracle, trained replay, loader/release review; separate full-service timing instrumentation |
 
 ### Outstanding issues and do-not-repeat constraints
 
 - Preserve original failure archives and workspaces (see technical record) and previously accepted A route at `~/Thesis_Evidence/M08/m08_option_b_native_route_a_fnYQPlY8/original_option_b_native_route.tar.gz`, SHA256 `1460e20f5b546ec67ddbefd926c67836804a659d342bfdb2e6c14633847a5b19`; DCP digest `31498a897480202de0dadb507080f87fa0fc88837ce5ffb5d05e75e28db60020`, 8918745 bytes, actual DCP owner-local. Do not reroute A or repeat failed B route unchanged.
 - Original `$OUT/nwb1`, `$OUT/option_b_a_pilot`, and `$PIXELS` remain local; original pool SHA256 `739006f03b37c36d7aa11b6b68612338fc5249c7f48b9d854520ee7e3ea9c06e` (802816 bytes). No regeneration, retraining, TEST or golden input.
-- Preserve frozen twin, Option A, thirteen consumed guards, 96 LIVE exchanges, retained ownership/fault semantics and cold one-shot controls. Only gated offline enabled-owner DT and native BL31 candidate now; no board access, boot or physical release, merge. Track B Linux waits for A Linux review. Do not delay fault authority for timing without proof.
+- Preserve frozen twin, Option A, thirteen consumed guards, 96 LIVE exchanges, retained ownership/fault semantics and cold one-shot controls. Only offline inventory/oracle review now; no board access, boot, physical release or merge. Track B Linux waits for A Linux review. Do not delay fault authority for timing without proof.
 
 ### Next concrete development task
 
-Generate exact NBO1 offline binding and native BL31, then review original inventory before capture oracle/full-service timing and physical release. [Runner](../scripts/m08_option_b_track_a_tfa_native.py), [tests](../tests/test_m08_option_b_track_a_tfa_native.py). Reuse trained replay if present; send JSON. No route, Linux, FSBL or PMU rebuild. No board.
+Re-review exact accepted native TF-A original and independently reproduce host oracle. Keep expected bytes out of all boot/loader payloads. [Runner](../scripts/m08_option_b_track_a_capture_review.py), [tests](../tests/test_m08_option_b_track_a_capture_review.py). Retrieve original trained AXI replay JSON. Then loader/release review for correctness-only pilot; full-service timing requires separate instrumentation. Board off. No reroute or firmware rebuild.
 
 ### Owner-local verification
-
-Board off; clean correct branch; fast-forward only.
 
 ```bash
 cd ~/Git/Thesis
@@ -60,30 +59,17 @@ git log -1 --oneline
 source ~/Git/Thesis/.venv-p08/bin/activate
 cd Neuromorphic_Accelerator/v1
 export PYTHONDONTWRITEBYTECODE=1
-python3 -m unittest discover -s tests -p 'test_m08_option_b_track_a_tfa_native.py' -v
-```
-
-After targeted tests (now five), exact CI and trained replay pass, preflight the actual protected original before creating a fresh native directory. Preserve `m08_option_b_track_a_tfa_native_KsjT4bIf` unchanged. Use original native TF-A vendor checkout, cross toolchain and originals:
-
-```bash
+python3 -m unittest discover -s tests -p 'test_m08_option_b_track_a_capture_review.py' -v
 BASE="$HOME/Thesis_Evidence/M08"
-PROTECTED="$BASE/m08_option_b_track_a_protected_fsbl_1Tmn59oQ/original_option_b_track_a_protected_fsbl.tar.gz"
-sha256sum "$PROTECTED"
-PYTHONPATH=scripts python3 - "$PROTECTED" <<'PY'
-from pathlib import Path
-import sys
-import m08_option_b_track_a_tfa_native as n
-n.accepted(Path(sys.argv[1]).read_bytes(),n.q.current_revision())
-print("M08_OPTION_B_PROTECTED_ORIGINAL_PREFLIGHT_PASS")
-PY
-which aarch64-linux-gnu-gcc aarch64-linux-gnu-readelf aarch64-linux-gnu-objdump fdtput
-TFA_A=$(mktemp -d "$BASE/m08_option_b_track_a_tfa_native_XXXXXXXX")
-python3 scripts/m08_option_b_track_a_tfa_native.py --protected "$PROTECTED" --out "$TFA_A"
-cat "$TFA_A/receipt/result.json"
-sha256sum "$TFA_A/original_option_b_track_a_tfa_native.tar.gz"
+NATIVE="$BASE/m08_option_b_track_a_tfa_native_be0vHsQ5/original_option_b_track_a_tfa_native.tar.gz"
+sha256sum "$NATIVE"
+REVIEW_A=$(mktemp -d "$BASE/m08_option_b_track_a_capture_review_XXXXXXXX")
+python3 scripts/m08_option_b_track_a_capture_review.py --native "$NATIVE" --out "$REVIEW_A"
+cat "$REVIEW_A/receipt/result.json"
+sha256sum "$REVIEW_A/original_option_b_track_a_capture_review.tar.gz"
 ```
 
-Expected M08_OPTION_B_TRACK_A_BL31_NATIVE_PAYLOAD_REVIEW_ONLY; no physical release. Submit original even on failure; no automatic retry.
+Expected M08_OPTION_B_TRACK_A_OFFLINE_CAPTURE_ORACLE_ONLY. Send original even on failure. No board. Do not repeat accepted builds.
 
 ### References for resumption
 
