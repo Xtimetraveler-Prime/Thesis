@@ -7,69 +7,73 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-15, America/Denver.  
-**Session mode:** Development / native TF-A accepted; offline capture oracle, PC-only; no board or merge.  
+**Session mode:** Handoff-only completed; next chat resumes development toward first supervised Option B Track A physical correctness pilot. No release or hardware access in this handoff.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`.  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`, [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96), verified open/draft/unmerged against main; preserve #93–95.  
-**Inspected parent:** `475733e1218fd8fcf192aabb9636f21fea00b1bd`; original offline NBO1 loader ACCEPTED; distinct cold launcher implemented but release locked pending trained AXI original. Verify exact HEAD and CI.  
+**Inspected pre-handoff HEAD / last functional revision:** `a63621b6ea7c52b1434e54742052b60ce1074191`. Subsequent handoff commit documentation-only; verify actual current HEAD and CI. Owner worktree cleanliness not observed.  
 **Last accepted native route:** `2d46b83855b5101de9eca6d66324ca6ef760a8f3` (Option B Track A C.5).  
 **Last accepted physical:** `a4f4007ef0ab42366c14611738f5424bc54b4b09` (Option A final selected trace).  
-**Current milestone:** M08.6.3C.6 ACTIVE — Track A disabled Linux and exact bit/XSA export ACCEPTED; baseline boot inputs ACCEPTED; protected FSBL ACCEPTED; NBO1 TF-A ACCEPTED offline; capture oracle ACCEPTED offline; loader ACCEPTED offline; locked cold launcher qualification active; Track B timing FAIL. M08.5.5 and Phase 3 CLOSED (keep 96), M08.6.1/6.2 closed offline, prior 6.3 scoped results retained.  
-**Next milestone:** finish native Option B Track A integration before M08.6.4 physical inference; separate Track B timing repair before scaled physical execution; M08.7 matched evaluation later.
+**Current milestone:** M08.6.3C.6 ACTIVE — Track A native FPGA, Linux/bit/XSA, protected FSBL/PMU, NBO1 TF-A, capture oracle and loader accepted offline; owner cold gate offline PASS, trained replay supplied/independently scope-checked. Release locked: incorrect PIXELS_SHA in current launcher and exact release qualification remain. Track B route FAIL. M08.5.5 and Phase 3 CLOSED (keep 96), M08.6.1/6.2 closed offline.  
+**Next milestone:** M08.6.4 first supervised Option B Track A correctness-only inference after release correction/qualification. Separate Track B timing repair before scaled physical execution; M08.7 matched evaluation later.
 
 ### Objective and completed work
 
-[Loader acceptance and locked cold launcher](../docs/M08_6_3C6_TRACK_A_LOADER_ACCEPTANCE_AND_COLD_GATE_2026_12_15.md): actual 143/143 receipt, exact historical Tcl delta, all nine staged files and six DDR spans, native XSDB smoke verified; distinct cold launcher and tests, physical release locked pending trained replay original.
+[Trained replay and physical handoff](../docs/M08_6_3C6_TRACK_A_TRAINED_REPLAY_AND_PHYSICAL_HANDOFF_2026_12_15.md) records original report digest, exact owner cold-gate PASS, 17/17 CI at functional revision, independent actual pixel/event/traffic checks, and a specific 63-character pixel-pin error discovered during handoff. [Loader acceptance and locked cold launcher](../docs/M08_6_3C6_TRACK_A_LOADER_ACCEPTANCE_AND_COLD_GATE_2026_12_15.md) records 143/143 receipt, exact historical Tcl delta, all nine staged files and six DDR spans, XSDB smoke and one-shot host implementation. Owner wants physical test next in new conversation; no functional change in this handoff.
 
 ### Verification and acceptance
 
-| Boundary | Result | Outstanding |
+| Boundary | Actual status and scope | Outstanding |
 | --- | --- | --- |
-| Previous C.6 / handoff CI | 17/17 each on 8cafd1a / 822c756; M08 handoff job 1336 PASS/3 skips, full 2222 PASS/3 skips | New changed-head CI separate |
-| Macro fix | Actual host cc PASS and exact cfe7733 CI 17/17; corrected native Linux compiled | No repeat |
-| Trained ordinal0 repaired AXI replay | Original JSON not supplied | Reuse existing report if present; run only if absent |
-| Track A native route | Accepted 100MHz +0.116/+0.012ns | No repeat; exact owner-local checkpoint required for export |
-| Track B native route | Original 85/85 ledger and 19/19 sources verified; WNS -1.208ns, WHS +0.016ns, 49349 setup endpoints | Separate timing repair/proof/new route; no repeat unchanged failure |
-| Track A Linux | Corrected archive 82/82 ledger, actual AArch64 linked arrays/ELF Image/disabled DT verified | ACCEPTED offline; no repeat |
-| Track A export | Original 42/42 ledger, exact bit/XSA and HWH/PS init; reopened route +0.116/+0.012ns | ACCEPTED offline; no repeat |
-| Baseline boot inputs | Original 123/123 ledger, linked FSBL config exact to prior PMU; disabled DT | ACCEPTED offline; no repeat |
-| Protected FSBL | Actual protected ELF/config/handoff and original payloads verified | ACCEPTED offline; no repeat |
-| Native NBO1 TF-A | Actual native build PASS, exact binding/inventory | ACCEPTED offline; no repeat |
-| Capture oracle | Actual 122/122 receipt and independent byte-exact 6552-field oracle | ACCEPTED offline; no repeat |
-| Offline NBO1 loader | Actual original 143/143, exact payloads and smoke PASS | ACCEPTED offline; no repeat |
-| One-shot cold gate | Source and focused regressions; release deliberately locked | Trained original, exact CI and release pin required |
-| Option B physical | No physical result or loader qualification | Offline oracle, trained replay, loader/release review; separate full-service timing instrumentation |
+| Functional CI `a63621b` | 17/17 PASS; [M08 job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49667966960/job/152984073573): 1369/1372 M08, 2255/2258 full, 3 skips each; 4 cold gate tests PASS, M07 40 PASS, 96 LIVE fault-position checks PASS | Handoff/release-head CI separately |
+| Trained ordinal0 repaired AXI replay | Actual original JSON inspected; exact 1269 bytes SHA256 `f6a9dd9d443866f9ef3160982c6114b5d966698a82cdfc937ee9e16b22600dbe`; both tracks, 3 frames, trace-invariant traffic and zero empty traffic; independently checked actual pixel bytes and burst geometry; simulation only | Current launcher bad pixel pin; fix, real report validator, exact release pin; no replay repeat |
+| Track A native route | Accepted 100MHz +0.116/+0.012ns, 0 failing endpoints | No repeat |
+| Track B native route | WNS -1.208ns, WHS +0.016ns, 49349 setup endpoints; original accepted failure | Separate timing repair/proof/new route; no unchanged reroute |
+| Track A Linux, export, baseline boot, protected FSBL/PMU | All accepted original native artifacts; linked config, DT, XSA/bit/PS init reviewed | No repeat |
+| NBO1 TF-A and capture oracle | Actual native ELF/linked binding, 186/186 ledger; oracle 122/122, 26276 B/6552 fields byte exact | No repeat |
+| Offline NBO1 loader | Actual 143/143 ledger; exact transport, two DT padding bytes, native XSDB smoke; ACCEPTED | No repeat |
+| Owner-local cold gate | OWNER REPORTED PASS `M08_OPTION_B_TRACK_A_COLD_GATE_OFFLINE_ONLY`; expected pack/runner/manifest; no replay included; no consumed new guard | Correct pin, qualify actual report, check historical guards/XSDB smoke, exact release head CI. Owner-local focused test transcript not supplied; CI confirms current tests |
+| Option B physical | NOT RUN; no new guard consumed according to owner offline result | M08.6.4 correctness-only pilot after exact release |
+| Measurement | NOT MEASURED physical service latency; replay cycles are simulation | Separate reviewed timing instrumentation, matched M08.7 comparisons |
 
 ### Outstanding issues and do-not-repeat constraints
 
-- Preserve original failure archives and workspaces (see technical record) and previously accepted A route at `~/Thesis_Evidence/M08/m08_option_b_native_route_a_fnYQPlY8/original_option_b_native_route.tar.gz`, SHA256 `1460e20f5b546ec67ddbefd926c67836804a659d342bfdb2e6c14633847a5b19`; DCP digest `31498a897480202de0dadb507080f87fa0fc88837ce5ffb5d05e75e28db60020`, 8918745 bytes, actual DCP owner-local. Do not reroute A or repeat failed B route unchanged.
-- Original `$OUT/nwb1`, `$OUT/option_b_a_pilot`, and `$PIXELS` remain local; original pool SHA256 `739006f03b37c36d7aa11b6b68612338fc5249c7f48b9d854520ee7e3ea9c06e` (802816 bytes). No regeneration, retraining, TEST or golden input.
-- Preserve frozen twin, Option A, thirteen consumed guards, 96 LIVE exchanges, retained ownership/fault semantics and cold one-shot controls. Only offline inventory/oracle review now; no board access, boot, physical release or merge. Track B Linux waits for A Linux review. Do not delay fault authority for timing without proof.
+- **First actionable defect:** `scripts/m08_option_b_track_a_physical.py` PIXELS_SHA is 63 characters. Correct to actual `5978f00e0f60c14e1ee17ea73f08f071516de8d0eb89b0e7cab1753d53d7fcd3` (confirmed by hashing actual archived pixels); current synthetic test self-references wrong constant. See [technical record](../docs/M08_6_3C6_TRACK_A_TRAINED_REPLAY_AND_PHYSICAL_HANDOFF_2026_12_15.md). Do not change the original replay. Do not request another trained replay.
+- Release remains `RELEASE_REVIEWED=False`, `TRAINED_REPLAY_SHA=None`. Current verify-only does not check prior guard chain or fresh XSDB smoke. Next chat should qualify these offline and address release test assumption before enabling exact pin. No automatic launch from this handoff.
+- Existing owner pack: `~/Thesis_Evidence/M08/m08_option_b_track_a_native_pack_lWoiPXHW/original_option_b_track_a_native_pack.tar.gz` SHA256 `3ae27376c296bfb1f5e890aa381eac83cd79af421a77e18cae6aaff89a1ba186`. Existing trained replay file location unknown (uploaded actual original inspected; find by SHA below). Do not repeat accepted native route/export/Linux/FSBL/PMU/TF-A/capture/loader or any prior physical attempt; preserve first failures. Track A route original `~/Thesis_Evidence/M08/m08_option_b_native_route_a_fnYQPlY8/original_option_b_native_route.tar.gz`, SHA256 `1460e20f5b546ec67ddbefd926c67836804a659d342bfdb2e6c14633847a5b19`, DCP SHA256 `31498a897480202de0dadb507080f87fa0fc88837ce5ffb5d05e75e28db60020`.
+- Frozen twin, Option A, 13 consumed guards, 96 LIVE exchanges, retained ownership and fault semantics unchanged. Original TRAIN pool SHA256 `739006f03b37c36d7aa11b6b68612338fc5249c7f48b9d854520ee7e3ea9c06e`; no TEST, retrain, golden inputs, delay of fault authority without proof, merge, allocation release, flash or warm rearm. See AGENTS and accepted final Option A physical record. No physical authorization inferred from historical receipts.
 
 ### Next concrete development task
 
-Run focused cold gate tests and verify-only against accepted loader. Retrieve original trained AXI replay JSON; physical release locked pending acceptance and exact CI. Do not execute generated Tcl.
+**Goal:** qualify the exact release for the first supervised cold Option B Track A ordinal0 traced correctness pilot (M08.6.4), then independently accept the physical receipt.  
+**Relevant files:** [launcher](../scripts/m08_option_b_track_a_physical.py), [tests](../tests/test_m08_option_b_track_a_physical.py), [loader](../scripts/m08_option_b_track_a_native_pack.py), [capture oracle](../scripts/m08_option_b_track_a_capture_review.py), [final accepted Option A guard chain](../scripts/m08_application_track_b_selected_trace_physical.py), [technical record](../docs/M08_6_3C6_TRACK_A_TRAINED_REPLAY_AND_PHYSICAL_HANDOFF_2026_12_15.md).  
+**Sequence:** verify actual branch/CI; correct pixel pin and independent regression (including actual report); review the full prior-guard/owner preflight, exact current XSDB path and fresh offline terminal smoke and fault/one-shot checks; explicitly test both locked and reviewed release states without touching real guards. Commit reviewed exact report SHA release pin only after these checks, qualify exact new head CI and owner offline preflight. The next instance provides the exact one-shot CLI commands only after release gate passes, with board initially off, JTAG boot 0/0, physical cooling and operator supervision, exclusive UART, quiet gate and explicit cold CLI approval. No manual Tcl, automatic retry or post-release debugger access.  
+**Acceptance / stop condition:** one cold session, one release, verified six DDR readbacks and stage snapshots, complete UART structural evidence, exact 26276-byte capture / 6552 fields / prediction1 / counts [0,25,0,0,0,0,0,0,0,0] / 1413 read bursts / 42000 bytes / zero writes; seal and independently review original even on failure, power off and stop. This pilot is correctness only, not timing. Do not progress to population or Track B hardware before its own gate.
 
 ### Owner-local verification
+
+These commands are offline only and use the current locked implementation. The actual owner verify-only already passed without replay; do not rerun that unchanged test just for resumption. After the next functional correction, use the exact original with replay to qualify the changed launcher. No physical command authorized here.
 
 ```bash
 cd ~/Git/Thesis
 git status --short
+git branch --show-current
 git fetch origin
 git pull --ff-only origin agent/neuromorphic-accelerator-v1-phase3-lifetime
 git log -1 --oneline
 source ~/Git/Thesis/.venv-p08/bin/activate
 cd Neuromorphic_Accelerator/v1
 export PYTHONDONTWRITEBYTECODE=1
-python3 -m unittest discover -s tests -p 'test_m08_option_b_track_a_physical.py' -v
-python3 scripts/m08_option_b_track_a_physical.py --verify-only --pack "$PACK_A/original_option_b_track_a_native_pack.tar.gz"
-find "$HOME/Thesis_Evidence/M08" -name axi_timing_repair_review.json -print
+BASE="$HOME/Thesis_Evidence/M08"
+PACK="$BASE/m08_option_b_track_a_native_pack_lWoiPXHW/original_option_b_track_a_native_pack.tar.gz"
+sha256sum "$PACK"
+find "$BASE" -name axi_timing_repair_review.json -type f -exec sha256sum {} \;
 ```
 
-Expected M08_OPTION_B_TRACK_A_COLD_GATE_OFFLINE_ONLY. No hardware or guard consumption. Provide the original trained report; run actual trained replay only if no existing original. No accepted build repeats.
+Expected pack SHA above; choose original replay SHA `f6a9dd9d443866f9ef3160982c6114b5d966698a82cdfc937ee9e16b22600dbe`. Set REPLAY to that actual path. Do not regenerate or reformat the JSON. After pixel correction, run focused unittest discovery `python3 -m unittest discover -s tests -p 'test_m08_option_b_track_a_physical.py' -v` and `python3 scripts/m08_option_b_track_a_physical.py --verify-only --pack "$PACK" --replay "$REPLAY"`. Current uncorrected source will refuse the actual replay hash; this is a known blocker, not a reason to retry native stages. Expected offline marker `M08_OPTION_B_TRACK_A_COLD_GATE_OFFLINE_ONLY`, replay_schema_checked true, correct trained digest, no board access or guard reserved; exact release preflight additionally required as specified above. Stop on any mismatch. Do not execute generated Tcl directly.
 
 ### References for resumption
 
-[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [C.6 previous native acceptance and workflow](../docs/M08_6_3C6_NATIVE_LINUX_AND_TRACK_B_ROUTE_2026_12_15.md), [previous failure review and fix](../docs/M08_6_3C6_NATIVE_FAILURES_AND_KERNEL_MACRO_FIX_2026_12_15.md), [Linux acceptance and export](../docs/M08_6_3C6_TRACK_A_LINUX_ACCEPTANCE_AND_EXPORT_2026_12_15.md), [export acceptance and boot inputs](../docs/M08_6_3C6_TRACK_A_EXPORT_ACCEPTANCE_AND_BOOT_INPUTS_2026_12_15.md), [baseline acceptance and protected FSBL](../docs/M08_6_3C6_TRACK_A_BASELINE_ACCEPTANCE_AND_PROTECTED_FSBL_2026_12_15.md), [protected FSBL acceptance and TF-A](../docs/M08_6_3C6_TRACK_A_PROTECTED_FSBL_ACCEPTANCE_AND_TFA_2026_12_15.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git history.
+[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [trained replay and physical handoff](../docs/M08_6_3C6_TRACK_A_TRAINED_REPLAY_AND_PHYSICAL_HANDOFF_2026_12_15.md), [loader acceptance and cold gate](../docs/M08_6_3C6_TRACK_A_LOADER_ACCEPTANCE_AND_COLD_GATE_2026_12_15.md), [capture acceptance and offline loader](../docs/M08_6_3C6_TRACK_A_CAPTURE_ACCEPTANCE_AND_LOADER_2026_12_15.md), [native TF-A acceptance and capture oracle](../docs/M08_6_3C6_TRACK_A_TFA_ACCEPTANCE_AND_CAPTURE_ORACLE_2026_12_15.md), [Track B route and native Linux](../docs/M08_6_3C6_NATIVE_LINUX_AND_TRACK_B_ROUTE_2026_12_15.md), [Option A final accepted physical and guard closeout](../docs/M08_5_5_TRACK_B_SELECTED_TRACE_PHYSICAL_ACCEPTANCE_AND_CLOSEOUT_2026_12_15.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoints preserved in Git history.
 
 ## Accepted engineering foundations
 
