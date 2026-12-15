@@ -7,12 +7,12 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-15, America/Denver.  
-**Session mode:** Phase 3D.2/E source/C reduction disposition; Phase 3D.1 owner three ratios PASS, exact CI pending at inspection; eligibility tests pending.  
+**Session mode:** M08.6.1A offline source development; Phase 3D.1 17/17 CI and owner PASS; Phase 3E report matches, C/CI pending. Retain 96.  
 **Repository / project:** Xtimetraveler-Prime/Thesis, Neuromorphic_Accelerator/v1.  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`, new Phase 3 branch from integrated main `6a568bfe7adb4cc32829824b617c34daa059979a`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96), open/draft against main; verify live head. Historical stacked PRs #93–95 retain original base branches and refs; their commits are now included in main via fast-forward.  
 **Inspected functional HEAD / last physical owner revision:** `a4f4007ef0ab42366c14611738f5424bc54b4b09`, 18/18 CI PASS.  
 **Current milestone:** M08.5.5 CLOSED; Option A Track A/B accepted.  
-**Next milestone:** Phase 3D.2/E ACTIVE; recommended keep 96 and proceed to M08.6.1 after verification.
+**Next milestone:** M08.6.1A ACTIVE — lossless synaptic storage; formal Phase 3 closeout pending C regression.
 
 ### Objective and completed work
 
@@ -30,11 +30,11 @@ Preserve all thirteen attempts and first failures, original model/weights/order,
 
 ### Next concrete development task
 
-[Phase 3D.2/E exchange disposition](../docs/M08_PHASE3E_EXCHANGE_REDUCTION_DISPOSITION_2026_12_15.md): owner bridge RTL PASS all three ratios/24 scenarios; exact PR CI pending at inspection. Actual unchanged C provider/PMU single omission study all 96 slots both tracks, source report all 4128 logical counterexamples. New tests pending. Retain 96, no reduced protection native measurement justified; after verification close Phase 3 study and start M08.6.1 source-only format/width/residency design. No merge or new branch without direction.
+[M08.6.1A axon-major format](../docs/M08_6_1_AXON_MAJOR_WEIGHT_FORMAT_2026_12_15.md): actual Track B signed8 lossless, density high, subset bounds -2078..1762/-1849..1237; Track A owner header not reopened. Phase 3D.1 owner/17 CI PASS; Phase 3E owner report exact, final C/CI pending. NWB1 canonical encoding/decoding, aligned relative layout, archive admission and six source tests implemented. Next actual two-track report and source CI, memory budget, PL read interface. No native/board or merge; retain 96.
 
 ### Owner-local verification
 
-Use [Phase 3D.2/E commands](../docs/M08_PHASE3E_EXCHANGE_REDUCTION_DISPOSITION_2026_12_15.md). Fifteen combined focused tests and source report; no native or board work. Preserve thirteen guards.
+Use [M08.6.1A commands](../docs/M08_6_1_AXON_MAJOR_WEIGHT_FORMAT_2026_12_15.md). Six focused tests and read-only original replay; upload report. Preserve thirteen guards. No rebuild or board.
 
 ### References for resumption
 
