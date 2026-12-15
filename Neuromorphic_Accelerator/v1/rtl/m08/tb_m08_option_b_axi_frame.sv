@@ -33,7 +33,7 @@ module tb_m08_option_b_axi_frame;
     reg [HIDDEN-1:0] dropped_expected[0:0];
     string mempath,eventpath,exppath,finalpath,droppath;
     integer i,cycles=0,checks=0,groups=0,fault_cases=0,requests=0,first_requests;
-    reg pending=0;
+    reg pending=0,r_stalled=0;
     reg [127:0] pending_data=0;
     reg accepted_req,accepted_rsp,accepted_trace;
     wire logical_accept;
@@ -65,7 +65,7 @@ module tb_m08_option_b_axi_frame;
         begin
             cold_resetn=0;fault_in=0;frame_valid=0;load_valid=0;
             req_ready=0;rsp_valid=0;rsp_error=0;trace_ready=0;frame_result_ready=0;
-            pending=0;beats_left=0;delay_left=0;rsp_last=0;tick();cold_resetn=1;#1;
+            pending=0;r_stalled=0;beats_left=0;delay_left=0;rsp_last=0;tick();cold_resetn=1;#1;
             if(!frame_ready||fault||busy||debt||frame_result_valid)$fatal(1,"cold");
         end
     endtask
@@ -105,7 +105,8 @@ module tb_m08_option_b_axi_frame;
             n=0;requests=0;logical_requests=0;cycles=0;backing_beats=0;
             while(!frame_result_valid)begin
                 req_ready=cycles%7!=0;
-                rsp_valid=pending && delay_left==0 && cycles%5!=0 && rsp_ready;
+                // Offer independently of RREADY; retain RVALID/data/last while stalled.
+                rsp_valid=pending && delay_left==0 && (r_stalled || cycles%5!=0);
                 rsp_data=pending ? memory[read_index] : 128'd0;
                 rsp_last=beats_left==1;
                 trace_ready=mode && cycles%3!=0;
@@ -114,6 +115,7 @@ module tb_m08_option_b_axi_frame;
                 if(logical_accept)logical_requests=logical_requests+1;
                 accepted_req=req_valid && req_ready;
                 accepted_rsp=rsp_valid && rsp_ready;
+                r_stalled=rsp_valid && !accepted_rsp;
                 accepted_trace=trace_valid && trace_ready;
                 if(accepted_req)begin
                     if(empty||pending||arid!=0||arsize!=4||arburst!=1||araddr!=49'h7fe00000+req_offset||req_offset%16||req_beats<1||req_beats>16||
