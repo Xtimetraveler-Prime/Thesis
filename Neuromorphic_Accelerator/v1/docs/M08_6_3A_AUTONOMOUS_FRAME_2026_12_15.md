@@ -24,3 +24,7 @@ python3 scripts/m08_option_b_frame_replay.py --images "$OUT/nwb1" --pixels "$PIX
 ```
 
 Expected16 focused tests OK; hidden32/1000 markers frames3 ticks78 host_tick_commands0 neurons1092/26260 fields6552/157560 fault_cases8. Final frozen marker ordinal0 plus actual selected pixel SHA. Stop on mismatch. Do not regenerate original inputs or rebuild native or connect board. 
+
+## Acceptance update
+
+M08.6.2 and M08.6.3A exact CI17/17 PASS each; owner frozen ordinal0 exact both tracks, SHA256 5978f00e0f60c14e1ee17ea73f08f071516de8d0eb89b0e7cab1753d53d7fcd3. See [cache comparison](M08_6_3B1_WEIGHT_CACHE_2026_12_15.md). Offline accepted only.
