@@ -7,102 +7,82 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-15, America/Denver.  
-**Session mode:** Development / native failure repair, PC-only; no board or merge.  
+**Session mode:** Development / exact native export candidate, PC-only; no board or merge.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`.  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`, [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96), verified open/draft/unmerged against main; preserve #93–95.  
-**Inspected parent:** `822c756d161310a8fed7a87f3de01255e27250e8`; this increment changes only the C observation member/capture writer, macro regression and documentation. Verify actual new HEAD and CI on resumption.  
+**Inspected parent:** `cfe7733db0b90bc3e2493adca9886b4f78e87bb5`; corrected Linux accepted, exact export source/tests added. Verify actual new HEAD and CI on resumption.  
 **Last accepted native route:** `2d46b83855b5101de9eca6d66324ca6ef760a8f3` (Option B Track A C.5).  
 **Last accepted physical:** `a4f4007ef0ab42366c14611738f5424bc54b4b09` (Option A final selected trace).  
-**Current milestone:** M08.6.3C.6 ACTIVE — Track A disabled Linux compiler fix; Track B timing FAIL. M08.5.5 and Phase 3 CLOSED (keep 96), M08.6.1/6.2 closed offline, prior 6.3 scoped results retained.  
+**Current milestone:** M08.6.3C.6 ACTIVE — Track A disabled Linux ACCEPTED, exact export candidate; Track B timing FAIL. M08.5.5 and Phase 3 CLOSED (keep 96), M08.6.1/6.2 closed offline, prior 6.3 scoped results retained.  
 **Next milestone:** finish native Option B Track A integration before M08.6.4 physical inference; separate Track B timing repair before scaled physical execution; M08.7 matched evaluation later.
 
 ### Objective and completed work
 
-[First native failures and repair](../docs/M08_6_3C6_NATIVE_FAILURES_AND_KERNEL_MACRO_FIX_2026_12_15.md) records both uploaded originals: B route fails timing, A Linux fails compilation because ARM64's `current` macro collides with `nb_observation.current`. Both original ledgers and all captured source identities matched. C member renamed to `saved_current` in runtime and capture writer; real host macro regression reproduces original error and passes corrected header, preserving 24-byte trace wire layout. No changed RTL, accepted A route, or physical permission. Prior [C.6 contract](../docs/M08_6_3C6_NATIVE_LINUX_AND_TRACK_B_ROUTE_2026_12_15.md), [Phase 3 disposition](../docs/M08_PHASE3E_EXCHANGE_REDUCTION_DISPOSITION_2026_12_15.md) and [Option A closeout](../docs/M08_5_5_TRACK_B_SELECTED_TRACE_PHYSICAL_ACCEPTANCE_AND_CLOSEOUT_2026_12_15.md) remain authoritative for their accepted scopes.
+[Corrected Linux acceptance and export candidate](../docs/M08_6_3C6_TRACK_A_LINUX_ACCEPTANCE_AND_EXPORT_2026_12_15.md): native Linux archive 82/82 ledger, exact linked weight/pixel arrays and reconstructed Image; disabled sole DMA consumer verified. New offline export gate pins both original archives and existing routed checkpoint; no new RTL or physical permission. Prior [failure record](../docs/M08_6_3C6_NATIVE_FAILURES_AND_KERNEL_MACRO_FIX_2026_12_15.md) retained. All 96 exchanges and prior accepted Option A evidence unchanged.
 
 ### Verification and acceptance
 
 | Boundary | Result | Outstanding |
 | --- | --- | --- |
 | Previous C.6 / handoff CI | 17/17 each on 8cafd1a / 822c756; M08 handoff job 1336 PASS/3 skips, full 2222 PASS/3 skips | New changed-head CI separate |
-| Macro fix | Actual host cc original FAIL, corrected PASS, 1 test | Owner targeted source and new native build |
+| Macro fix | Actual host cc PASS and exact cfe7733 CI 17/17; corrected native Linux compiled | No repeat |
 | Trained ordinal0 repaired AXI replay | Original JSON not supplied | Reuse existing report if present; run only if absent |
 | Track A native route | Accepted 100MHz +0.116/+0.012ns | No repeat; exact owner-local checkpoint required for export |
 | Track B native route | Original 85/85 ledger and 19/19 sources verified; WNS -1.208ns, WHS +0.016ns, 49349 setup endpoints | Separate timing repair/proof/new route; no repeat unchanged failure |
-| Track A Linux | Original 51/51 ledger, 19/19 source identities, actual compile FAIL | Fresh corrected native build; submit original even on failure |
+| Track A Linux | Corrected archive 82/82 ledger, actual AArch64 linked arrays/ELF Image/disabled DT verified | ACCEPTED offline; no repeat |
+| Track A export | New source/test gate | Exact HEAD CI and owner export pending |
 | Option B physical/TF-A | No native bound service or physical result | Exact export, boot/FSBL/PMU, TF-A binding, capture oracle/timing and release review |
 
 ### Outstanding issues and do-not-repeat constraints
 
 - Preserve original failure archives and workspaces (see technical record) and previously accepted A route at `~/Thesis_Evidence/M08/m08_option_b_native_route_a_fnYQPlY8/original_option_b_native_route.tar.gz`, SHA256 `1460e20f5b546ec67ddbefd926c67836804a659d342bfdb2e6c14633847a5b19`; DCP digest `31498a897480202de0dadb507080f87fa0fc88837ce5ffb5d05e75e28db60020`, 8918745 bytes, actual DCP owner-local. Do not reroute A or repeat failed B route unchanged.
 - Original `$OUT/nwb1`, `$OUT/option_b_a_pilot`, and `$PIXELS` remain local; original pool SHA256 `739006f03b37c36d7aa11b6b68612338fc5249c7f48b9d854520ee7e3ea9c06e` (802816 bytes). No regeneration, retraining, TEST or golden input.
-- Preserve frozen twin, Option A, thirteen consumed guards, 96 LIVE exchanges, retained ownership/fault semantics and cold one-shot controls. No enabled DT, bitstream/XSA generation, board access, TF-A release or merge in this increment. Track B Linux waits for A Linux review. Do not delay fault authority for timing without proof.
+- Preserve frozen twin, Option A, thirteen consumed guards, 96 LIVE exchanges, retained ownership/fault semantics and cold one-shot controls. Only gated offline bitstream/XSA export now; no enabled DT, board access, TF-A release or merge. Track B Linux waits for A Linux review. Do not delay fault authority for timing without proof.
 
 ### Next concrete development task
 
-**Goal:** Get corrected Track A disabled Linux native receipt reviewed, then exact A route export/boot/TF-A integration and trace/timing qualification toward first Option B inference.  
-**Relevant sources:** [runtime](../kernel/m08_option_b_runtime.h), [capture writer](../kernel/m08_option_b_static_owner.c), [macro regression](../tests/test_m08_option_b_kernel_macro.py), [Linux builder](../scripts/m08_option_b_build_linux.py), [AXI replay](../scripts/m08_option_b_axi_replay.py).  
-**Sequence:** Run focused tests and check exact CI, review existing repaired trained replay or generate once if absent, run one fresh corrected native Linux build. Submit original archive and replay. Independently audit actual compiled/linked extents, Image replay, config, disabled DT and boot layout before export. Track B route correction is a later independent source/timing task.  
-**Stop:** On refusal/failure retain original and submit it; no automatic retries. A Linux success must be M08_OPTION_B_LINUX_BUILD_ONLY_PASS with owner/dt/board/physical/BL31 false; no release based on marker alone.
+**Goal:** Export the exact accepted Track A routed DCP using the corrected Linux archive as the pinned workload/runtime partner.  
+**Relevant sources:** [export gate](../scripts/m08_option_b_track_a_export.py), [Tcl](../scripts/m08_option_b_track_a_export.tcl), [tests](../tests/test_m08_option_b_track_a_export.py).  
+**Sequence:** Focused tests and exact CI, review existing trained replay or run once if absent, then owner export in fresh directory. Review original receipt before boot/FSBL/PMU/TF-A integration.  
+**Stop:** Preserve first failure; no automatic retry. Marker M08_OPTION_B_TRACK_A_OFFLINE_EXPORT_REVIEW_ONLY is not physical release.
 
 ### Owner-local verification
 
-Board off. Confirm clean worktree, correct branch and fast-forward only.
+Board off, clean correct branch, fast-forward only.
 
 ```bash
 cd ~/Git/Thesis
 git status --short
-git fetch origin
 git branch --show-current
+git fetch origin
 git pull --ff-only origin agent/neuromorphic-accelerator-v1-phase3-lifetime
 git log -1 --oneline
 source ~/Git/Thesis/.venv-p08/bin/activate
 cd Neuromorphic_Accelerator/v1
 export PYTHONDONTWRITEBYTECODE=1
-python3 -m unittest discover -s tests -p 'test_m08_option_b_kernel_macro.py' -v
-python3 -m unittest discover -s tests -p 'test_m08_option_b_host_provider.py' -v
-python3 -m unittest discover -s tests -p 'test_m08_option_b_linux_source.py' -v
+python3 -m unittest discover -s tests -p 'test_m08_option_b_track_a_export.py' -v
 ```
 
-Expect 1, 2, 3 tests respectively, all OK; macro marker M08_OPTION_B_KERNEL_CURRENT_MACRO_PASS trace_bytes=24. Stop on failure or unexpected HEAD. Locate existing original paths if unset:
+Expected four tests OK. Preserve existing trained replay report and submit it; if absent, use the earlier handoff command once with original OUT/PIXELS (pool digest above). After focused tests, replay and exact CI pass, with Vivado 2025.2 sourced:
 
 ```bash
 BASE="$HOME/Thesis_Evidence/M08"
-printf 'OUT=%s\nPIXELS=%s\n' "${OUT:-}" "${PIXELS:-}"
-find "$BASE" -maxdepth 1 -type d -name 'm08_option_b_weights_*' -print
-find "$HOME/Thesis_Evidence" "$HOME/Git/Thesis/Loihi_Digital_Twin/v3/artifacts" -type f -name p07_a4_pixels_raw.bin -print
+ROUTE_A="$BASE/m08_option_b_native_route_a_fnYQPlY8"
+LINUX_ARCHIVE="$BASE/m08_option_b_linux_a_yT5OAqPV/original_option_b_linux_build.tar.gz"
+sha256sum "$ROUTE_A/original_option_b_native_route.tar.gz" "$LINUX_ARCHIVE"
+which vivado
+vivado -version | head -n 4
+EXPORT_A=$(mktemp -d "$BASE/m08_option_b_track_a_export_XXXXXXXX")
+python3 scripts/m08_option_b_track_a_export.py --route-dir "$ROUTE_A" --linux-archive "$LINUX_ARCHIVE" --out "$EXPORT_A"
+cat "$EXPORT_A/receipt/result.json"
+sha256sum "$EXPORT_A/original_option_b_track_a_export.tar.gz"
 ```
 
-Set actual original OUT and PIXELS if unset. Confirm pool hash and original package.
-
-```bash
-sha256sum "$PIXELS"
-ls -ld "$OUT/nwb1" "$OUT/option_b_a_pilot"
-if [ -f "$OUT/axi_timing_repair_review.json" ]; then
-    cat "$OUT/axi_timing_repair_review.json"
-else
-    set -o pipefail
-    python3 scripts/m08_option_b_axi_replay.py --images "$OUT/nwb1" --pixels "$PIXELS" --ordinal 0 | tee "$OUT/axi_timing_repair_review.json"
-fi
-```
-
-Expected replay M08_OPTION_B_AXI_FRAME_REPLAY_ONLY_KEEP_96 for both geometries. After source/replay/exact CI PASS, using accepted vendor checkout/config/console archive and cross compiler:
-
-```bash
-which aarch64-linux-gnu-gcc
-aarch64-linux-gnu-gcc --version | head -n 1
-LINUX_A=$(mktemp -d "$BASE/m08_option_b_linux_a_XXXXXXXX")
-echo "$LINUX_A"
-python3 scripts/m08_option_b_build_linux.py --workload "$OUT/option_b_a_pilot" --images "$OUT/nwb1" --pixels "$PIXELS" --out "$LINUX_A"
-cat "$LINUX_A/receipt/result.json"
-sha256sum "$LINUX_A/original_option_b_linux_build.tar.gz"
-```
-
-Submit focused tests, original replay JSON and new Linux archive even if failed. No B reroute or new A route; do not enable DT or boot.
+Submit original export archive even if failed, and existing trained replay JSON. No reroute or Linux rebuild.
 
 ### References for resumption
 
-[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [C.6 previous native acceptance and workflow](../docs/M08_6_3C6_NATIVE_LINUX_AND_TRACK_B_ROUTE_2026_12_15.md), [current failure review and fix](../docs/M08_6_3C6_NATIVE_FAILURES_AND_KERNEL_MACRO_FIX_2026_12_15.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git history.
+[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [C.6 previous native acceptance and workflow](../docs/M08_6_3C6_NATIVE_LINUX_AND_TRACK_B_ROUTE_2026_12_15.md), [previous failure review and fix](../docs/M08_6_3C6_NATIVE_FAILURES_AND_KERNEL_MACRO_FIX_2026_12_15.md), [Linux acceptance and export](../docs/M08_6_3C6_TRACK_A_LINUX_ACCEPTANCE_AND_EXPORT_2026_12_15.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git history.
 
 ## Accepted engineering foundations
 
