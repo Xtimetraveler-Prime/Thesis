@@ -40,3 +40,7 @@ python3 scripts/m08_option_b_burst_replay.py --images "$OUT/nwb1" --pixels "$PIX
 ```
 
 Expected two focused tests, unit marker M08_OPTION_B_BURST_BUFFER_PASS requests=10 fault_cases=8 poisoned=2; paired markers both geometries. JSON M08_OPTION_B_BURST_REPLAY_ONLY_KEEP_96; same logical and actual beat counts per mode, fewer burst transactions. Cycles unmeasured pending replay. No physical/native authorization. Stop on mismatch; send JSON.
+
+## Follow-on preparation
+
+See [AXI read boundary](M08_6_3C1_AXI_READ_BOUNDARY_2026_12_15.md) for combined verification. Both pending; no inferred acceptance.
