@@ -186,7 +186,7 @@ static void app_capture(unsigned index,const struct nb_result *r)
     if(APP_TRACE)for(i=0;i<26U*(APP_HIDDEN+10);i++){
         const struct nb_observation *v=&trace_rows[i];
         u8 *q=p+68+24*i;
-        na_put(q,(u32)v->received);na_put(q+4,(u32)v->current);
+        na_put(q,(u32)v->received);na_put(q+4,(u32)v->saved_current);
         na_put(q+8,(u32)v->voltage);na_put(q+12,v->refractory);
         na_put(q+16,v->count);na_put(q+20,v->spike);
     }

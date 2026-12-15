@@ -23,7 +23,7 @@ struct nb_io {
     int (*live)(void *); /* exactly 1 after full protected LIVE */
     void (*quarantine)(void *);
 };
-struct nb_observation {na_s32 received,current,voltage;na_u32 refractory,count,spike;};
+struct nb_observation {na_s32 received,saved_current,voltage;na_u32 refractory,count,spike;};
 struct nb_result {
     na_u32 valid,frame,prediction,counts[10],reads,bytes;
 };
