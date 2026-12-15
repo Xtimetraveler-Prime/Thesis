@@ -1,0 +1,28 @@
+/dts-v1/;
+/plugin/;
+
+/*
+ * OFFLINE BOOT-DTB CANDIDATE ONLY. Never apply through configfs or xmutil.
+ * Linux selects a 64 KiB aligned region during early reserved-memory scan.
+ * Lower DDR 0x0..0x80000000, existing PMU 0x7ff00000..0x80000000.
+ * Start at 16 MiB as conservative search floor, not a chosen allocation.
+ * No accelerator node is added: first boot must only reserve memory.
+ */
+/ {
+    fragment@0 {
+        target-path = "/reserved-memory";
+        __overlay__ {
+            #address-cells = <2>;
+            #size-cells = <2>;
+            ranges;
+            m085_pool: m085-ddr-pool {
+                compatible = "shared-dma-pool";
+                size = <0x0 0x10000>;
+                alignment = <0x0 0x10000>;
+                alloc-ranges = <0x0 0x01000000 0x0 0x7ef00000>;
+                no-map;
+                status = "okay";
+            };
+        };
+    };
+};

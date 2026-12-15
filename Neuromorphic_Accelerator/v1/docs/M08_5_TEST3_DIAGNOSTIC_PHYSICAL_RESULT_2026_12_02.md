@@ -1,0 +1,30 @@
+# M08.5 — diagnostic physical Test3 result and next investigation (2026-12-02)
+
+## Independently observed evidence
+
+Original owner archive `m08_m085_test3_diagnostic_physical_l19JOgKx/original_test3_diagnostic_physical.tar.gz`, 38,321,828 B SHA256 `9d8ff1d8386f72ba6f88cd39538de8df09d36818091529009776883630230922`. 118 unique regular-file/directory members, 105/105 ledger matches. 72 archived input blob identities found in owner revision `eb0d9289d67e410f0b34313290b404c3466f00cf`; 18/18 GitHub workflows pass for that revision. All six staged DDR readbacks byte-identical to corresponding staged payloads, all three 136-byte staging snapshots identical. Original archive is immutable, historical input checks must use the owner revision, not later launcher bytes. PR95 draft, same branch, M08.5 active.
+
+XSDB verified bit and eight payloads, JTAG boot mode 0/0, real FSBL stage, configured FPGA, six DDR readbacks, one release. UART has qualified EL3/Linux probe and the distinct diagnostic profile. PMU seal 1, status40 seq13, OP1 seq18, ARM literal1 seq310, status4b seq314, OP3 seq328, status6b seq765, status73 seq1025. Then PMU_FAILED seq1434 rc0 status1 state2 reason3 event5 (same original failure sequence), diagnostic COMPLETE and LIVE_FAILED state5 seq1434. Linux owner rc=-1 state6 capture_valid0, research init, capture unavailable, idle/no commands. XSDB explicitly reported DIAGNOSTIC_EVIDENCE_COMPLETE; workload FAILED; no retry and exit1. Raw UART 27869 bytes. Diagnostic objective met, workload failed; no physical numerical parity, completed LOAD/SAVE proof, measured accelerator DDR counts, or allocation release.
+
+Diagnostic record: bank1 status02000000 XPU base fd030000 ISR00000002 raw1 0007fef0 raw2 00000280 xppu_offset0. DDR XMPU3 protects HP0/DP. UG1087 ISR bit1 read permission violation, no security bit3 in captured ISR. ERR_STATUS1 stores address[39:12] (page 0x7fef0000 to 0x7fef0fff, exact byte unknown); ERR_STATUS2 low10 = MID 0x280, expected HP0 ID0. Fault is at the intended reserved 64KiB pool, not evidence of out-of-range DMA, wrong master or DDR connectivity failure. First violation latch does not establish subsequent transaction outcomes.
+
+## Leading hypothesis and unresolved vendor discrepancy
+
+Both startup probes saw XMPU3 CTRL8 poison00100000 lock1 ISR0, region0 start=end 000007fe, MASTER03ff0280, CONFIG7, other regions disabled. Firmware m085_hp0_xmpu.h writes and compares start=LO>>20 and end=(END-1)>>20. Host check repeats 0x7fe; matching readbacks are not proof of address decode. Mask 0x3ff matches observed master exactly; enabled secure R/W region with default deny. Captured ISR2 is consistent with a request missing the configured region and hitting default deny. It does not uniquely establish why it missed.
+
+UG1087 DDR R06_START and R08_END field description maps register bits[27:8] to address[39:20], lower eight reserved; if true, 0x7fe decodes to the 1MiB interval [0x00700000,0x00800000), not [0x7fe00000,0x7ff00000). Candidate encoding start=end 0x0007fe00 (aligned address >>12; end inclusive granule, not last 4KiB page) retains intended region and exact MID/security/default deny. But UG1085 Program the DDR XMPUs explicitly programs 0x03ff for a 1GiB inclusive end, consistent with right-justified >>20. Hardware readback retains 0xfe in low bits; readback alone does not decide compare semantics. Need independent vendor-generated isolation register programming or implementation-level evidence to resolve discrepancy; do not label encoding proven. Do not change regionNS, allow default accesses, broaden MID, add another enabled region, clear fault, unlock, or retry either old package. If vendor-generated evidence confirms left-aligned encoding, build distinct BL31 correcting region words and all firmware/UART gate/reviewer expectations, preserve PMU/bit/FSBL/Linux/DT/initrd; source regression must check actual documented decode and wrong region/address/MID/security deny, not just register equality. Under alternate right-justified interpretation 0x7fe00 points far outside mapped 4GiB, so no blind trial or broad aperture. Verify full route/security and address encoding before new authorization gate. If vendor evidence favors right-justified, investigate actual XMPU match/route behavior without broadening rights. No new physical command in this increment.
+
+Vendor references (HTML):
+- https://docs.amd.com/r/en-US/ug1085-zynq-ultrascale-trm/Instances?contentId=lUlk8f73RA5z3zk6F_E9iw
+- https://docs.amd.com/r/en-US/ug1087-zynq-ultrascale-registers/ISR-XMPU_DDR-Register?contentId=hUKxfuN6zFHTXs2nNudmuw
+- https://docs.amd.com/r/en-US/ug1087-zynq-ultrascale-registers/ERR_STATUS1-XMPU_DDR-Register?contentId=mlm8WlcsXejIL3nvXTG1Ig
+- https://docs.amd.com/r/en-US/ug1087-zynq-ultrascale-registers/ERR_STATUS2-XMPU_DDR-Register?contentId=Fb0pj3LDSCWveotEt_Yo2Q
+- https://docs.amd.com/r/en-US/ug1087-zynq-ultrascale-registers/R06_START-XMPU_DDR-Register
+- https://docs.amd.com/r/en-US/ug1087-zynq-ultrascale-registers/R08_END-XMPU_DDR-Register?contentId=ZfNOhDEBl9Gf5XhAWmr8hw
+- https://docs.amd.com/r/en-US/ug1085-zynq-ultrascale-trm/Program-the-DDR-XMPUs?contentId=jhbq0~R~2glTvZnIsb4Tfg
+
+## Owner workflow
+
+Removed free-text cooling note CLI, argument, mandatory validation and new attempt metadata field from the diagnostic launcher. Historical archive/attempt remains untouched; do not run this consumed launcher again. Future launchers shall omit the prompt. Continue actual cooling/supervision and shut down on fault/completion; existing one-attempt exclusive guard unchanged. Owner standing physical approval remains, but only distinct verified package after correction is eligible. Do not redo Test1/2, PMU diagnostic build, FPGA synthesis or accepted stages merely for this investigation. Prefer one native correction build and integrated offline pack with a single returned original, then one physical launch. No promised physical pass.
+
+Local source verification: pull current branch and run `python3 -m unittest discover -s tests -p 'test_m08_m085_test3_diagnostic*.py' -v` from Neuromorphic_Accelerator/v1. No board operation.

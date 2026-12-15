@@ -1,0 +1,23 @@
+# M08.5 — native kernel receipt accepted; exact owner revB override candidate
+
+Owner provided two archives: native kernel compile 15/15 SHA entries, FIT 17/18 entries verified (large image.fit omitted intentionally), no mismatches. All five compile source and both FIT capture source blob IDs independently matched exact repository revisions. Module SHA 6976c2355b44aedf166589a4922d3331305d37f80391b60443636bfb60ee5f72, 336960 bytes, independently readelf AArch64 REL, actual m085_v12_probe, m085_build_only_init/init_module, references of_reserved_mem_lookup/device_init/release and dma_alloc_attrs, no platform_driver_register import. Exit0, vermagic exact 6.8.0-1036-xilinx SMP preempt mod_unload modversions aarch64. GCC13.3 same version different executable name warning; BTF omitted because no vmlinux; no native failure. Build accepted ONLY, never loaded. Original kernel archive preserved.
+
+FIT source 6f66aed139eed1db8913764f364eaf164d2e337d exact previous CI 18/18, owner before/after hash text identical, image.fit d4f41de22ea412b6c93dee0de2531c29f7a9157d21d56db8eb738a12ab2ccbcb (not uploaded), boot.scr.uimg 6621ca9ad17539e303d9675e9dba26d9d02c4570bea1a08a900999305926e1be (actual bytes verified); legacy script decoded, six embedded flat_dt entries with reported SHA1 checks, no observed signature nodes; not independent FIT signature or whole original FIT verification. Owner live revB and script branch card1_name SCK-KV-G rev B/1/2 -> conf-smk-k26-revA-sck-kv-g-revB (not generic default) -> fdt-smk-k26-revA-sck-kv-g-revB.dtb, index 6, exact extracted SHA 878dc8a98cf04ba45449721a7c1f948b0e7d161d535cebf6b11a1ca661cf889b. Binary FDT independently parsed, exact 2/2 cells, DDR and PMU reg, no header memory reserve entries, no current M085 pool. Script explicitly loads /user-override.dtb at 0x70000000 if present, sets dtb_addr and passes to bootm with stock kernel/initrd from FIT. Prior boot listing no override. Use supported stock standalone override instead of repacking FIT; this is reversible by removing only override on SD FAT partition, assuming original boot files and boot path unchanged. Confirm serial and physical SD recovery access before actual deployment; no auto deployment. No changes to stock FIT/script, firmware, flash or module.
+
+New exact-owner offline runner pins all three hashes and checks full original local ledger including FIT. Real dtc/fdtoverlay merge, independent binary FDT comparison of all original node/property bytes, reserve-map and boot CPU, only extra pool + symbol/phandle accepted; no new device. Candidate file deliberately named user-override.NOT_DEPLOYED.dtb. Receipt plus DTS structural diff. Separate future read-only postboot probe requires root for dmesg/iomem, validates exact board/kernel, live properties and unchanged stock boot hashes, parses unique aligned 64KiB allocation below PMU; reports actual CPU physical address only and overlapping iomem labels, no DMA bus address inference or release. Linux log wording may differ, preserve raw dmesg if parser fails rather than guess. The first reservation boot will not run neural hardware. If dynamic pool observed, choose static reservation/expected bus and independently review translation before integrated image. No repeat of native compile, FIT capture or accepted timing builds.
+
+Owner next:
+```bash
+cd ~/Git/Thesis
+git fetch origin
+git switch agent/neuromorphic-accelerator-v1-m08-matched-experiments
+git pull --ff-only origin agent/neuromorphic-accelerator-v1-m08-matched-experiments
+cd Neuromorphic_Accelerator/v1
+export PYTHONDONTWRITEBYTECODE=1
+python3 -m unittest discover -s tests -p 'test_m08_m085_override.py' -v
+python3 -m unittest discover -s tests -p 'test_m08*.py' -v
+python3 -m unittest discover -s tests -v
+# I = original directory printed by FIT capture, with image.fit retained
+bash scripts/run_m08_m085_override_candidate_pc.sh "$I"
+```
+Upload all new offline candidate evidence; no board writes yet. After owner reviews candidate and explicitly authorizes first reservation-only boot: verify exact stock hashes and no existing override, ensure physical SD recovery/serial, copy only candidate to FAT /user-override.dtb, sync, reboot, observe U-Boot serial selection + Linux pool log, independently verify reservation (new probe). On failed boot power off, mount SD FAT on PC and remove only user-override.dtb, preserve original FIT/script. On normal boot with reservation, do not use runtime overlay or load driver. No physical DMA or programming authorized. Future independent hardware containment, retained reset/clock, exact static reservation, full PS/PL native timing, DMA binding, and matched physical experiments remain open.

@@ -1,0 +1,33 @@
+/dts-v1/;
+/plugin/;
+/* Observed CPU physical base, NOT proof of bus translation. No active PL
+ * image. Allocation-only device never maps MMIO or submits a descriptor. */
+/ {
+    fragment@0 {
+        target-path = "/reserved-memory";
+        __overlay__ {
+            #address-cells = <2>;
+            #size-cells = <2>;
+            ranges;
+            m085_pool: m085-ddr-pool@7fef0000 {
+                compatible = "shared-dma-pool";
+                reg = <0x0 0x7fef0000 0x0 0x10000>;
+                no-map;
+                status = "okay";
+            };
+        };
+    };
+    fragment@1 {
+        target-path = "/axi";
+        __overlay__ {
+            #address-cells = <2>;
+            #size-cells = <2>;
+            m085@a4000000 {
+                compatible = "thesis,m08-m085-pool-check";
+                reg = <0x0 0xa4000000 0x0 0x1000>;
+                memory-region = <&m085_pool>;
+                status = "okay";
+            };
+        };
+    };
+};

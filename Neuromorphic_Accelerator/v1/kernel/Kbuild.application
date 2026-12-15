@@ -1,0 +1,2 @@
+# Copy only into isolated reviewed built-in driver directory, not module build.
+obj-y += m08_application_static_owner.o

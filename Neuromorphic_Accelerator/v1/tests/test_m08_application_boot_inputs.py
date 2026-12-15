@@ -1,0 +1,124 @@
+"""Offline NPS1 boot-input gate tests. Synthetic FDT/XSA, no Vitis or board."""
+import io
+from pathlib import Path
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+import zipfile
+import xml.etree.ElementTree as ET
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"scripts"))
+import m08_application_boot_inputs as b
+
+
+class BootInputsTests(unittest.TestCase):
+    def test_unaccepted_export_stops_before_route(self):
+        with patch.object(b.ex, "verify_receipts") as verify:
+            with self.assertRaisesRegex(ValueError, "accepted NPS1 export"):
+                b.verify_export(b"wrong", b"route", b"linux")
+            verify.assert_not_called()
+
+    def test_hardware_metadata_and_init(self):
+        root = ET.Element("EDKSYSTEM")
+        ps = ET.SubElement(root, "MODULE", INSTANCE="ps", MODTYPE="zynq_ultra_ps_e")
+        params = ET.SubElement(ps, "PARAMETERS")
+        expected = {"PSU__UART1__PERIPHERAL__ENABLE": "1", "PSU__UART1__PERIPHERAL__IO": "MIO 36 .. 37",
+                    "PSU__PMU__GPO3__ENABLE": "1", "PSU__PMU__GPO4__ENABLE": "0",
+                    "PSU__PMU__GPO5__ENABLE": "0", "PSU__USE__M_AXI_GP0": "1",
+                    "PSU__USE__S_AXI_GP2": "1", "C_MAXIGP0_DATA_WIDTH": "128",
+                    "C_SAXIGP2_DATA_WIDTH": "128", "PSU__CRL_APB__UART1_REF_CTRL__ACT_FREQMHZ": "99.999001",
+                    "PSU__CRL_APB__LPD_LSBUS_CTRL__ACT_FREQMHZ": "99.999001",
+                    "PSU__CRL_APB__PL0_REF_CTRL__ACT_FREQMHZ": "99.999001"}
+        for k, v in expected.items():
+            ET.SubElement(params, "PARAMETER", NAME=k, VALUE=v)
+        init = {n: n.encode() for n in b.PS_INIT}
+        def make(hwh, values):
+            buffer = io.BytesIO()
+            with zipfile.ZipFile(buffer, "w") as z:
+                z.writestr(b.HWH, hwh)
+                for n, v in values.items():
+                    z.writestr(n, v)
+            return buffer.getvalue()
+        hwh = ET.tostring(root)
+        with patch.multiple(b, HWH_SHA=b.q.sha(hwh), PS_INIT={n:b.q.sha(v) for n,v in init.items()}):
+            self.assertEqual(b.hardware(make(hwh, init)), (init, (99999001, 99999001)))
+            with self.assertRaises(ValueError):
+                b.hardware(make(hwh, dict(init, **{"psu_init.c": b"other"})))
+            with self.assertRaises(ValueError):
+                b.hardware(make(b"wrong", init))
+        for p in params:
+            original = p.get("VALUE")
+            p.set("VALUE", "wrong")
+            bad = ET.tostring(root)
+            with patch.multiple(b, HWH_SHA=b.q.sha(bad), PS_INIT={n:b.q.sha(v) for n,v in init.items()}):
+                with self.assertRaisesRegex(ValueError, "PS console"):
+                    b.hardware(make(bad, init))
+            p.set("VALUE", original)
+
+    def test_native_return_is_not_link_evidence(self):
+        good = "Vitis v2025.2\nLinking C executable fsbl.elf\nM085_VITIS_BASELINE_BUILD_RETURNED\nexit=0\n"
+        self.assertTrue(b.baseline_success(good))
+        for bad in (good.replace("Linking C executable fsbl.elf\n", ""),
+                    good.replace("2025.2", "2024.2"), good + "FAILED: fsbl.elf\n",
+                    good + "error: missing source\n", good + "M085_VITIS_BASELINE_BUILD_RETURNED\n"):
+            self.assertFalse(b.baseline_success(bad))
+
+    def test_actual_dtb_semantic_delta(self):
+        for tool in ("dtc", "fdtput"):
+            self.assertIsNotNone(shutil.which(tool), "install device-tree-compiler")
+        source = r'''
+/dts-v1/;
+/ {
+    compatible = "xlnx,zynqmp-sk-kv260-rev2";
+    #address-cells = <2>; #size-cells = <2>;
+    aliases { serial1 = "/axi/serial@ff010000"; };
+    chosen {};
+    memory@0 { device_type = "memory"; reg = <0 0 0 0x80000000>; };
+    reserved-memory {
+        #address-cells = <2>; #size-cells = <2>; ranges;
+        nps1-ddr@7fe00000 { compatible = "shared-dma-pool"; reg = <0 0x7fe00000 0 0x100000>; no-map; phandle = <1>; };
+        nps1-bl31@0 { reg = <0 0 0 0x200000>; no-map; };
+    };
+    cpus { cpu@1 { status = "disabled"; }; cpu@2 { status = "disabled"; }; cpu@3 { status = "disabled"; }; };
+    firmware { zynqmp-firmware { status = "disabled"; }; };
+    pwm-fan { compatible = "pwm-fan"; status = "okay"; };
+    axi {
+        #address-cells = <2>; #size-cells = <2>;
+        npc1@a4000000 { compatible = "thesis,m08-npc1-static-owner"; reg = <0 0xa4000000 0 0x1000>; memory-region = <1>; status = "disabled"; };
+        serial@ff010000 { reg = <0 0xff010000 0 0x1000>; status = "disabled"; assigned-clock-rates = <100>; };
+    };
+};
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            (p/"base.dts").write_text(source)
+            subprocess.run(["dtc", "-I", "dts", "-O", "dtb", "-o", p/"base.dtb", p/"base.dts"],
+                           check=True, capture_output=True)
+            original = (p/"base.dtb").read_bytes()
+            final, memory, reserved = b.final_dt(original, p/"candidate.dtb", b"initrd", (99999001,99999001))
+            nodes, _, _ = b.parse(final)
+            old, _, _ = b.parse(original)
+            self.assertEqual(nodes[b.linux.OWNER]["status"], b"okay\0")
+            self.assertEqual(nodes[b.FAN]["status"], b"disabled\0")
+            self.assertEqual(nodes[b.UART]["clocks"], struct.pack(">II",2,3))
+            self.assertNotIn("assigned-clock-rates", nodes[b.UART])
+            self.assertEqual(nodes["/chosen"]["linux,initrd-end"], struct.pack(">Q",0x06200006))
+            self.assertEqual(nodes[b.linux.POOL], old[b.linux.POOL])
+            for n in b.linux.DENY:
+                self.assertEqual(nodes[n], old[n])
+            self.assertEqual(memory, [(0,0x80000000)])
+            self.assertIn(b.linux.WINDOW, reserved)
+            self.assertEqual((p/"base.dtb").read_bytes(), original)
+            for initrd, rates in ((b"", (99999001,99999001)), (b"x", (1,2))):
+                with self.assertRaises(ValueError):
+                    b.final_dt(original, p/"bad.dtb", initrd, rates)
+            with self.assertRaises(ValueError):
+                b.final_dt(final, p/"bad.dtb", b"initrd", (99999001,99999001))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,30 @@
+# M08.5.4 — native profile acceptance and BL31-only package candidate (2026-12-11)
+
+Original owner receipt from ~/Thesis_Evidence/M08/m08_application_track_a_profile_native_ah2x2aiJ/original_track_a_profile_native.tar.gz, 7433884 B SHA256 ba0706f9859c37d9cfe144d9ac960ceaaf4004889ffb4f54aaf63781bc7e23cf, owner d48ada5f504b4dcc1927c4135cbcd2bade03f470. 220 safe unique tar members, 187/187 ledger SHA b441a7ea33b9b93deabf57a072fd166e8e9bcd0a56f38113fe7c4ff255ff9b70. All 126 archived path/Git blob pairs cross-checked with exact remote owner tree (aggregate 64-bit FNV-1a a5155448ffa0303c over sorted path + blob lines; not a cryptographic aggregate). New package gate replays direct per-file comparisons. Exact owner HEAD CI 18/18 PASS, [push](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48810321263) and [PR](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48810336297) real RTL success. No separate owner-focused transcript supplied in this turn.
+
+## Offline native acceptance
+
+Actual vendor Linux checkout 31626ef92ff11f9d3dee01926720572666fcc65a, GCC 13.3.0, kernel build, olddefconfig, PID1 compile and Image replay exit 0, no compile warnings/errors found. Exact closed config unchanged SHA 723516fada65653749b1f56b3ae1d718c02f53c429d131001710c9a18f4ff595. Independent ELF64 section/symbol extraction in actual owner.o and vmlinux: pixels 802816 B SHA 739006f03b37c36d7aa11b6b68612338fc5249c7f48b9d854520ee7e3ea9c06e, input weights 100352 B SHA 95ef0800241a23c71609e520aca933413c6ed57a4a127f114d8e0170a04e0560, output weights 1280 B SHA 3644b9a5c001b479592efdbef6e4b772182fc89cd74038019e571b15fb3700be, records 1344 B SHA 183d26f0252e1f9285ee2cec598cf24d6d5b120fc9c412abe4dfa98bba2f9a51; all match accepted trace-off. Capture 217088 B NOBITS in owner.o, vmlinux and PID1; accountant 160 B, calibration 24 B. Linked actual direct BL instructions to ktime_get_raw at ffff80008022a1f4/a1fc/a28c/a914, to __cond_resched at ffff80008022ad1c; owner relocations five raw clock calls, one yield. Function-pointer sampling and exclusive accounting semantics from prior source/RTL gate, no native execution claim. Independent section reconstruction of Image 5566472 B SHA 8a53c044b4111b9b79447109f7d2bdd8eee6e762e9704da275818e05f1c6e4c0; padded Image 6356992 B SHA df0b46cdf69cdf3bb543ed45e7f814d9a8a17b9bd5d40d4478b6c85a3619def4, +196608 B footprint, exact zero padding. Kernel end 0x02610000 (entry fixed 0x02000000); no overlap. Owner.o SHA 1482960d7e1024368453e87e949686942acba533821e4b692a753a54477795c7; vmlinux SHA 8604257573fa7c5fdff3dcc56f3e7bb317b2ff30cd8db76b4eb0a22259917fb9.
+
+Actual init.elf 2736 B SHA 43781ae660d143dba28dbb98868dd95a36168bc0495864cf63763959de08809d. Independent cpio decode: dev, console, sys, exact init ELF, trailer only. New initramfs 3332 B SHA 0085951b04f44756025d44335cb21bb64412ff3561bbd27e5438915c34f31e55, same extent as accepted. Bound DT 46310 B SHA ace39c90b15717bb0879a66a39b28be38151cee0f3a342bde6e4e70df55192cb unchanged, BL33 152 B unchanged. Actual canonical binding c4d5885dfc4410479abcfa27925d3518e30c748556a016aa64e52868c7eb58e1 independently reproduced, four actual boot payload hashes match; reverse Image size/hash and initrd hash only to reproduce old trace-off binding f91ff10dcb4d566bad42882f8884cf27347ad143ea0476ee5bdf18083b53d8f0. Same PL/FSBL/PMU identities in binding; actual retained bytes checked owner-side by previous gate and new package runner. Exact candidate manifest hashes, owner/runtime/accountant overlay bytes present. Offline kernel/PID1 and binding inputs ACCEPTED; no native/physical profiling timing.
+
+## BL31-only next candidate
+
+[Profile package runner](../scripts/m08_application_track_a_profile_pack.py) pins actual reviewed native original, validates all 126 inputs and accepted trace-off package/consumed guards, replays binding and checks original boot/DT ranges. Builds only BL31 with changed generated binding header; actual linked boot table and live descriptor must match, old descriptors rejected; require unchanged RW and identical 10583 instruction words, RX difference limited to complete binding descriptor/table and fixed-size build timestamp. Preserve partial native build if any refusal. Reuse exact trace-off bit and unchanged FSBL/PMU/BL33/DT; new Image and initramfs are taken from reviewed original, no Linux rebuild. Six staging extents 6591108 B (+196608), same addresses. Derive offline loader with title, three changed payload rows and exact enlarged UART gate only; one release and UART-only tail, offline syntax and XSDB terminal smoke. Manifest marks no physical authority. No new guard or physical launch. Four focused synthetic tests and CI; native TF-A build not yet observed.
+
+Board off; after new CI and focused owner test PASS:
+
+    python3 -m unittest discover -s tests -p 'test_m08_application_track_a_profile_pack.py' -v
+    source "$HOME/Vivado/2025.2/Vivado/settings64.sh"
+    command -v xsdb tclsh aarch64-linux-gnu-gcc
+    BASE="$HOME/Thesis_Evidence/M08"
+    OUT="$(mktemp -d "$BASE/m08_application_track_a_profile_pack_XXXXXXXX")"
+    python3 scripts/m08_application_track_a_profile_pack.py --out "$OUT"
+    (cd "$OUT/receipt" && sha256sum -c SHA256SUMS)
+    sha256sum "$OUT/original_track_a_profile_pack.tar.gz"
+    cat "$OUT/receipt/result.json"
+    echo "$OUT"
+
+Expected M08_TRACK_A_PROFILE_NATIVE_PACKAGE_REVIEW_ONLY, not observed. Share original archive even on failure. Preserve workspace, do not repeat Linux/PL or physical controls. Next independent native package review and distinct package-specific host/serial launcher; no launch until accepted.
+
+Exact owner-head RTL logs inspected: [push](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48810321263/job/150071664379), [PR](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/48810336297/job/150071714521); each 1071 tests, 1070 PASS + one inherited skip, five focused native tests PASS. New functional revision `3373ae3eac8c88b4543f87b3fcafc77b212d88a2`; exact new CI started, no new native run.
