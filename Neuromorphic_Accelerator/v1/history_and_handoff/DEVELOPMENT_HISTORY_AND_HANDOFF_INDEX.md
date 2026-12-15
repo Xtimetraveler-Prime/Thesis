@@ -7,12 +7,12 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-15, America/Denver.  
-**Session mode:** M08.6.3C.2 protected HPM source development; Phase 3D.1 17/17 CI and owner PASS; Phase 3E owner report and 17/17 CI PASS; Phase 3 CLOSED, retain 96.  
+**Session mode:** M08.6.3C.2/C.3 protected HPM and host/provider source development; Phase 3D.1 17/17 CI and owner PASS; Phase 3E owner report and 17/17 CI PASS; Phase 3 CLOSED, retain 96.  
 **Repository / project:** Xtimetraveler-Prime/Thesis, Neuromorphic_Accelerator/v1.  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`, new Phase 3 branch from integrated main `6a568bfe7adb4cc32829824b617c34daa059979a`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96), open/draft against main; verify live head. Historical stacked PRs #93–95 retain original base branches and refs; their commits are now included in main via fast-forward.  
 **Inspected functional HEAD / last physical owner revision:** `a4f4007ef0ab42366c14611738f5424bc54b4b09`, 18/18 CI PASS.  
 **Current milestone:** M08.5.5 CLOSED; Option A Track A/B accepted.  
-**Next milestone:** M08.6.3C.2 ACTIVE — protected HPM frame source; burst and AXI accepted offline; cache study closed negative cycles; M08.6.3A and M08.6.2 accepted offline; M08.6.1 closed offline; Phase 3 study CLOSED.
+**Next milestone:** M08.6.3C.2/C.3 ACTIVE — protected HPM frame and host/provider source; burst and AXI accepted offline; cache study closed negative cycles; M08.6.3A and M08.6.2 accepted offline; M08.6.1 closed offline; Phase 3 study CLOSED.
 
 ### Objective and completed work
 
@@ -30,11 +30,11 @@ Preserve all thirteen attempts and first failures, original model/weights/order,
 
 ### Next concrete development task
 
-[Protected frame source](../docs/M08_6_3C2_PROTECTED_FRAME_SOURCE_2026_12_15.md): burst/AXI owner and exact CI17/17 PASS, select burst AXI for both tracks. NBO1/NBC1 new source authority/CSR and variable read-only monitors, actual HPM bench pending. Old provider intentionally refuses new descriptor. Next verify HPM, host/provider/PMU package binding and native route; no board/merge; retain96 and thirteen guards.
+[Protected frame source](../docs/M08_6_3C2_PROTECTED_FRAME_SOURCE_2026_12_15.md) and [host/provider](../docs/M08_6_3C3_HOST_PROVIDER_SOURCE_2026_12_15.md): select burst AXI; new NBO1/NBC1 protected source and actual HPM tests, portable runtime and new provider retaining identical health sequence. Both CI/owner pending. Next exact package/static owner/PMU binding and native route; no board/merge. Keep96 and thirteen guards.
 
 ### Owner-local verification
 
-Use [C.2 commands](../docs/M08_6_3C2_PROTECTED_FRAME_SOURCE_2026_12_15.md). One focused protected frame test, three real RTL configurations; send transcript. No replay of accepted inputs, native or board.
+Use [combined C.2/C.3 commands](../docs/M08_6_3C3_HOST_PROVIDER_SOURCE_2026_12_15.md); HPM and C test transcripts, no accepted replay/native/board.
 
 ### References for resumption
 

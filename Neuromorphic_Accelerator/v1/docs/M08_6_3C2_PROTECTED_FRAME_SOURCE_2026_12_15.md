@@ -37,3 +37,7 @@ python3 -m unittest discover -s tests -p 'test_m08_option_b_protected_frame.py' 
 ```
 
 Expected one method OK (three real RTL configurations), markers M08_OPTION_B_HPM_DEFAULT_DENY_PASS, M08_OPTION_B_PROTECTED_FRAME_PASS hidden=32 trace=1 records=1092 cases=3, hidden=1000 trace=0 records=0 cases=3. No regeneration, native or board. Next: C portable host NBC1 runtime and exact image package, new provider/PMU binding preserving every existing lifetime predicate, native route/constraints and boot/package audit. Physical release remains blocked.
+
+## Parallel source preparation
+
+See [C.3 host/provider](M08_6_3C3_HOST_PROVIDER_SOURCE_2026_12_15.md) for combined verification and portable runtime/health checks. Neither gate is yet accepted.
