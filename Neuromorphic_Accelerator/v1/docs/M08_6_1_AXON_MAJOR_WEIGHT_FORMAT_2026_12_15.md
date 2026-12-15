@@ -34,3 +34,7 @@ Expected six tests OK; M08_OPTION_B_WEIGHT_ADMISSION_ONLY tracks=2 layers=4 exac
 ## Phase 3 final acceptance update
 
 Exact Phase 3E revision `721f43e0dc39fd0fe346684d3e0bdee087131d3c` now 17/17 applicable CI PASS. [M08 PR actual job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49586073881/job/152690276146) printed `M08_PHASE3_SINGLE_OMISSION_C_PASS healthy=2 detected=192 missed=192 slots=96 tracks=2` in both M08 and full discovery; both focused tests PASS, 1303/1306 M08 and 2189/2192 full discovery (3 skips each), inherited M07 40 PASS. Together with owner report and accepted Phase 3D.1, Phase 3 study CLOSED as qualified negative optimization result, no equivalent exchange reduction established, all 96 retained. Phase 3F intentionally not pursued; no native/physical authority. M08.6.1A tests and trained replay remain separate pending evidence.
+
+## Literature and source provenance
+
+See the [NWB1 literature and implementation-source supplement](../../../LitReview.md#h1-nwb1--axon-major-weight-storage-exact-precision-and-memory-layout) in the root review. NWB1 is a project-local format derived from the frozen workload and existing dense/CSR model; Rhodes et al. (sPyNNaker) and Han et al. (EIE) were reviewed retrospectively as related prior art, not copied or documented as initial design inputs. The supplement also records the SHA-256 standard and previously used platform/firmware sources.
