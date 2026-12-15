@@ -35,7 +35,6 @@ PILOT_SHA="a3b156faf910223035043abc669320a864cba3b517318e8947e29badaefab5b1"
 PILOT_REV="27645f6a05245c17adaf9a6661af94e17a3b2ebe"
 PILOT_GUARD="62300999b2190aab1e6ae066915734e679b94647510aebc1c545b5641723c56d"
 BIT_SHA="dfc4aaffa77a52888208ed2d7d45e463217dc23498f9e363559365466d7faa61"
-PIXEL_SHA="a20102b38cf5fc2f33c1c98e051ea2151acb64a262cd879c30d5fe52743e1"
 FULL_CAPTURE_SHA="22ada3c0970dc6e546ab1d6f15aaf2ad8d1adeb22452984053b28c890cf40dbe"
 ORDINAL=1023
 TRAIN_INDEX=42925
@@ -47,12 +46,24 @@ OWNER="drivers/misc/nps1_application/m08_application_static_owner.c"
 HEADER="drivers/misc/nps1_application/m08_application_workload.h"
 
 
-def selected_header(pilot_header,full_header):
+def selected_pixel_sha(row):
+    """Digest from the independently admitted, SHA-pinned scalar oracle row."""
+    digest=row.get("raw_pixels_sha256")
+    if (row.get("ordinal")!=ORDINAL or row.get("TRAIN_source_index")!=TRAIN_INDEX
+        or row.get("expected_output_spike_counts")!=list(COUNTS)
+        or row.get("expected_prediction")!=0
+        or not isinstance(digest,str) or re.fullmatch(r"[0-9a-f]{64}",digest) is None):
+        raise ValueError("selected scalar row identity")
+    return digest
+
+
+def selected_header(pilot_header,full_header,row):
     """Prove identical frozen non-pixel bytes by deriving both ways."""
+    digest=selected_pixel_sha(row)
     q.exact(pilot_header,review.HEADER_SHA,"accepted trace-one workload")
     pixels=full_review.inputs(full_header)
     q.exact(pixels[:784],review.PIXELS_SHA,"accepted pilot pixels",784)
-    chosen=q.exact(pixels[-784:],PIXEL_SHA,"ordinal1023 pixels",784)
+    chosen=q.exact(pixels[ORDINAL*784:(ORDINAL+1)*784],digest,"ordinal1023 pixels",784)
     old=prep.array("app_pixels","na_u8",pixels[:784])
     new=prep.array("app_pixels","na_u8",chosen)
     selected=n.replace(pilot_header.decode("ascii"),old,new)
@@ -64,7 +75,8 @@ def selected_header(pilot_header,full_header):
     return selected.encode("ascii"),pixels
 
 
-def selected_record(old,header):
+def selected_record(old,header,row):
+    digest=selected_pixel_sha(row)
     if (old.get("header_sha256")!=review.HEADER_SHA or old.get("selected_pixels_sha256")!=review.PIXELS_SHA
         or (old.get("first"),old.get("frames"),old.get("hidden"),old.get("lanes"),old.get("window"))!=(0,1,1000,8,97536)
         or old.get("trace") is not True or old.get("pool_sha256")!=b.POOL_SHA
@@ -72,28 +84,24 @@ def selected_record(old,header):
         or old.get("comparison_only_oracle_sha256")!=b.ORACLE_SHA or old.get("physical_authorized") is not False):
         raise ValueError("trace-one workload identity")
     return dict(old,profile="NPS1_TRACK_B_SELECTED_TRACE_LINUX_BINDING_REVIEW_ONLY",
-        first=ORDINAL,selected_pixels_sha256=PIXEL_SHA,header_sha256=q.sha(header),
+        first=ORDINAL,selected_pixels_sha256=digest,header_sha256=q.sha(header),
         original_header_sha256=review.HEADER_SHA,physical_authorized=False)
 
 
 def selected_reference(header,row,raw):
     """Host-only scalar recurrence and cross-check of the accepted final untraced row."""
-    if (row.get("ordinal")!=ORDINAL or row.get("TRAIN_source_index")!=TRAIN_INDEX
-        or row.get("raw_pixels_sha256")!=PIXEL_SHA
-        or row.get("expected_output_spike_counts")!=list(COUNTS)
-        or row.get("expected_prediction")!=0):
-        raise ValueError("selected scalar row identity")
+    digest=selected_pixel_sha(row)
     q.exact(raw,FULL_CAPTURE_SHA,"accepted full1024 capture",86016)
     fields=struct.unpack_from("<17I",raw,1023*84)
     begin,end=struct.unpack_from("<QQ",raw,1023*84+68)
     if fields!=(1024,0,*COUNTS,*review.COUNTERS,0) or end-begin!=353650857 or not 0<begin<end:
         raise ValueError("accepted final untraced row mismatch")
     a,c,pixels=review.inputs(header)
-    q.exact(pixels,PIXEL_SHA,"selected recurrence pixels",784)
+    q.exact(pixels,digest,"selected recurrence pixels",784)
     counts,prediction,trace=review.reference(a,c,pixels)
     if counts!=COUNTS or prediction!=0 or len(trace)!=26260:
         raise ValueError("independent selected recurrence disagreement")
-    return dict(ordinal=ORDINAL,TRAIN_source_index=TRAIN_INDEX,pixels_sha256=PIXEL_SHA,
+    return dict(ordinal=ORDINAL,TRAIN_source_index=TRAIN_INDEX,pixels_sha256=digest,
         counts=list(counts),prediction=prediction,reference_trace_rows=len(trace),
         reference_trace_fields=3*len(trace),reference_trace_sha256=q.sha(b"".join(struct.pack("<IIi",*r) for r in trace)),
         original_scalar_fnv64="0xF615552903E6C50F",fnv_scope_reproduced=False,
@@ -159,11 +167,14 @@ def accepted(base,raw,pilot_raw,linux_raw,rev):
         or ld["linux_Image_padded.bin"]!=vals["linux_Image.bin"] or ld["bl33.bin"]!=vals["bl33_load0.bin"]
         or ld["initramfs.cpio"]!=vals["initramfs.cpio"]):
         raise ValueError("accepted trace-on Linux/pack mismatch")
-    header,pixels=selected_header(pk["m08_application_workload.h"],fp["m08_application_workload.h"])
+    # Authenticate the entire original oracle and cross-check all 1024 rows
+    # against the immutable pool before taking the selected row's digest.
     oracle=full["comparison_only_scalar_oracle.json"]
     rows=full_review.expected_rows(fp["m08_application_workload.h"],fp["workload.json"],oracle)
-    reference=selected_reference(header,rows[ORDINAL],full["inference_capture.bin"])
-    workload=selected_record(json.loads(ld["workload.json"]),header)
+    row=rows[ORDINAL]
+    header,_=selected_header(pk["m08_application_workload.h"],fp["m08_application_workload.h"],row)
+    reference=selected_reference(header,row,full["inference_capture.bin"])
+    workload=selected_record(json.loads(ld["workload.json"]),header,row)
     return full,phys,ld,bit,vals,header,workload,reference
 
 
@@ -273,7 +284,7 @@ def build(base,out,physical,pilot_original,linux_original,cross):
         result.update(status=PASS,binding_created=True,binding_sha256=digest,
             image_sha256=q.sha(image),padded_image_sha256=q.sha(padded),dt_sha256=q.sha(dt),
             initrd_sha256=q.sha(initrd),capture_bytes=CAPTURE_BYTES,
-            selected_pixels_sha256=PIXEL_SHA,comparison_oracle_sha256=b.ORACLE_SHA)
+            selected_pixels_sha256=reference["pixels_sha256"],comparison_oracle_sha256=b.ORACLE_SHA)
     except (Exception,KeyboardInterrupt) as exc:
         result["error"]=str(exc) or type(exc).__name__
     finally:
