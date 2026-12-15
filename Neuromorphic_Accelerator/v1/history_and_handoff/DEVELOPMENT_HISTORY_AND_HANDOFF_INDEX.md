@@ -7,18 +7,18 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-15, America/Denver.  
-**Session mode:** Development / offline baseline boot inputs, PC-only; no board or merge.  
+**Session mode:** Development / protected FSBL candidate, PC-only; no board or merge.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`.  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`, [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96), verified open/draft/unmerged against main; preserve #93–95.  
-**Inspected parent:** `8be1f2b3af1dbac16e37f71dc9c708029166ea48`; original export accepted, offline baseline boot-input source/tests added. Verify actual new HEAD and CI on resumption.  
+**Inspected parent:** `a7d0dfb3b4eea2a6a365b916d154e98b7a77a020`; baseline accepted; protected FSBL source/tests added. Verify current HEAD/CI.  
 **Last accepted native route:** `2d46b83855b5101de9eca6d66324ca6ef760a8f3` (Option B Track A C.5).  
 **Last accepted physical:** `a4f4007ef0ab42366c14611738f5424bc54b4b09` (Option A final selected trace).  
-**Current milestone:** M08.6.3C.6 ACTIVE — Track A disabled Linux and exact bit/XSA export ACCEPTED; baseline boot-input candidate; Track B timing FAIL. M08.5.5 and Phase 3 CLOSED (keep 96), M08.6.1/6.2 closed offline, prior 6.3 scoped results retained.  
+**Current milestone:** M08.6.3C.6 ACTIVE — Track A disabled Linux and exact bit/XSA export ACCEPTED; baseline boot inputs ACCEPTED; protected FSBL candidate; Track B timing FAIL. M08.5.5 and Phase 3 CLOSED (keep 96), M08.6.1/6.2 closed offline, prior 6.3 scoped results retained.  
 **Next milestone:** finish native Option B Track A integration before M08.6.4 physical inference; separate Track B timing repair before scaled physical execution; M08.7 matched evaluation later.
 
 ### Objective and completed work
 
-[Exact export acceptance and boot-input candidate](../docs/M08_6_3C6_TRACK_A_EXPORT_ACCEPTANCE_AND_BOOT_INPUTS_2026_12_15.md): original export 42/42 ledger, nested route and Linux result exact, actual bit/XSA and HWH/PS init identical to accepted hardware. New offline boot-input runner validates exact originals, derives console-only disabled-owner DT, builds fresh baseline FSBL and checks linked PM config against existing protected PMU. No changed RTL, native Linux or physical permission. All 96 exchanges and prior accepted evidence unchanged.
+[Baseline acceptance and protected FSBL candidate](../docs/M08_6_3C6_TRACK_A_BASELINE_ACCEPTANCE_AND_PROTECTED_FSBL_2026_12_15.md): original 123/123 ledger, actual linked configuration exact to accepted PMU, disabled console DT reviewed. New incremental protected FSBL runner retains baseline archive and applies reviewed PMU and volatile handoff transforms. No changed RTL or physical permission.
 
 ### Verification and acceptance
 
@@ -31,25 +31,23 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 | Track B native route | Original 85/85 ledger and 19/19 sources verified; WNS -1.208ns, WHS +0.016ns, 49349 setup endpoints | Separate timing repair/proof/new route; no repeat unchanged failure |
 | Track A Linux | Corrected archive 82/82 ledger, actual AArch64 linked arrays/ELF Image/disabled DT verified | ACCEPTED offline; no repeat |
 | Track A export | Original 42/42 ledger, exact bit/XSA and HWH/PS init; reopened route +0.116/+0.012ns | ACCEPTED offline; no repeat |
-| Baseline boot inputs | New source/test gate | Exact HEAD CI and owner native Vitis build pending |
-| Option B physical/TF-A | No native bound service or physical result | Baseline boot inputs, protected FSBL/PMU, TF-A binding, capture oracle/timing and release review |
+| Baseline boot inputs | Original 123/123 ledger, linked FSBL config exact to prior PMU; disabled DT | ACCEPTED offline; no repeat |
+| Protected FSBL | New source/test gate; actual first two vendor patches reproduced | New CI/native build pending |
+| Option B physical/TF-A | No native bound service or physical result | Protected FSBL, NBO1 TF-A binding, capture oracle/timing and release review |
 
 ### Outstanding issues and do-not-repeat constraints
 
 - Preserve original failure archives and workspaces (see technical record) and previously accepted A route at `~/Thesis_Evidence/M08/m08_option_b_native_route_a_fnYQPlY8/original_option_b_native_route.tar.gz`, SHA256 `1460e20f5b546ec67ddbefd926c67836804a659d342bfdb2e6c14633847a5b19`; DCP digest `31498a897480202de0dadb507080f87fa0fc88837ce5ffb5d05e75e28db60020`, 8918745 bytes, actual DCP owner-local. Do not reroute A or repeat failed B route unchanged.
 - Original `$OUT/nwb1`, `$OUT/option_b_a_pilot`, and `$PIXELS` remain local; original pool SHA256 `739006f03b37c36d7aa11b6b68612338fc5249c7f48b9d854520ee7e3ea9c06e` (802816 bytes). No regeneration, retraining, TEST or golden input.
-- Preserve frozen twin, Option A, thirteen consumed guards, 96 LIVE exchanges, retained ownership/fault semantics and cold one-shot controls. Only gated offline boot-input generation now; no enabled owner DT, board access, TF-A release or merge. Track B Linux waits for A Linux review. Do not delay fault authority for timing without proof.
+- Preserve frozen twin, Option A, thirteen consumed guards, 96 LIVE exchanges, retained ownership/fault semantics and cold one-shot controls. Only gated offline incremental protected FSBL build now; no enabled owner DT, board access, TF-A release or merge. Track B Linux waits for A Linux review. Do not delay fault authority for timing without proof.
 
 ### Next concrete development task
 
-**Goal:** Build and review offline baseline boot inputs using the exact accepted Track A export and Linux; establish PS init and linked PM config equality to the prior protected PMU.  
-**Relevant sources:** [boot-input gate](../scripts/m08_option_b_track_a_boot_inputs.py), [tests](../tests/test_m08_option_b_track_a_boot_inputs.py).  
-**Sequence:** Focused tests and exact CI; retrieve existing repaired trained replay JSON (run once only if absent). After PASS, build fresh Vitis baseline only. Review original before protected FSBL and TF-A native binding.  
-**Stop:** Preserve first failure; no automatic retry. Marker M08_OPTION_B_TRACK_A_BOOT_INPUTS_BASELINE_REVIEW_ONLY does not authorize boot or owner enablement.
+Build and review changed protected FSBL only from original baseline workspace, reuse exact PMU. [Runner](../scripts/m08_option_b_track_a_protected_fsbl.py), [tests](../tests/test_m08_option_b_track_a_protected_fsbl.py). Prior CI 16/17, M08/full Python PASS; M05 PR apt-get 403 before RTL, push PASS. New exact CI pending. Retrieve existing trained replay (run once if absent). After targeted tests, exact CI and replay pass, one native incremental build; preserve first failure. No owner enablement or NBO1 binding until review.
 
 ### Owner-local verification
 
-Board off. Confirm clean correct branch, fast-forward only.
+Board off; clean correct branch and fast-forward only.
 
 ```bash
 cd ~/Git/Thesis
@@ -61,28 +59,27 @@ git log -1 --oneline
 source ~/Git/Thesis/.venv-p08/bin/activate
 cd Neuromorphic_Accelerator/v1
 export PYTHONDONTWRITEBYTECODE=1
-python3 -m unittest discover -s tests -p 'test_m08_option_b_track_a_boot_inputs.py' -v
+python3 -m unittest discover -s tests -p 'test_m08_option_b_track_a_protected_fsbl.py' -v
 ```
 
-Expected five tests OK; dtc and fdtput required. Reuse original trained replay if available, submit JSON; if absent use prior command with original OUT/PIXELS. After focused tests, replay and exact CI PASS, source Vitis 2025.2 and ensure cross readelf and accepted PMU companion mb-objdump available:
+Expected five tests OK. After exact CI and trained replay PASS, source Vitis 2025.2 and preserve original baseline workspace:
 
 ```bash
 BASE="$HOME/Thesis_Evidence/M08"
-EXPORT_ARCHIVE="$BASE/m08_option_b_track_a_export_Y1Hzq6Cg/original_option_b_track_a_export.tar.gz"
-LINUX_ARCHIVE="$BASE/m08_option_b_linux_a_yT5OAqPV/original_option_b_linux_build.tar.gz"
-sha256sum "$EXPORT_ARCHIVE" "$LINUX_ARCHIVE"
-which vitis dtc fdtput aarch64-linux-gnu-readelf
-BOOT_A=$(mktemp -d "$BASE/m08_option_b_track_a_boot_inputs_XXXXXXXX")
-python3 scripts/m08_option_b_track_a_boot_inputs.py --export-archive "$EXPORT_ARCHIVE" --linux-archive "$LINUX_ARCHIVE" --out "$BOOT_A"
-cat "$BOOT_A/receipt/result.json"
-sha256sum "$BOOT_A/original_option_b_track_a_boot_inputs.tar.gz"
+BASELINE="$BASE/m08_option_b_track_a_boot_inputs_RxCsGmT1/original_option_b_track_a_boot_inputs.tar.gz"
+sha256sum "$BASELINE"
+which vitis fdtput aarch64-linux-gnu-readelf
+FSBL_A=$(mktemp -d "$BASE/m08_option_b_track_a_protected_fsbl_XXXXXXXX")
+python3 scripts/m08_option_b_track_a_protected_fsbl.py --baseline "$BASELINE" --out "$FSBL_A"
+cat "$FSBL_A/receipt/result.json"
+sha256sum "$FSBL_A/original_option_b_track_a_protected_fsbl.tar.gz"
 ```
 
-Submit original archive even on failure. No reroute, export repeat, Linux rebuild, protected PMU rebuild or board boot.
+Expected M08_OPTION_B_TRACK_A_PROTECTED_FSBL_REVIEW_ONLY. Submit archive even on failure; no automatic retry, baseline/PMU rebuild, reroute or board.
 
 ### References for resumption
 
-[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [C.6 previous native acceptance and workflow](../docs/M08_6_3C6_NATIVE_LINUX_AND_TRACK_B_ROUTE_2026_12_15.md), [previous failure review and fix](../docs/M08_6_3C6_NATIVE_FAILURES_AND_KERNEL_MACRO_FIX_2026_12_15.md), [Linux acceptance and export](../docs/M08_6_3C6_TRACK_A_LINUX_ACCEPTANCE_AND_EXPORT_2026_12_15.md), [export acceptance and boot inputs](../docs/M08_6_3C6_TRACK_A_EXPORT_ACCEPTANCE_AND_BOOT_INPUTS_2026_12_15.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git history.
+[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [C.6 previous native acceptance and workflow](../docs/M08_6_3C6_NATIVE_LINUX_AND_TRACK_B_ROUTE_2026_12_15.md), [previous failure review and fix](../docs/M08_6_3C6_NATIVE_FAILURES_AND_KERNEL_MACRO_FIX_2026_12_15.md), [Linux acceptance and export](../docs/M08_6_3C6_TRACK_A_LINUX_ACCEPTANCE_AND_EXPORT_2026_12_15.md), [export acceptance and boot inputs](../docs/M08_6_3C6_TRACK_A_EXPORT_ACCEPTANCE_AND_BOOT_INPUTS_2026_12_15.md), [baseline acceptance and protected FSBL](../docs/M08_6_3C6_TRACK_A_BASELINE_ACCEPTANCE_AND_PROTECTED_FSBL_2026_12_15.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git history.
 
 ## Accepted engineering foundations
 
