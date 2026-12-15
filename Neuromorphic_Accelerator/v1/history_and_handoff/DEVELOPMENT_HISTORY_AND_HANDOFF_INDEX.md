@@ -7,12 +7,12 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-15, America/Denver.  
-**Session mode:** M08.5.5 physical closeout; owner-authorized main integration; next Phase 3 source-only.  
+**Session mode:** Phase 3A source-only development, Option A integrated into main; new source CI/local verification pending.  
 **Repository / project:** Xtimetraveler-Prime/Thesis, Neuromorphic_Accelerator/v1.  
-**Branch / PR:** accepted development branch `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, PR #95 and stacked history; integration requested by owner, verify live main and new branch before continuation.  
+**Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`, new Phase 3 branch from integrated main `6a568bfe7adb4cc32829824b617c34daa059979a`; verify live branch and new draft PR. Historical stacked PRs #93–95 retain original base branches and refs; their commits are now included in main via fast-forward.  
 **Inspected functional HEAD / last physical owner revision:** `a4f4007ef0ab42366c14611738f5424bc54b4b09`, 18/18 CI PASS.  
 **Current milestone:** M08.5.5 CLOSED; Option A Track A/B accepted.  
-**Next milestone:** Phase 3 lifetime/control-path study before M08.6 Option B.
+**Next milestone:** Phase 3A ACTIVE, then M08.6 Option B.
 
 ### Objective and completed work
 
@@ -30,11 +30,11 @@ Preserve all thirteen attempts and first failures, original model/weights/order,
 
 ### Next concrete development task
 
-Phase 3 source-only: map every lifetime predicate to writer/reset/fault source and observed PL cut; prove or retain each observation. Start with the [prior Phase 2C counterexample](../docs/M08_5_4_PHASE2C_LIFETIME_QUALIFICATION_2026_12_11.md) and [approved sequence](../docs/M08_SCALED_TRACK_B_AND_PHASE3_SEQUENCE_2026_12_14.md). Develop differential ordered fault invalidation and publication/DMA interlock study; no removal or deployment without actual proof. Then Option B.
+[Phase 3A source study](../docs/M08_PHASE3_ORDERED_LIFETIME_CUT_STUDY_2026_12_15.md) implements source-pinned 91-row writer/reset/visibility inventory and conditional ordered fault-cut model with six focused tests. Exact CI/local tests pending. Next: review actual retained vendor source capture and external writer/reset paths; identify which local/remote producers can make an ordered retained invalidation observable. Conditional modeled cuts are not physical authority; no observations removed. Then separate interlock candidate and Option B.
 
 ### Owner-local verification
 
-Fetch main and new branch after verified integration; no board work. Use new Phase 3 focused tests and exact branch commands in its next technical record. Preserve local changes and all existing originals.
+Use [Phase 3A commands](../docs/M08_PHASE3_ORDERED_LIFETIME_CUT_STUDY_2026_12_15.md). Verify six source-only tests and report; no board work. Preserve local changes and all thirteen guards.
 
 ### References for resumption
 
