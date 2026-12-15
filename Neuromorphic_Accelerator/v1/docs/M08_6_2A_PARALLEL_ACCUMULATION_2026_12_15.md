@@ -25,3 +25,7 @@ python3 scripts/m08_option_b_accumulator_replay.py --images "$OUT/nwb1"
 ```
 
 Expected 11 focused tests OK, no skips; synthetic and trained markers for both geometries with sums168/4040, fault_cases10. Trained marker M08_OPTION_B_TRAINED_ACCUMULATION_REPLAY_ONLY_KEEP_96. No board/native. Stop on refusal or mismatch; send test transcript. Next M08.6.2B integration with real neural update and causal tick trace before M08.6.3 autonomous scheduling, then optimize residency/burst prefetch based on measured evidence.
+
+## Acceptance update
+
+Owner trained replay exact both geometries; exact synthetic CI 17/17, 1314/1317 M08 and 2200/2203 full (three skips each). M08.6.2A accepted offline; see [causal tick integration](M08_6_2B_CAUSAL_TICK_ENGINE_2026_12_15.md). No physical scope.

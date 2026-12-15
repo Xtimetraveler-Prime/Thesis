@@ -1,0 +1,170 @@
+// Offline fixed-profile causal engine. Fresh state and constant full-decay
+// parameters by construction, no arbitrary initial records. One frame at a
+// time; host supplies only external bitmap per tick, never hidden events.
+// Existing general LIF arithmetic is instantiated at the fixed profile.
+// Trace groups and final result are provisional local data, not authenticated
+// publication. Any fault invalidates entire frame; no warm fault recovery.
+module m08_option_b_tick_engine #(
+    parameter integer HIDDEN=32
+)(
+    input wire clk,cold_resetn,fault_in,
+    input wire frame_valid,
+    input wire [31:0] frame_id,
+    output wire frame_ready,
+    input wire tick_valid,
+    input wire [31:0] tick_frame,
+    input wire [4:0] tick_id,
+    input wire [783:0] external_bitmap,
+    output wire tick_ready,
+    output wire req_valid,
+    input wire req_ready,
+    output wire [19:0] req_offset,
+    input wire rsp_valid,
+    output wire rsp_ready,
+    input wire [127:0] rsp_data,
+    input wire rsp_error,
+    output wire trace_valid,
+    input wire trace_ready,
+    output wire [4:0] trace_tick,
+    output wire trace_layer,
+    output wire [9:0] trace_dest,
+    output wire [15:0] trace_mask,
+    output wire [2047:0] trace_data,
+    output wire trace_last,
+    output wire frame_result_valid,
+    input wire frame_result_ready,
+    output wire [31:0] result_frame,
+    output wire [49:0] result_counts,
+    output reg [3:0] prediction,
+    output wire [HIDDEN-1:0] dropped_hidden,
+    output wire fault,busy,debt
+);
+    localparam integer HG=(HIDDEN+15)/16;
+    localparam [3:0] IDLE=0,CLEAR=1,WAIT_TICK=2,ACC_START=3,
+        EXTERNAL=4,PREVIOUS=5,CLOSE=6,UPDATE=7,FINAL=8,FAILED=9;
+    reg [3:0] state;
+    reg [31:0] epoch;
+    reg [4:0] next_tick;
+    reg [6:0] clear_group;
+    reg [9:0] scan;
+    reg [783:0] external_saved;
+    reg [HIDDEN-1:0] previous_hidden,next_hidden;
+    reg [79:0] counts[0:HG];
+    reg failed;
+    wire acc_start_ready,acc_event_ready,acc_finish_ready,acc_valid,acc_fault,acc_busy;
+    wire [511:0] currents;
+    wire bad_frame=state==IDLE && frame_valid && (frame_id==0 || frame_id<=epoch);
+    wire bad_tick=state==WAIT_TICK && tick_valid &&
+        (tick_frame!=epoch || tick_id!=next_tick || tick_id>=26 ||
+         (tick_id==25 && external_bitmap!=0));
+    wire unsolicited=rsp_valid && !rsp_ready;
+    wire local_bad=fault_in || bad_frame || bad_tick || unsolicited ||
+                   !(HIDDEN==32 || HIDDEN==1000);
+    wire unsafe_now=failed || acc_fault || local_bad;
+    wire scanning=state==EXTERNAL || state==PREVIOUS;
+    wire selected=state==EXTERNAL ? external_saved[scan] : previous_hidden[scan];
+    wire event_valid=scanning && selected && !unsafe_now;
+    wire [6:0] update_group=trace_layer ? HG : trace_dest>>4;
+    wire [79:0] updated_counts;
+    wire [15:0] fired;
+    assign frame_ready=cold_resetn && state==IDLE && !unsafe_now;
+    assign tick_ready=cold_resetn && state==WAIT_TICK && !unsafe_now;
+    assign trace_valid=cold_resetn && state==UPDATE && acc_valid && !unsafe_now;
+    assign trace_tick=next_tick;
+    assign frame_result_valid=cold_resetn && state==FINAL && !unsafe_now;
+    assign result_frame=epoch;
+    assign result_counts=frame_result_valid ? counts[HG][49:0] : 50'd0;
+    assign dropped_hidden=frame_result_valid ? previous_hidden : {HIDDEN{1'b0}};
+    assign fault=failed || acc_fault;
+    assign busy=(state!=IDLE && state!=FAILED) || acc_busy;
+
+    m08_option_b_accumulator #(.HIDDEN(HIDDEN)) accumulator(
+        .clk(clk),.cold_resetn(cold_resetn),.fault_in(failed || local_bad),
+        .start_valid(state==ACC_START && !unsafe_now),.start_ready(acc_start_ready),
+        .event_valid(event_valid),.event_layer(state==PREVIOUS),.event_axon(scan),
+        .event_ready(acc_event_ready),.finish_valid(state==CLOSE && !unsafe_now),
+        .finish_ready(acc_finish_ready),
+        .req_valid(req_valid),.req_ready(req_ready),.req_offset(req_offset),
+        .rsp_valid(rsp_valid),.rsp_ready(rsp_ready),.rsp_data(rsp_data),.rsp_error(rsp_error),
+        .result_valid(acc_valid),.result_ready(state==UPDATE && trace_ready && !unsafe_now),
+        .result_layer(trace_layer),.result_dest(trace_dest),.result_mask(trace_mask),
+        .result_data(currents),.result_last(trace_last),.fault(acc_fault),.busy(acc_busy),.debt(debt));
+
+    genvar lane;
+    generate for(lane=0;lane<16;lane=lane+1)begin: arithmetic
+        wire signed [31:0] received=currents[32*lane+:32];
+        wire signed [23:0] c,v;
+        wire [15:0] r;
+        wire spike;
+        // Saved current/refractory stay zero, and prior voltage is fully removed.
+        m08_application_lif24 lif(
+            .current(24'sd0),.voltage(24'sd0),
+            .threshold(trace_layer ? 24'sd8 : 24'sd32),
+            .bias(24'sd0),.reset_voltage(24'sd0),
+            .current_decay(16'd4096),.voltage_decay(16'd4096),
+            .refractory(16'd0),.refractory_ticks(16'd0),
+            .received({{32{received[31]}},received}),
+            .next_current(c),.next_voltage(v),.next_refractory(r),.spike(spike));
+        assign fired[lane]=trace_mask[lane] && spike;
+        wire [4:0] count=counts[update_group][5*lane+:5]+{4'd0,fired[lane]};
+        assign updated_counts[5*lane+:5]=trace_mask[lane] ? count : 5'd0;
+        // LE 16-byte observation: received i32, current i32, voltage i32,
+        // refractory u16, cumulative count u8, spike u8. Not physical ABI.
+        assign trace_data[128*lane+:128]=(trace_valid && trace_mask[lane]) ?
+            {7'd0,spike,3'd0,count,r,{{8{v[23]}},v},{{8{c[23]}},c},received} : 128'd0;
+    end endgenerate
+    integer i,best;
+    always @* begin
+        prediction=0;best=0;
+        if(frame_result_valid)begin
+            for(i=0;i<10;i=i+1)
+                if(result_counts[5*i+:5]>best)begin best=result_counts[5*i+:5];prediction=i;end
+        end
+    end
+    integer j;
+    always @(posedge clk)begin
+        if(!cold_resetn)begin
+            state<=IDLE;epoch<=0;next_tick<=0;clear_group<=0;scan<=0;
+            external_saved<=0;previous_hidden<=0;next_hidden<=0;failed<=0;
+        end else if(unsafe_now)begin
+            failed<=1;state<=FAILED;
+        end else case(state)
+            IDLE:if(frame_valid && frame_ready)begin
+                epoch<=frame_id;next_tick<=0;clear_group<=0;
+                previous_hidden<=0;next_hidden<=0;state<=CLEAR;
+            end
+            CLEAR:begin
+                counts[clear_group]<=0;
+                if(clear_group==HG)state<=WAIT_TICK;
+                else clear_group<=clear_group+1'b1;
+            end
+            WAIT_TICK:if(tick_valid && tick_ready)begin
+                external_saved<=external_bitmap;next_hidden<=0;scan<=0;state<=ACC_START;
+            end
+            ACC_START:if(acc_start_ready)state<=EXTERNAL;
+            EXTERNAL:if(!selected || acc_event_ready)begin
+                if(scan==783)begin scan<=0;state<=PREVIOUS;end
+                else scan<=scan+1'b1;
+            end
+            PREVIOUS:if(!selected || acc_event_ready)begin
+                if(scan==HIDDEN-1)state<=CLOSE;
+                else scan<=scan+1'b1;
+            end
+            CLOSE:if(acc_finish_ready)state<=UPDATE;
+            UPDATE:if(trace_valid && trace_ready)begin
+                counts[update_group]<=updated_counts;
+                if(!trace_layer)
+                    for(j=0;j<16;j=j+1)
+                        if(trace_mask[j])next_hidden[trace_dest+j]<=fired[j];
+                if(trace_last)begin
+                    previous_hidden<=next_hidden;
+                    next_tick<=next_tick+1'b1;
+                    if(next_tick==25)state<=FINAL;
+                    else state<=WAIT_TICK;
+                end
+            end
+            FINAL:if(frame_result_valid && frame_result_ready)state<=IDLE;
+            default:begin failed<=1;state<=FAILED;end
+        endcase
+    end
+endmodule
