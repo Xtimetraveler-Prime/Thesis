@@ -1,7 +1,7 @@
 // Offline fixed-profile causal engine. Fresh state and constant full-decay
 // parameters by construction, no arbitrary initial records. One frame at a
 // time; host supplies only external bitmap per tick, never hidden events.
-// Existing general LIF arithmetic is instantiated at the fixed profile.
+// Exactly specialized full-decay arithmetic; general LIF remains the reference.
 // Trace groups and final result are provisional local data, not authenticated
 // publication. Any fault invalidates entire frame; no warm fault recovery.
 module m08_option_b_tick_engine #(
@@ -41,7 +41,8 @@ module m08_option_b_tick_engine #(
 );
     localparam integer HG=(HIDDEN+15)/16;
     localparam [3:0] IDLE=0,CLEAR=1,WAIT_TICK=2,ACC_START=3,
-        EXTERNAL=4,PREVIOUS=5,CLOSE=6,UPDATE=7,FINAL=8,FAILED=9;
+        EXTERNAL=4,PREVIOUS=5,CLOSE=6,UPDATE=7,FINAL=8,FAILED=9,
+        CAPTURE=10,CALCULATE=11;
     reg [3:0] state;
     reg [31:0] epoch;
     reg [4:0] next_tick;
@@ -52,7 +53,17 @@ module m08_option_b_tick_engine #(
     reg [79:0] counts[0:HG];
     reg failed;
     wire acc_start_ready,acc_event_ready,acc_finish_ready,acc_valid,acc_fault,acc_busy;
-    wire [511:0] currents;
+    wire [511:0] acc_currents;
+    wire acc_layer,acc_last;
+    wire [9:0] acc_dest;
+    wire [15:0] acc_mask;
+    reg [511:0] currents;
+    reg layer_q,last_q;
+    reg [9:0] dest_q;
+    reg [15:0] mask_q,fired_q;
+    reg [79:0] counts_q;
+    reg [2047:0] trace_q;
+    wire [2047:0] trace_calc;
     wire bad_frame=state==IDLE && frame_valid && (frame_id==0 || frame_id<=epoch);
     wire bad_tick=state==WAIT_TICK && tick_valid &&
         (tick_frame!=epoch || tick_id!=next_tick || tick_id>=26 ||
@@ -69,7 +80,12 @@ module m08_option_b_tick_engine #(
     wire [15:0] fired;
     assign frame_ready=cold_resetn && state==IDLE && !unsafe_now;
     assign tick_ready=cold_resetn && state==WAIT_TICK && !unsafe_now;
-    assign trace_valid=cold_resetn && state==UPDATE && acc_valid && !unsafe_now;
+    assign trace_valid=cold_resetn && state==UPDATE && !unsafe_now;
+    assign trace_layer=layer_q;
+    assign trace_dest=dest_q;
+    assign trace_mask=mask_q;
+    assign trace_last=last_q;
+    assign trace_data=trace_valid ? trace_q : 2048'd0;
     assign trace_tick=next_tick;
     assign frame_result_valid=cold_resetn && state==FINAL && !unsafe_now;
     assign result_frame=epoch;
@@ -86,32 +102,24 @@ module m08_option_b_tick_engine #(
         .finish_ready(acc_finish_ready),
         .req_valid(req_valid),.req_ready(req_ready),.req_offset(req_offset),
         .rsp_valid(rsp_valid),.rsp_ready(rsp_ready),.rsp_data(rsp_data),.rsp_error(rsp_error),
-        .result_valid(acc_valid),.result_ready(state==UPDATE && trace_ready && !unsafe_now),
-        .result_layer(trace_layer),.result_dest(trace_dest),.result_mask(trace_mask),
-        .result_data(currents),.result_last(trace_last),.fault(acc_fault),.busy(acc_busy),.debt(debt));
+        .result_valid(acc_valid),.result_ready(state==CAPTURE && !unsafe_now),
+        .result_layer(acc_layer),.result_dest(acc_dest),.result_mask(acc_mask),
+        .result_data(acc_currents),.result_last(acc_last),.fault(acc_fault),.busy(acc_busy),.debt(debt));
 
     genvar lane;
     generate for(lane=0;lane<16;lane=lane+1)begin: arithmetic
         wire signed [31:0] received=currents[32*lane+:32];
-        wire signed [23:0] c,v;
-        wire [15:0] r;
+        wire signed [23:0] v;
         wire spike;
-        // Saved current/refractory stay zero, and prior voltage is fully removed.
-        m08_application_lif24 lif(
-            .current(24'sd0),.voltage(24'sd0),
-            .threshold(trace_layer ? 24'sd8 : 24'sd32),
-            .bias(24'sd0),.reset_voltage(24'sd0),
-            .current_decay(16'd4096),.voltage_decay(16'd4096),
-            .refractory(16'd0),.refractory_ticks(16'd0),
-            .received({{32{received[31]}},received}),
-            .next_current(c),.next_voltage(v),.next_refractory(r),.spike(spike));
+        m08_option_b_full_decay_lif lif(.received(received),.readout(layer_q),
+            .voltage(v),.spike(spike));
         assign fired[lane]=trace_mask[lane] && spike;
         wire [4:0] count=counts[update_group][5*lane+:5]+{4'd0,fired[lane]};
         assign updated_counts[5*lane+:5]=trace_mask[lane] ? count : 5'd0;
         // LE 16-byte observation: received i32, current i32, voltage i32,
         // refractory u16, cumulative count u8, spike u8. Not physical ABI.
-        assign trace_data[128*lane+:128]=(trace_valid && trace_mask[lane]) ?
-            {7'd0,spike,3'd0,count,r,{{8{v[23]}},v},{{8{c[23]}},c},received} : 128'd0;
+        assign trace_calc[128*lane+:128]=trace_mask[lane] ?
+            {7'd0,spike,3'd0,count,16'd0,{{8{v[23]}},v},32'd0,received} : 128'd0;
     end endgenerate
     integer i,best;
     always @* begin
@@ -126,6 +134,8 @@ module m08_option_b_tick_engine #(
         if(!cold_resetn)begin
             state<=IDLE;epoch<=0;next_tick<=0;clear_group<=0;scan<=0;
             external_saved<=0;previous_hidden<=0;next_hidden<=0;failed<=0;
+            currents<=0;layer_q<=0;last_q<=0;dest_q<=0;mask_q<=0;
+            trace_q<=0;counts_q<=0;fired_q<=0;
         end else if(unsafe_now)begin
             failed<=1;state<=FAILED;
         end else case(state)
@@ -150,21 +160,48 @@ module m08_option_b_tick_engine #(
                 if(scan==HIDDEN-1)state<=CLOSE;
                 else scan<=scan+1'b1;
             end
-            CLOSE:if(acc_finish_ready)state<=UPDATE;
+            CLOSE:if(acc_finish_ready)state<=CAPTURE;
+            // Capture one accumulator group and its identity atomically.
+            CAPTURE:if(acc_valid)begin
+                currents<=acc_currents;layer_q<=acc_layer;dest_q<=acc_dest;
+                mask_q<=acc_mask;last_q<=acc_last;state<=CALCULATE;
+            end
+            // Isolate neural/count logic from the CSR trace mux.
+            CALCULATE:begin
+                trace_q<=trace_calc;counts_q<=updated_counts;fired_q<=fired;
+                state<=UPDATE;
+            end
             UPDATE:if(trace_valid && trace_ready)begin
-                counts[update_group]<=updated_counts;
+                counts[update_group]<=counts_q;
                 if(!trace_layer)
                     for(j=0;j<16;j=j+1)
-                        if(trace_mask[j])next_hidden[trace_dest+j]<=fired[j];
+                        if(trace_mask[j])next_hidden[trace_dest+j]<=fired_q[j];
                 if(trace_last)begin
                     previous_hidden<=next_hidden;
                     next_tick<=next_tick+1'b1;
                     if(next_tick==25)state<=FINAL;
                     else state<=WAIT_TICK;
-                end
+                end else state<=CAPTURE;
             end
             FINAL:if(frame_result_valid && frame_result_ready)state<=IDLE;
             default:begin failed<=1;state<=FAILED;end
         endcase
     end
+endmodule
+
+// Exact reduction of general signed24 LIF at fresh current=0, refractory=0,
+// both decays=4096, bias/reset=0, threshold=32 or 8. Prior voltage is
+// completely removed. Q12 round-away removes precisely the entire work.
+// Keep saturation even though admitted distinct signed8 axons bound sums
+// to [-128000,127000]. General implementation remains unmodified.
+module m08_option_b_full_decay_lif(
+    input wire signed [31:0] received,
+    input wire readout,
+    output wire signed [23:0] voltage,
+    output wire spike
+);
+    wire signed [23:0] work=received>32'sd8388607 ? 24'sh7fffff :
+                            received< -32'sd8388608 ? 24'sh800000 : received[23:0];
+    assign spike=$signed(work)>(readout ? 24'sd8 : 24'sd32);
+    assign voltage=spike ? 24'sd0 : work;
 endmodule

@@ -7,12 +7,12 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-15, America/Denver.  
-**Session mode:** M08.6.3C.4 native route/input source development; Phase 3D.1 17/17 CI and owner PASS; Phase 3E owner report and 17/17 CI PASS; Phase 3 CLOSED, retain 96.  
+**Session mode:** M08.6.3C.5 Track A timing/loop repair; Phase 3D.1 17/17 CI and owner PASS; Phase 3E owner report and 17/17 CI PASS; Phase 3 CLOSED, retain 96.  
 **Repository / project:** Xtimetraveler-Prime/Thesis, Neuromorphic_Accelerator/v1.  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`, new Phase 3 branch from integrated main `6a568bfe7adb4cc32829824b617c34daa059979a`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96), open/draft against main; verify live head. Historical stacked PRs #93–95 retain original base branches and refs; their commits are now included in main via fast-forward.  
 **Inspected functional HEAD / last physical owner revision:** `a4f4007ef0ab42366c14611738f5424bc54b4b09`, 18/18 CI PASS.  
 **Current milestone:** M08.5.5 CLOSED; Option A Track A/B accepted.  
-**Next milestone:** M08.6.3C.4 ACTIVE — native route/input source; C.2/C.3 owner-local PASS; burst and AXI accepted offline; cache study closed negative cycles; M08.6.3A and M08.6.2 accepted offline; M08.6.1 closed offline; Phase 3 study CLOSED.
+**Next milestone:** M08.6.3C.5 ACTIVE — Track A failed timing and loop repair; C.2/C.3 owner-local PASS; burst and AXI accepted offline; cache study closed negative cycles; M08.6.3A and M08.6.2 accepted offline; M08.6.1 closed offline; Phase 3 study CLOSED.
 
 ### Objective and completed work
 
@@ -30,11 +30,11 @@ Preserve all thirteen attempts and first failures, original model/weights/order,
 
 ### Next concrete development task
 
-[Native inputs/static owner](../docs/M08_6_3C4_NATIVE_INPUTS_2026_12_15.md) and [native route](../docs/M08_6_3C4_NATIVE_ROUTE_2026_12_15.md): C.2/C.3 owner-local PASS, final CI pending at inspection. Source implemented; verify exact weight/pool package and Track A route. Next actual Linux/TF-A/PMU binding and route review. No bitstream/boot/board/merge. Keep96 and thirteen guards.
+[C.5 timing repair](../docs/M08_6_3C5_TRACK_A_TIMING_REPAIR_2026_12_15.md): C.2/C.3 and C.4 exact CI17/17, Track A original native archive independently verified 85/85, route -5.669ns setup/+0.019ns hold and LUTLP-1 critical loop. New offer-cone separation, registered bitmap/group/trace, exact full-decay specialization pending RTL and fresh route. Actual Linux/TF-A/PMU binding remains. No Track B route, bitstream, board or merge until appropriate review; keep96 and thirteen guards.
 
 ### Owner-local verification
 
-Use [combined C.4 commands](../docs/M08_6_3C4_NATIVE_INPUTS_2026_12_15.md); four source tests, both input manifests and original Track A route receipt. No accepted replay or physical execution.
+Use [C.5 commands](../docs/M08_6_3C5_TRACK_A_TIMING_REPAIR_2026_12_15.md); affected Option B regressions, frozen AXI replay, fresh Track A route original archive even on failure. No input regeneration or accepted Option A replay.
 
 ### References for resumption
 
