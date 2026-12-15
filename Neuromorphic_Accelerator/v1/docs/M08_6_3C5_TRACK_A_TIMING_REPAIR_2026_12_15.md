@@ -43,3 +43,7 @@ sha256sum "$ROUTE_A/original_option_b_native_route.tar.gz"
 ```
 
 Expected direct marker M08_OPTION_B_FIXED_DECAY_EQUIVALENCE_PASS cases=16420; existing parity/fault markers unchanged, new cycles differ. Target both setup/hold nonnegative, no LUTLP-1; not predicted. Send original archive even on failure. No Track B route until A evidence review; no bitstream/XSA/board. Actual Linux/TF-A/PMU integration remains outstanding.
+
+## Acceptance
+
+Exact CI17/17 and original Track A reroute accepted (100MHz, zero DRC, 0 DSP). See [C.6 original evidence](M08_6_3C6_NATIVE_LINUX_AND_TRACK_B_ROUTE_2026_12_15.md). No physical release.
