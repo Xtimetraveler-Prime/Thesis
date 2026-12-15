@@ -7,38 +7,113 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-15, America/Denver.  
-**Session mode:** M08.6.3C.6 Track B route/native Linux; Phase 3D.1 17/17 CI and owner PASS; Phase 3E owner report and 17/17 CI PASS; Phase 3 CLOSED, retain 96.  
-**Repository / project:** Xtimetraveler-Prime/Thesis, Neuromorphic_Accelerator/v1.  
-**Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`, new Phase 3 branch from integrated main `6a568bfe7adb4cc32829824b617c34daa059979a`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96), open/draft against main; verify live head. Historical stacked PRs #93–95 retain original base branches and refs; their commits are now included in main via fast-forward.  
-**Inspected functional HEAD / last physical owner revision:** `a4f4007ef0ab42366c14611738f5424bc54b4b09`, 18/18 CI PASS.  
-**Current milestone:** M08.5.5 CLOSED; Option A Track A/B accepted.  
-**Next milestone:** M08.6.3C.6 ACTIVE — Track A route accepted, Track B route/native Linux; C.2/C.3 owner-local PASS; burst and AXI accepted offline; cache study closed negative cycles; M08.6.3A and M08.6.2 accepted offline; M08.6.1 closed offline; Phase 3 study CLOSED.
+**Session mode:** Handoff-only — previous chat reached its conversation limit after the C.6 implementation. Owner explicitly says the instructions in that chat's last message have NOT been completed. No new implementation, native build or hardware operation in this handoff. Next chat uses normal continuation, beginning with the outstanding owner verification batch.  
+**Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`.  
+**Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`, [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96), open/draft/unmerged against main. Verified main `6a568bfe7adb4cc32829824b617c34daa059979a`; earlier Option A history integrated by fast-forward. Historical PR #95 still open/draft at that integrated revision; preserve #93–95, do not resume them.  
+**Inspected pre-handoff HEAD / last functional revision:** `8cafd1a0b089d923099194053d25d411ee8d517c` (C.6 native Linux and TF-A source integration).  
+**Last accepted native route revision:** `2d46b83855b5101de9eca6d66324ca6ef760a8f3` (C.5 Track A timing repair).  
+**Last accepted physical owner revision:** `a4f4007ef0ab42366c14611738f5424bc54b4b09` (Option A final selected trace). Owner worktree, local shell variables, original archive bytes and routed checkpoint are not accessible in this handoff; preserve local changes.  
+**Current milestone:** M08.6.3C.6 ACTIVE — Track B native route and Track A disabled Linux qualification. M08.5.5 CLOSED; Phase 3 CLOSED (negative result, keep 96 exchanges); M08.6.1/6.2 closed offline; M08.6.3A/B/C.1–C.5 prior scoped results retained.  
+**Next milestone:** Finish Option B native integration, measurement/trace control and exact deployment qualification before M08.6.4 physical Track A/B; M08.7 formal comparative characterization later.
 
 ### Objective and completed work
 
-[Final physical acceptance and closeout](../docs/M08_5_5_TRACK_B_SELECTED_TRACE_PHYSICAL_ACCEPTANCE_AND_CLOSEOUT_2026_12_15.md) records actual 203/203 ledger, 6/6 DDR readbacks, ordinal1023 26260 rows/78780 fields independently exact, 353.315423 ms, zero RCU/lockup warnings. Previous full1024 counts/predictions exact, ordinary median349.651837 ms, descriptive ratio20.6638x vs frozen authenticate-once twin. [Track B population](../docs/M08_5_5_TRACK_B_FULL1024_PHYSICAL_ACCEPTANCE_AND_COMPARISON_2026_12_15.md) and [Track A compact closeout](../docs/M08_5_4_PHASE2D2_PHYSICAL_ACCEPTANCE_2026_12_14.md) remain accepted. No new measurement required.
+Option A [closeout](../docs/M08_5_5_TRACK_B_SELECTED_TRACE_PHYSICAL_ACCEPTANCE_AND_CLOSEOUT_2026_12_15.md) is accepted: selected ordinal1023 26260 trace rows/78780 fields exact, 353.315423 ms; full1024 population counts/predictions exact, ordinary median349.651837 ms, descriptive ratio20.6638x vs frozen authenticate-once twin. Preserve all thirteen consumed guards. Phase 3 [disposition](../docs/M08_PHASE3E_EXCHANGE_REDUCTION_DISPOSITION_2026_12_15.md) closed as a negative reduction result; retain all 96 exchanges/LIVE, no production coalescing or replacement deployment. Option B moves synaptic accumulation, routing and autonomous 26-tick scheduling into PL, with exact NWB1 axon-major trained weights, 16 lanes, both 32/1000 hidden geometries. Cache study negative on simulated cycles; retain burst AXI candidate, not speculative cache tuning. No physical Option B measurements yet.
+
+[C.5 timing repair](../docs/M08_6_3C5_TRACK_A_TIMING_REPAIR_2026_12_15.md) and [C.6 native acceptance/integration](../docs/M08_6_3C6_NATIVE_LINUX_AND_TRACK_B_ROUTE_2026_12_15.md) record actual Track A routed evidence: setup +0.116 ns, hold +0.012 ns at 100 MHz (was -5.669/+0.019), 10865 LUT /10254 FF /0 DSP, zero DRC/methodology, no reported unclocked/unconstrained internal endpoints; eliminated LUTLP-1. Preserve successful route and first failed route. C.6 adds native Linux builder, exact reconstructed workload staging, output-only PID1 and separate NBO1 EL3 service wrapper/isolated makefile, retaining 96 exchanges and existing secure callback/boot-check pattern. No computational RTL changes in C.6; actual Linux and TF-A builds are not accepted. Disabled DT, no live owner, no bitstream/XSA/board.
 
 ### Verification and acceptance
 
-- Owner revision `a4f4007ef0ab42366c14611738f5424bc54b4b09`: 18/18 CI, 1288/1291 M08 and 2174/2177 full discovery (3 skips each), seven focused tests pass; physical original independently accepted.
-- Source/native/physical evidence immutable. Thirteen consumed guards (see closeout); owner disk not independently available. No global drain or allocation release proof.
-- Main ancestor verified, only accelerator and CI root trees changed; frozen twin/application trees exact. Owner authorizes history-preserving integration and new branch.
+| Boundary | Revision / record | Actual status and scope | Outstanding work |
+| --- | --- | --- | --- |
+| Option A hardware | [closeout](../docs/M08_5_5_TRACK_B_SELECTED_TRACE_PHYSICAL_ACCEPTANCE_AND_CLOSEOUT_2026_12_15.md) | Accepted physical Track A/B; exact owner CI18/18; thirteen consumed guards | No repeat; no generic global drain/allocation-release proof |
+| Phase 3 / Option B source | [Phase 3 disposition](../docs/M08_PHASE3E_EXCHANGE_REDUCTION_DISPOSITION_2026_12_15.md), [autonomous frame](../docs/M08_6_3A_AUTONOMOUS_FRAME_2026_12_15.md), [AXI boundary](../docs/M08_6_3C1_AXI_READ_BOUNDARY_2026_12_15.md), [protected frame](../docs/M08_6_3C2_PROTECTED_FRAME_SOURCE_2026_12_15.md) | Prior source and owner offline PASS recorded; no equivalent lifetime reduction | Keep 96, no replay of accepted regressions merely for resumption |
+| C.5 CI | `2d46b83855b5101de9eca6d66324ca6ef760a8f3`, [M08 job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49620582293/job/152814442975) | 17/17 push/PR PASS verified live; actual job log 1336 M08 tests/1333 PASS, 2222 full/2219 PASS, 3 skips each; 16420 fixed-decay equivalence cases, synthetic/protected tests | Actual repaired-datapath frozen ordinal0 AXI replay JSON not supplied; reuse existing report if available |
+| Track A native route | [C.6 acceptance](../docs/M08_6_3C6_NATIVE_LINUX_AND_TRACK_B_ROUTE_2026_12_15.md) | Prior instance independently accepted archive85/85 ledger, source19/19, 16962 routed nets, WNS/WHS positive, scoped clock/DRC; current handoff reads that record, not original bytes | Do not reroute A; retain exact DCP, check its actual local bytes before export |
+| C.6 CI | `8cafd1a0b089d923099194053d25d411ee8d517c`, [PR checks](https://github.com/Xtimetraveler-Prime/Thesis/pull/96/checks), [M08 run](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49631445857) | At inspection 16/17 successful, 1 pending, 0 other completed | Recheck live exact C.6 and new handoff CI; owner three-test source verification NOT RUN per owner |
+| C.6 owner native | [C.6 commands](../docs/M08_6_3C6_NATIVE_LINUX_AND_TRACK_B_ROUTE_2026_12_15.md) | Track B route and Track A Linux build NOT RUN per owner; no output archives yet supplied | Run pending batch and independently review both originals including first failures |
+| Option B firmware and physical | [C.6 source](../docs/M08_6_3C6_NATIVE_LINUX_AND_TRACK_B_ROUTE_2026_12_15.md) | TF-A wrapper/makefile source implemented only; NBO1/NBC1, FID 0xc2002002; no actual new boot binding or physical release | Exact export, PS init/FSBL/PMU compatibility, actual TF-A registration/link and package gate; whole-service timing and runtime trace selection before performance |
 
 ### Outstanding issues and do-not-repeat constraints
 
-Preserve all thirteen attempts and first failures, original model/weights/order, signed24/signed64 semantics, no TEST, no golden outputs on device. Do not replay any accepted physical or native build. Keep existing 96 lifetime exchanges, ABI and protections until every replacement obligation is proved. No new physical release. Timing differences and sampled traces do not establish paired speedup, full CDC or generic reuse.
+- The user has not executed the last chat's C.6 instructions. Do not infer PASS from expected output or CI for the owner-native builds. The repaired trained replay may already exist from earlier C.5 work; inspect existing `$OUT/axi_timing_repair_review.json` first and run once only if absent. Route closure is not proof of trained numerical parity. New source CI cannot confer native/physical acceptance.
+- Accepted Track A route archive: `~/Thesis_Evidence/M08/m08_option_b_native_route_a_fnYQPlY8/original_option_b_native_route.tar.gz`, SHA256 `1460e20f5b546ec67ddbefd926c67836804a659d342bfdb2e6c14633847a5b19`, 568283 B; unique routed DCP receipt digest `31498a897480202de0dadb507080f87fa0fc88837ce5ffb5d05e75e28db60020`, 8918745 B. Actual checkpoint remains owner-local, not contained in uploaded receipt; preserve workspace for exact later export. First failed route `m08_option_b_native_route_a_I4Jqu1tH` and earlier environment failure retained. No new route A, no timing waiver or unnecessary RTL repair.
+- Existing NWB1 and input-only packages are under original `$OUT` from weight admission (directory `~/Thesis_Evidence/M08/m08_option_b_weights_XXXXXXXX`); actual suffix and `$PIXELS` path unknown here. [Weight admission](../docs/M08_6_1_AXON_MAJOR_WEIGHT_FORMAT_2026_12_15.md) and [C.4 input preparation](../docs/M08_6_3C4_NATIVE_INPUTS_2026_12_15.md) are historical provenance, not commands to regenerate. Use exact existing `$OUT/nwb1`, `$OUT/option_b_a_pilot`, and original pool SHA256 `739006f03b37c36d7aa11b6b68612338fc5249c7f48b9d854520ee7e3ea9c06e` (802816 B). If unset, locate originals and confirm identity; no new selection/training/TEST access. No golden outputs staged.
+- Preserve existing frozen twin and Option A, all thirteen guards, first failures, 96 exchanges per LIVE, one-shot ARM, retained ownership and fault semantics. No generic CDC/global drain/allocation release or speedup claim. No enabled DT, bitstream generation, programming/boot or new native TF-A binding in the pending batch. Track B Linux waits for A Linux review. Whole-service timing and distinction between hardware trace capability and runtime trace selection remain open before performance experiment. No merge without explicit direction.
 
 ### Next concrete development task
 
-[C.6 native Linux and Track B route](../docs/M08_6_3C6_NATIVE_LINUX_AND_TRACK_B_ROUTE_2026_12_15.md): exact C.5 CI17/17 and A archive85/85, source19/19, 100MHz +0.116/+0.012ns, DRC0, DSP0. Preserve accepted A route; B route pending. New exact input/disabled Linux build and isolated NBO1 TF-A wrapper source pending verification; boot binding/actual TF-A build and physical gate remain. Keep96 and thirteen guards.
+**Goal:** Finish C.6 owner-local native qualification by obtaining and reviewing the outstanding source/replay evidence, Track B 100MHz route and Track A disabled Linux archive; prioritize deployment qualification, not further speculative RTL optimization.  
+**Relevant actual sources:** [Linux builder](../scripts/m08_option_b_build_linux.py), [native staging](../scripts/m08_option_b_stage_native.py), [source tests](../tests/test_m08_option_b_linux_source.py), [AXI replay](../scripts/m08_option_b_axi_replay.py), [native route](../scripts/m08_option_b_native_route.py), [EL3 service](../firmware/tfa2025_2/m08_option_b_custom_svc.c), [isolated makefile](../firmware/tfa2025_2/custom_pkg.option_b.mk); [C.6 contract](../docs/M08_6_3C6_NATIVE_LINUX_AND_TRACK_B_ROUTE_2026_12_15.md).  
+**Implementation/verification sequence:** Recheck exact live branch/CI, collect pending owner results with commands below. If existing replay available, review its revision/identity and outputs; otherwise run once. After source/replay/CI pass, Track B route and Track A Linux may be run independently. Audit original ledgers, committed sources, actual route clock/DRC and checkpoint identity, Linux reconstructed workload/config/linked extents/Image replay/disabled DT/boot layout. Diagnose failures against existing receipts; preserve successful builds rather than repeat. No additional functional changes until actual pending evidence is understood.  
+**Acceptance / stop condition:** Source tests three PASS; original ordinal0 AXI replay `M08_OPTION_B_AXI_FRAME_REPLAY_ONLY_KEEP_96` for both geometries; B route receipt `M08_OPTION_B_NATIVE_ROUTE_REVIEW_ONLY` is not itself acceptance — require actual nonnegative setup and hold at 100 MHz, zero DRC/loop/routing errors and scoped coverage; A Linux `M08_OPTION_B_LINUX_BUILD_ONLY_PASS`, linux_built true, owner/dt/board/physical/BL31 false. Stop on refusal/failure, submit originals including failed ones, no automatic rerun. After independent review, next coherent increment can address exact export/boot/TF-A and capture/timing integration per C.6; no board now.
 
 ### Owner-local verification
 
-Use [C.6 commands](../docs/M08_6_3C6_NATIVE_LINUX_AND_TRACK_B_ROUTE_2026_12_15.md); source tests, existing trained AXI repair report if available, B route and A disabled Linux archives. No A reroute or board.
+The previous chat's instructions remain pending. Board off. First synchronize and run only the outstanding source tests; do not rerun old accepted route or regenerate input packages.
+
+```bash
+cd ~/Git/Thesis
+git status --short
+git fetch origin
+git branch --show-current
+git pull --ff-only origin agent/neuromorphic-accelerator-v1-phase3-lifetime
+git log -1 --oneline
+source ~/Git/Thesis/.venv-p08/bin/activate
+cd Neuromorphic_Accelerator/v1
+export PYTHONDONTWRITEBYTECODE=1
+python3 -m unittest discover -s tests -p 'test_m08_option_b_linux_source.py' -v
+```
+
+Expected three tests OK. If wrong branch or dirty/divergent worktree, preserve changes and stop before pull; do not force. Confirm original OUT and PIXELS before subsequent commands. If environment variables lost, find existing originals (not new outputs):
+
+```bash
+BASE="$HOME/Thesis_Evidence/M08"
+printf 'OUT=%s\nPIXELS=%s\n' "${OUT:-}" "${PIXELS:-}"
+find "$BASE" -maxdepth 1 -type d -name 'm08_option_b_weights_*' -print
+find "$HOME/Thesis_Evidence" "$HOME/Git/Thesis/Loihi_Digital_Twin/v3/artifacts" -type f -name p07_a4_pixels_raw.bin -print
+```
+
+Set OUT and PIXELS to the actual verified originals if unset. Verify `sha256sum "$PIXELS"` against above pool pin, and confirm `$OUT/nwb1` and `$OUT/option_b_a_pilot` exist. Reuse existing replay if present; otherwise run once:
+
+```bash
+if [ -f "$OUT/axi_timing_repair_review.json" ]; then
+    cat "$OUT/axi_timing_repair_review.json"
+else
+    set -o pipefail
+    python3 scripts/m08_option_b_axi_replay.py --images "$OUT/nwb1" --pixels "$PIXELS" --ordinal 0 | tee "$OUT/axi_timing_repair_review.json"
+fi
+```
+
+After focused tests/replay/exact CI pass, in existing Vivado 2025.2 environment:
+
+```bash
+which vivado
+vivado -version | head -n 4
+ROUTE_B=$(mktemp -d "$BASE/m08_option_b_native_route_b_XXXXXXXX")
+echo "$ROUTE_B"
+python3 scripts/m08_option_b_native_route.py --hidden 1000 --out "$ROUTE_B"
+cat "$ROUTE_B/receipt/result.json"
+sha256sum "$ROUTE_B/original_option_b_native_route.tar.gz"
+```
+
+Independent A Linux build uses existing accepted vendor Linux checkout/config and console archive, original packages and cross compiler:
+
+```bash
+which aarch64-linux-gnu-gcc
+aarch64-linux-gnu-gcc --version | head -n 1
+LINUX_A=$(mktemp -d "$BASE/m08_option_b_linux_a_XXXXXXXX")
+echo "$LINUX_A"
+python3 scripts/m08_option_b_build_linux.py --workload "$OUT/option_b_a_pilot" --images "$OUT/nwb1" --pixels "$PIXELS" --out "$LINUX_A"
+cat "$LINUX_A/receipt/result.json"
+sha256sum "$LINUX_A/original_option_b_linux_build.tar.gz"
+```
+
+Send source-test output, existing/new replay JSON, both original archives and results including first failure. No A reroute, no automatic rebuild, no board. These commands are copied from the verified C.6 source/record and last chat's outstanding instructions; no result is claimed from them in this handoff.
 
 ### References for resumption
 
-[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md), [closeout](../docs/M08_5_5_TRACK_B_SELECTED_TRACE_PHYSICAL_ACCEPTANCE_AND_CLOSEOUT_2026_12_15.md).
+[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [Option A closeout](../docs/M08_5_5_TRACK_B_SELECTED_TRACE_PHYSICAL_ACCEPTANCE_AND_CLOSEOUT_2026_12_15.md), [Phase 3 disposition](../docs/M08_PHASE3E_EXCHANGE_REDUCTION_DISPOSITION_2026_12_15.md), [C.5 timing repair](../docs/M08_6_3C5_TRACK_A_TIMING_REPAIR_2026_12_15.md), [C.6 native acceptance and owner commands](../docs/M08_6_3C6_NATIVE_LINUX_AND_TRACK_B_ROUTE_2026_12_15.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md), [reusable continuation prompt](../development/templates/CONTINUATION_PROMPT.md). Previous checkpoint preserved in Git history; no redundant snapshot or competing handoff.
 
 ## Accepted engineering foundations
 
