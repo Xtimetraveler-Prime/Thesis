@@ -1,7 +1,7 @@
 # Neuromorphic Accelerator v1 — research roadmap
 
 **Updated:** 2026-12-15 (America/Denver)  
-**Current gate:** M08.5.5 CLOSED; Phase 3 CLOSED (keep 96; no equivalent reduction); M08.6.1 CLOSED (offline); M08.6.2 CLOSED (offline); M08.6.3A accepted offline; M08.6.3B.1 cache study closed; M08.6.3B.2/C.1 accepted offline; M08.6.3C.2/C.3 and C.4 source CI17/17 PASS; M08.6.3C.5 Track A route accepted; M08.6.3C.6 Track B route FAIL / Track A corrected disabled Linux and exact bit/XSA export ACCEPTED; baseline boot inputs ACCEPTED; protected FSBL ACCEPTED; NBO1 native TF-A candidate.  
+**Current gate:** M08.5.5 CLOSED; Phase 3 CLOSED (keep 96; no equivalent reduction); M08.6.1 CLOSED (offline); M08.6.2 CLOSED (offline); M08.6.3A accepted offline; M08.6.3B.1 cache study closed; M08.6.3B.2/C.1 accepted offline; M08.6.3C.2/C.3 and C.4 source CI17/17 PASS; M08.6.3C.5 Track A route accepted; M08.6.3C.6 Track B route FAIL / Track A corrected disabled Linux and exact bit/XSA export ACCEPTED; baseline boot inputs ACCEPTED; protected FSBL ACCEPTED; NBO1 native TF-A candidate (first pre-build workload-name refusal corrected).  
 **Next gate:** M08.6.3C.6 Track A exact NBO1 boot binding and native TF-A integration; separate Track B timing repair; retain all 96 exchanges
 
 This is the authoritative current research plan, not a chronological lab notebook. Read the [architecture and comparison contract](docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) for terminology and design decisions and the [development history and handoff index](history_and_handoff/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md) for implementation details, original evidence, troubleshooting and resumption instructions. Dated records are historical unless the current roadmap explicitly identifies them as active.
@@ -102,7 +102,7 @@ M08.5 and combined M08.6–7 remain the two broad parent acceptance gates. Sub-m
 
 Test4 and all nine accepted full1024 Track A originals must not be repeated. Native application route and physical MNIST established for reviewed configurations including trace-off and packed-live; packed device-reported traffic reduction physically confirmed. Externally instrumented DDR traffic, substantial/repeatable latency speedup, component timing attribution, global drain and general safe warm reuse not established. Accepted controls are not the final optimized implementation.
 
-**Next development action:** [Track A protected FSBL acceptance and native NBO1 TF-A](docs/M08_6_3C6_TRACK_A_PROTECTED_FSBL_ACCEPTANCE_AND_TFA_2026_12_15.md); verify source and trained replay, build native BL31 and offline inventory, then review before physical release; preserve failed B route, all 96 exchanges and thirteen guards.
+**Next development action:** [Track A TF-A workload-name correction](docs/M08_6_3C6_TRACK_A_TFA_WORKLOAD_NAME_FIX_2026_12_15.md); verify actual accepted original and focused tests/exact CI, then fresh native BL31 attempt; preserve first failure, all 96 exchanges and thirteen guards; no physical release.
 
 ## 6. Documentation and working method
 

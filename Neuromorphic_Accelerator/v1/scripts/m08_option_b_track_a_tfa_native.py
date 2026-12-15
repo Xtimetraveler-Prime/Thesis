@@ -131,6 +131,20 @@ def tfa_overlay(header,binding,digest,upstream):
     return files,dict(binding=binding,binding_sha256=digest,custom_pkg_path=PKG,physical_authorized=False)
 
 
+BASELINE_PAYLOADS = ("linux_Image_padded.bin", "application_console_disabled.dtb",
+    "initramfs.cpio", "bl33.bin", "bl33.elf", "boot_layout.json", "workload.json",
+    "m08_option_b_workload.h", "baseline_fsbl.elf", "baseline_config.words")
+
+
+def verify_baseline_payloads(protected, baseline):
+    """Require exact Option B payload names and bytes in both original receipts."""
+    for name in BASELINE_PAYLOADS:
+        if name not in protected or name not in baseline:
+            raise ValueError("missing Option B baseline payload: " + name)
+        if protected[name] != baseline[name]:
+            raise ValueError("baseline payload drift " + name)
+
+
 def accepted(raw,rev):
     d = q.records(q.exact(raw, ORIGINAL_SHA, "accepted Option B protected FSBL original", 20762911))
     if len(d)!=122 or d["owner_revision.txt"].decode().strip() != ORIGINAL_REV:
@@ -148,10 +162,7 @@ def accepted(raw,rev):
             any(r.get(k) is not False for k in ("physical_release","board_access","boot_authorized","arm_authorized","pmu_rebuilt","bl31_built","physical_authorized","binding_created","owner_enabled","dt_enabled"))):
         raise ValueError("protected result scope")
     base, _, words = fs.recover(d["accepted_original_boot_inputs.tar.gz"],rev)
-    for n in ("linux_Image_padded.bin","application_console_disabled.dtb","initramfs.cpio","bl33.bin","bl33.elf","boot_layout.json","workload.json","m08_application_workload.h",
-              "baseline_fsbl.elf","baseline_config.words"):
-        if d[n] != base[n]:
-            raise ValueError("baseline payload drift "+n)
+    verify_baseline_payloads(d,base)
     for n,v in fs.patch_sources(base).items():
         if d["before/"+n] != base[fs.PREFIX+n] or d["effective/"+n] != v:
             raise ValueError("protected FSBL patch replay "+n)

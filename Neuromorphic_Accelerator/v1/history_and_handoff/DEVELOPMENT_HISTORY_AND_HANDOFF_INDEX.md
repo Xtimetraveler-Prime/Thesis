@@ -10,7 +10,7 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 **Session mode:** Development / native Option B TF-A candidate, PC-only; no board or merge.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`.  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`, [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96), verified open/draft/unmerged against main; preserve #93–95.  
-**Inspected parent:** `ba12d11e01cb13aab8f41d245b1484a5b13469c7`; protected FSBL accepted; NBO1 binding/native TF-A candidate added. Verify current HEAD and exact CI.  
+**Inspected parent:** `61a96efa1ebe7c705d9816644a69f5ba9b3f732b`; first TF-A attempt stopped at stale Option A workload key before native build; corrected source and regression added. Verify current HEAD and CI.  
 **Last accepted native route:** `2d46b83855b5101de9eca6d66324ca6ef760a8f3` (Option B Track A C.5).  
 **Last accepted physical:** `a4f4007ef0ab42366c14611738f5424bc54b4b09` (Option A final selected trace).  
 **Current milestone:** M08.6.3C.6 ACTIVE — Track A disabled Linux and exact bit/XSA export ACCEPTED; baseline boot inputs ACCEPTED; protected FSBL ACCEPTED; NBO1 TF-A candidate; Track B timing FAIL. M08.5.5 and Phase 3 CLOSED (keep 96), M08.6.1/6.2 closed offline, prior 6.3 scoped results retained.  
@@ -18,7 +18,7 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 ### Objective and completed work
 
-[Protected FSBL acceptance and TF-A candidate](../docs/M08_6_3C6_TRACK_A_PROTECTED_FSBL_ACCEPTANCE_AND_TFA_2026_12_15.md): original 122/122 ledger, actual changed ELF and linked config equal to prior PMU, fixed handoff symbol, original payloads identical. New exact NBO1 boot binding, offline enabled-owner DT, 96-check host regression and isolated native TF-A build/inventory runner. No physical permission.
+[Protected FSBL acceptance and TF-A candidate](../docs/M08_6_3C6_TRACK_A_PROTECTED_FSBL_ACCEPTANCE_AND_TFA_2026_12_15.md): original 122/122 ledger, actual changed ELF and linked config equal to prior PMU, fixed handoff symbol, original payloads identical. New exact NBO1 boot binding, offline enabled-owner DT, 96-check host regression and isolated native TF-A build/inventory runner. No physical permission. [First native TF-A refusal and workload-name correction](../docs/M08_6_3C6_TRACK_A_TFA_WORKLOAD_NAME_FIX_2026_12_15.md): exact Option B header restored; all ten original payloads independently compared.
 
 ### Verification and acceptance
 
@@ -33,7 +33,7 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 | Track A export | Original 42/42 ledger, exact bit/XSA and HWH/PS init; reopened route +0.116/+0.012ns | ACCEPTED offline; no repeat |
 | Baseline boot inputs | Original 123/123 ledger, linked FSBL config exact to prior PMU; disabled DT | ACCEPTED offline; no repeat |
 | Protected FSBL | Actual protected ELF/config/handoff and original payloads verified | ACCEPTED offline; no repeat |
-| Native NBO1 TF-A | Source candidate and tests | New exact CI and owner native BL31 build pending |
+| Native NBO1 TF-A | Source candidate and tests | First owner attempt failed pre-build on stale header name; corrected gate; new CI and fresh retry pending |
 | Option B physical/TF-A | No native bound service or physical result | NBO1 TF-A binding, capture oracle/timing and release review |
 
 ### Outstanding issues and do-not-repeat constraints
@@ -63,12 +63,19 @@ export PYTHONDONTWRITEBYTECODE=1
 python3 -m unittest discover -s tests -p 'test_m08_option_b_track_a_tfa_native.py' -v
 ```
 
-After targeted tests, exact CI and trained replay pass, use original native TF-A vendor checkout, cross toolchain and originals:
+After targeted tests (now five), exact CI and trained replay pass, preflight the actual protected original before creating a fresh native directory. Preserve `m08_option_b_track_a_tfa_native_KsjT4bIf` unchanged. Use original native TF-A vendor checkout, cross toolchain and originals:
 
 ```bash
 BASE="$HOME/Thesis_Evidence/M08"
 PROTECTED="$BASE/m08_option_b_track_a_protected_fsbl_1Tmn59oQ/original_option_b_track_a_protected_fsbl.tar.gz"
 sha256sum "$PROTECTED"
+PYTHONPATH=scripts python3 - "$PROTECTED" <<'PY'
+from pathlib import Path
+import sys
+import m08_option_b_track_a_tfa_native as n
+n.accepted(Path(sys.argv[1]).read_bytes(),n.q.current_revision())
+print("M08_OPTION_B_PROTECTED_ORIGINAL_PREFLIGHT_PASS")
+PY
 which aarch64-linux-gnu-gcc aarch64-linux-gnu-readelf aarch64-linux-gnu-objdump fdtput
 TFA_A=$(mktemp -d "$BASE/m08_option_b_track_a_tfa_native_XXXXXXXX")
 python3 scripts/m08_option_b_track_a_tfa_native.py --protected "$PROTECTED" --out "$TFA_A"

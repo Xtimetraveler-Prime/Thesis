@@ -16,6 +16,29 @@ class NativeTfaTests(unittest.TestCase):
     def fixture(self):
         return {k:k.encode() for k in n.PAYLOADS},dict(bitstream="11"*32,pmu="22"*32,fsbl="33"*32),"44"*32
 
+    def test_option_b_baseline_payload_identity(self):
+        # Independent exact key list from the protected-FSBL receipt contract.
+        names=("linux_Image_padded.bin","application_console_disabled.dtb",
+               "initramfs.cpio","bl33.bin","bl33.elf","boot_layout.json","workload.json",
+               "m08_option_b_workload.h","baseline_fsbl.elf","baseline_config.words")
+        baseline={name:name.encode() for name in names}
+        protected=dict(baseline)
+        n.verify_baseline_payloads(protected,baseline)
+        # A legacy Option A alias must not substitute for the Option B header.
+        for side in (0,1):
+            pair=[dict(protected),dict(baseline)]
+            pair[side]["m08_application_workload.h"]=pair[side].pop("m08_option_b_workload.h")
+            with self.assertRaisesRegex(ValueError,"missing Option B baseline payload: m08_option_b_workload.h"):
+                n.verify_baseline_payloads(*pair)
+        for name in names:
+            for side in (0,1):
+                pair=[dict(protected),dict(baseline)]
+                del pair[side][name]
+                with self.subTest(name=name,side=side), self.assertRaisesRegex(ValueError,"missing Option B baseline payload:"):
+                    n.verify_baseline_payloads(*pair)
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError,"baseline payload drift"):
+                n.verify_baseline_payloads(dict(protected,**{name:b"changed"}),baseline)
+
     def test_wrong_original(self):
         with patch.object(n.q,"records") as records:
             with self.assertRaises(ValueError):n.accepted(b"wrong",n.ORIGINAL_REV)
