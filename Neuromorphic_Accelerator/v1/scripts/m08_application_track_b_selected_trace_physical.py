@@ -30,6 +30,8 @@ ORIGINAL_RUNNER_SHA="9802dc074eca0dfb629e4ee50cf0347f6aaaefa0474afafd88006445deb
 DT_SHA=pack.native.DT_SHA
 NATIVE_SHA="743fd3f7695d3699fa81f76fe3dfcf970c62b340942860ccb33ecc7dc868e14d"
 NATIVE_BYTES=157718088
+# The archived writer's receipt key, not the public archive basename.
+NATIVE_MEMBER="accepted_original_track_b_selected_trace_tfa_native.tar.gz"
 ELF_SHA="e6d036c3094fd1b82afcfe11921dcd56083e9932a7473977eaac17fc13c0008c"
 INVENTORY_SHA="14e01258d7455789638274466cbaf10a58cadfb24054655ff762a5e4099e7e62"
 ATTEMPT="m08_application_track_b_selected_trace_attempt_"+PACK_SHA+".json"
@@ -47,6 +49,12 @@ recovery_quiet_preflight=previous.recovery_quiet_preflight
 INPUTS=tuple(dict.fromkeys((*pack.INPUTS,*population.INPUTS,*trace1.INPUTS,SELF,TEST,REVIEW,physical.SELF,previous.SELF)))
 
 
+def embedded_native(d):
+    if NATIVE_MEMBER not in d:
+        raise ValueError("selected pack missing receipt member "+NATIVE_MEMBER)
+    return q.exact(d[NATIVE_MEMBER],NATIVE_SHA,"exact selected native original",NATIVE_BYTES)
+
+
 def validate(base,raw,rev):
     d=q.records(q.exact(raw,PACK_SHA,"exact selected trace offline pack",PACK_BYTES))
     if len(d)!=172 or d["owner_revision.txt"].decode().strip()!=PACK_REV:
@@ -59,7 +67,7 @@ def validate(base,raw,rev):
                xsdb_path=XSDB_PATH,runner_sha256=RUNNER_SHA,manifest_sha256=MANIFEST_SHA):
         raise ValueError("selected pack result scope")
     trace1.verify_smoke_log(d["xsdb_smoke.log"])
-    nr=q.exact(d["accepted_"+pack.native.ARCHIVE],NATIVE_SHA,"exact selected native original",NATIVE_BYTES)
+    nr=embedded_native(d)
     with tempfile.TemporaryDirectory() as tmp:
         nd,values,inv,protected=pack.native_records(nr,NATIVE_SHA,Path(tmp),PACK_REV)
     pack.prior.source_identity(nd,pack.native.INPUTS,PACK_REV,rev)

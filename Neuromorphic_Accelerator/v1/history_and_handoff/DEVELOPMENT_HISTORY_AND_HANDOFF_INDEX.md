@@ -7,17 +7,17 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-15, America/Denver.  
-**Session mode:** Development — selected ordinal1023 BL31/pack independently accepted; distinct final physical gate implemented, exact-head CI and owner offline/physical result pending. No board operation by assistant.  
+**Session mode:** Development — selected ordinal1023 BL31/pack independently accepted; distinct final physical gate receipt-key refusal corrected, exact-head CI and owner offline/physical result pending. No board operation by assistant.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`.  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, [PR #95](https://github.com/Xtimetraveler-Prime/Thesis/pull/95), open/draft/unmerged; base `agent/neuromorphic-accelerator-v1-m08-d3d3a-page-ownership`; preserve stacked #93/#94.  
-**Inspected parent HEAD:** `010a1d12cb1d5e719a9a303f60ce7b02d82e1b40` (successful owner selected BL31/pack revision, 18/18 CI PASS). Resulting final physical gate revision requires fresh CI; verify live HEAD.  
+**Inspected parent HEAD:** `0ed6eb280f61d496c1566f60d81a16dcbf7f2ab9` (initial selected physical gate; owner offline lookup refused before board/guard). Corrected reader revision requires fresh CI; verify live HEAD. Accepted BL31/pack revision remains 010a1d12cb1d5e719a9a303f60ce7b02d82e1b40 (18/18 CI PASS).  
 **Last accepted physical owner revision:** `f3e89cab1d0cd2c1824f92967bfc2b6cae7357d2`. Owner's actual worktree and persistent disk guards not accessible here; preserve local changes.  
 **Current milestone:** M08.5.5 ACTIVE — full1024 Option A Track B baseline and descriptive twin comparison ACCEPTED. Only separate selected trace ordinal 1023 and closeout remain. M08.5.4 CLOSED.  
 **Next milestone:** Phase 3 lifetime/control-path study after closeout, then M08.6 Option B; M08.7 formal comparison remains later. Follow the [owner-approved sequence](../docs/M08_SCALED_TRACK_B_AND_PHASE3_SEQUENCE_2026_12_14.md).
 
 ### Objective and completed work
 
-[Selected trace native package acceptance and exact cold gate](../docs/M08_5_5_TRACK_B_SELECTED_TRACE_PHYSICAL_GATE_2026_12_15.md): actual 219/219 native and 172/172 pack ledgers, 10585 linked instruction words exact, 96 lifetime fault positions PASS, only header and two loader hash lines changed from accepted aligned trace-one. Exact owner CI 18/18. New distinct physical launcher and reviewer with six source tests, all twelve consumed guards, exact host-only recurrence and one cold attempt. No native rebuild or hardware result yet.
+[Selected trace native package acceptance and exact cold gate](../docs/M08_5_5_TRACK_B_SELECTED_TRACE_PHYSICAL_GATE_2026_12_15.md): actual 219/219 native and 172/172 pack ledgers, 10585 linked instruction words exact, 96 lifetime fault positions PASS, only header and two loader hash lines changed from accepted aligned trace-one. Exact owner CI 18/18. New distinct physical launcher and reviewer with seven source tests including receipt-key regression, all twelve consumed guards, exact host-only recurrence and one cold attempt. No native rebuild or hardware result yet.
 
 Establish a physically measured baseline on the frozen 784→1000→10 Track B model (1010 neurons, eight PL lanes, 26 ticks, PS-assisted synaptic accumulation/routing). The [full1024 physical acceptance and comparison](../docs/M08_5_5_TRACK_B_FULL1024_PHYSICAL_ACCEPTANCE_AND_COMPARISON_2026_12_15.md) is the canonical result and evidence inventory: independently inspected actual original, 194/194 ledger, all 10240 counts and 1024 predictions match original scalar oracle, six DDR readbacks exact, 27648 commands, 2729705472 accounted bytes, no deadline violation or RCU/lockup warnings. First 1023 ordinary frames: median 349.651837 ms, nearest-rank P95 358.015701 ms; all-image service-window throughput 2.867879 images/s. Frozen V2 authenticate-once twin median 7225.137459 ms gives descriptive 20.66× median ratio, not a paired/repeated or PL-only speedup. Timing/tracing/protection differ. Raw twin timing is owner-local and not necessary for this scoped closeout; no new twin run. Original scalar oracle was reopened from the physical archive; no official TEST access.
 
@@ -46,12 +46,12 @@ Earlier [trace-one pilot](../docs/M08_5_5_TRACK_B_TRACE1_PHYSICAL_ACCEPTANCE_202
 
 **Goal:** finish the sole remaining M08.5.5 experiment: selected ordinal1023 complete physical trace from independently accepted exact native pack.
 **Relevant actual sources:** [selected launcher](../scripts/m08_application_track_b_selected_trace_physical.py), [selected reviewer](../scripts/m08_application_track_b_selected_trace_uart_review.py), [acceptance and commands](../docs/M08_5_5_TRACK_B_SELECTED_TRACE_PHYSICAL_GATE_2026_12_15.md).
-**Implementation/verification sequence:** exact-head CI, six focused local tests and board-off --verify-only checking all twelve persistent guards. Only then one supervised cold JTAG run with explicit CLI approval; preserve thirteenth guard and original. Independent review all trace fields/readouts/traffic and session bounds.
+**Implementation/verification sequence:** exact-head CI, seven focused local tests and board-off --verify-only checking all twelve persistent guards. Only then one supervised cold JTAG run with explicit CLI approval; preserve thirteenth guard and original. Independent review all trace fields/readouts/traffic and session bounds.
 **Acceptance / stop condition:** exact 315204 B, 26260 rows/78780 fields, ten counts/prediction exact, no deadline or terminal/RCU faults. No repeat accepted runs; no warm retry. M08.5.5 closeout then owner-requested main integration review of stacked ancestry, and Phase 3 source study before Option B. No merge yet.
 
 ### Owner-local verification
 
-Development: follow [selected exact physical gate commands](../docs/M08_5_5_TRACK_B_SELECTED_TRACE_PHYSICAL_GATE_2026_12_15.md). Board off for six local tests and exact offline package/guard verification; require exact CI before one supervised cold session. Use existing accepted pack, no rebuild. Submit original physical archive; preserve first failure and power off.
+Development: follow [selected exact physical gate commands](../docs/M08_5_5_TRACK_B_SELECTED_TRACE_PHYSICAL_GATE_2026_12_15.md). Board off for seven local tests and exact offline package/guard verification; require exact CI before one supervised cold session. Use existing accepted pack, no rebuild. Submit original physical archive; preserve first failure and power off.
 
 Existing originals required for resumption (do not regenerate):
 - Full1024 physical archive: `~/Thesis_Evidence/M08/m08_track_b_full1024_physical_Tmmn1DjD/original_application_track_b_full1024_physical.tar.gz`, SHA256 `9920a49cbef4b800188d41fe15d309fda8452d74bd979d7565709b489726c3ba`. Contains original scalar oracle, full workload through nested originals, accepted pack and eleven prior guards.

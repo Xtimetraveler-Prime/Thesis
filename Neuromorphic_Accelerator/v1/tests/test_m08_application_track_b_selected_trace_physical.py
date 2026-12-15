@@ -90,6 +90,25 @@ class SelectedPhysicalTests(unittest.TestCase):
             d["payloads/linux.dtb"]=dt+b"\0\1"
             with self.assertRaises(ValueError):p.transport(d,{"payloads":rows})
 
+    def test_embedded_native_receipt_key_and_identity(self):
+        # Actual historical pack writer uses this member, NOT "accepted_"
+        # concatenated with the native archive basename. Exercise a sealed
+        # ledger roundtrip rather than a fabricated q.records return value.
+        raw=b"native fixture"
+        with tempfile.TemporaryDirectory() as tmp:
+            out=Path(tmp)
+            (out/"receipt").mkdir()
+            p.q.write(out/"receipt","accepted_original_track_b_selected_trace_tfa_native.tar.gz",raw)
+            p.q.seal(out,"fixture.tar.gz")
+            d=p.q.records((out/"fixture.tar.gz").read_bytes())
+            with patch.multiple(p,NATIVE_SHA=p.q.sha(raw),NATIVE_BYTES=len(raw)):
+                self.assertEqual(p.embedded_native(d),raw)
+                for bad in ({}, {"accepted_"+p.pack.native.ARCHIVE:raw},
+                            {p.NATIVE_MEMBER:raw+b"x"}, {p.NATIVE_MEMBER:b"x"*len(raw)}):
+                    with self.assertRaises(ValueError):p.embedded_native(bad)
+            with patch.multiple(p,NATIVE_SHA=p.q.sha(raw),NATIVE_BYTES=len(raw)+1):
+                with self.assertRaises(ValueError):p.embedded_native(d)
+
     def test_exact_pack_refusal_and_timer(self):
         with patch.object(p.q,"records") as records:
             with self.assertRaises(ValueError):p.validate(Path("."),b"bad","rev")
