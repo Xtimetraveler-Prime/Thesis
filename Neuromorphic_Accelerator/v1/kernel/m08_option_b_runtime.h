@@ -117,9 +117,10 @@ static inline int nb_run(struct nb_session *s,const na_u8 *pixels,unsigned bytes
                          struct nb_result *out,struct nb_observation *trace,unsigned trace_rows)
 {
     unsigned t,w,i,best=0,mode=trace!=0;
-    na_u32 frame,reads,transferred,value,counts[10];
-    if(!s||!s->started||s->failed||!out)return -1;
+    na_u32 frame,reads,transferred,counts[10];
+    if(!out)return -1;
     memset(out,0,sizeof(*out));
+    if(!s||!s->started||s->failed)return -1;
     if(s->busy||!pixels||bytes!=784||s->frame==0xffffffffU||
        (mode?(!s->trace_cap||trace_rows!=26*(s->hidden+10)):trace_rows!=0))
         return nb_fail(s);

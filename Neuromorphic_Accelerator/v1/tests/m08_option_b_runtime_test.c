@@ -119,7 +119,8 @@ int main(void)
         if(i==3)f.lost=f.calls+30;
         assert(nb_run(&f.s,f.pixels,784,&r,observations,26*42)==-1&&!r.valid&&f.quarantines==1);
         for(n=0;n<26*42;n++)assert(!observations[n].count&&!observations[n].received);
-        n=f.calls;assert(nb_run(&f.s,f.pixels,784,&r,NULL,0)==-1&&f.calls==n&&f.quarantines==1);
+        n=f.calls;r.valid=1;
+        assert(nb_run(&f.s,f.pixels,784,&r,NULL,0)==-1&&!r.valid&&f.calls==n&&f.quarantines==1);
         neg++;
     }
     printf("M08_OPTION_B_HOST_RUNTIME_PASS geometries=%u negatives=%u\n",pos,neg);return 0;
