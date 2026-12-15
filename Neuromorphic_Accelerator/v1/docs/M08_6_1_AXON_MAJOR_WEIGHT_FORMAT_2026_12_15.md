@@ -38,3 +38,7 @@ Exact Phase 3E revision `721f43e0dc39fd0fe346684d3e0bdee087131d3c` now 17/17 app
 ## Literature and source provenance
 
 See the [NWB1 literature and implementation-source supplement](../../../LitReview.md#h1-nwb1--axon-major-weight-storage-exact-precision-and-memory-layout) in the root review. NWB1 is a project-local format derived from the frozen workload and existing dense/CSR model; Rhodes et al. (sPyNNaker) and Han et al. (EIE) were reviewed retrospectively as related prior art, not copied or documented as initial design inputs. The supplement also records the SHA-256 standard and previously used platform/firmware sources.
+
+## Owner admission update
+
+See [M08.6.1B memory and reader](M08_6_1B_MEMORY_AND_WEIGHT_READER_2026_12_15.md) for actual owner report, independently reproduced Track B image hashes, exact functional CI acceptance, and next memory budget. No deployment.

@@ -1,7 +1,7 @@
 # Neuromorphic Accelerator v1 — research roadmap
 
 **Updated:** 2026-12-15 (America/Denver)  
-**Current gate:** M08.5.5 CLOSED; Phase 3 CLOSED (keep 96; no equivalent reduction); M08.6.1A offline weight representation active.  
+**Current gate:** M08.5.5 CLOSED; Phase 3 CLOSED (keep 96; no equivalent reduction); M08.6.1B offline memory and weight-reader study active.  
 **Next gate:** M08.6.1 exact frozen synaptic image admission and memory hierarchy; retain all 96 exchanges
 
 This is the authoritative current research plan, not a chronological lab notebook. Read the [architecture and comparison contract](docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) for terminology and design decisions and the [development history and handoff index](history_and_handoff/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md) for implementation details, original evidence, troubleshooting and resumption instructions. Dated records are historical unless the current roadmap explicitly identifies them as active.
@@ -70,7 +70,7 @@ The protected DDR-backed signed16 Test4 is accepted. The remaining M08.5 work ex
 
 | Sub-milestone | Deliverable / acceptance | Status |
 | --- | --- | --- |
-| M08.6.1 | Compact, versioned axon-indexed weights/CSR or equivalent; derive safe numeric widths, residency and DDR bounds | ACTIVE — [NWB1 format and trained weight admission](docs/M08_6_1_AXON_MAJOR_WEIGHT_FORMAT_2026_12_15.md); source tests and owner replay pending |
+| M08.6.1 | Compact, versioned axon-indexed weights/CSR or equivalent; derive safe numeric widths, residency and DDR bounds | ACTIVE — [NWB1 format and trained weight admission](docs/M08_6_1_AXON_MAJOR_WEIGHT_FORMAT_2026_12_15.md); 6/6 source tests and owner report PASS; [relative memory and reader](docs/M08_6_1B_MEMORY_AND_WEIGHT_READER_2026_12_15.md) implemented, pending RTL/CI |
 | M08.6.2 | Parallel/pipelined PL event ingestion and weighted accumulation, exactly matched to frozen numerical reference | Planned |
 | M08.6.3 | Integrated autonomous scheduling, tick barriers, routing, caching and legal sparse-update skipping; preserve both options, general/specialized paths and fault protection | Planned |
 | M08.6.4 | Physical Option B Track A and Track B, complete frame and application population parity | Planned |
@@ -102,7 +102,7 @@ M08.5 and combined M08.6–7 remain the two broad parent acceptance gates. Sub-m
 
 Test4 and all nine accepted full1024 Track A originals must not be repeated. Native application route and physical MNIST established for reviewed configurations including trace-off and packed-live; packed device-reported traffic reduction physically confirmed. Externally instrumented DDR traffic, substantial/repeatable latency speedup, component timing attribution, global drain and general safe warm reuse not established. Accepted controls are not the final optimized implementation.
 
-**Next development action:** [M08.6.1A weight representation](docs/M08_6_1_AXON_MAJOR_WEIGHT_FORMAT_2026_12_15.md); Phase 3 study CLOSED with 96 retained and final 17/17 CI PASS, no Phase 3F deployment. Admit exact frozen Track A/B weight images, then memory budget and M08.6.2 PL accumulation. Preserve all thirteen guards, frozen twin and sealed TEST. No native or physical authorization.
+**Next development action:** [M08.6.1A weight representation](docs/M08_6_1_AXON_MAJOR_WEIGHT_FORMAT_2026_12_15.md); Phase 3 study CLOSED with 96 retained and final 17/17 CI PASS, no Phase 3F deployment. Owner NWB1 report accepted, Track B image hashes independently exact. Verify M08.6.1B relative memory and real reader, then M08.6.2 PL accumulation. Preserve all thirteen guards, frozen twin and sealed TEST. No native or physical authorization.
 
 ## 6. Documentation and working method
 
