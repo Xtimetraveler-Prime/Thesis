@@ -7,12 +7,12 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-15, America/Denver.  
-**Session mode:** Phase 3A source-only development, Option A integrated into main; new source CI/local verification pending.  
+**Session mode:** Phase 3B source-only development; Phase 3A PR CI PASS and owner partial report consistent; new exact PMU source replay and IRQ order audit implemented, pending CI and original.  
 **Repository / project:** Xtimetraveler-Prime/Thesis, Neuromorphic_Accelerator/v1.  
-**Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`, new Phase 3 branch from integrated main `6a568bfe7adb4cc32829824b617c34daa059979a`; verify live branch and new draft PR. Historical stacked PRs #93–95 retain original base branches and refs; their commits are now included in main via fast-forward.  
+**Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`, new Phase 3 branch from integrated main `6a568bfe7adb4cc32829824b617c34daa059979a`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96), open/draft against main; verify live head. Historical stacked PRs #93–95 retain original base branches and refs; their commits are now included in main via fast-forward.  
 **Inspected functional HEAD / last physical owner revision:** `a4f4007ef0ab42366c14611738f5424bc54b4b09`, 18/18 CI PASS.  
 **Current milestone:** M08.5.5 CLOSED; Option A Track A/B accepted.  
-**Next milestone:** Phase 3A ACTIVE, then M08.6 Option B.
+**Next milestone:** Phase 3B ACTIVE, then M08.6 Option B.
 
 ### Objective and completed work
 
@@ -30,11 +30,11 @@ Preserve all thirteen attempts and first failures, original model/weights/order,
 
 ### Next concrete development task
 
-[Phase 3A source study](../docs/M08_PHASE3_ORDERED_LIFETIME_CUT_STUDY_2026_12_15.md) implements source-pinned 91-row writer/reset/visibility inventory and conditional ordered fault-cut model with six focused tests. Exact CI/local tests pending. Next: review actual retained vendor source capture and external writer/reset paths; identify which local/remote producers can make an ordered retained invalidation observable. Conditional modeled cuts are not physical authority; no observations removed. Then separate interlock candidate and Option B.
+[Phase 3B source and IRQ audit](../docs/M08_PHASE3B_PMU_SOURCE_AND_IRQ_ORDER_AUDIT_2026_12_15.md): Phase 3A six focused tests PASS in PR CI, owner partial report consistent. Exact existing Phase 2C IRQ native original contains full vendor source capture; reconstruct all three 155-file PMU inventories and index actual sources with mixed IRQ table order. Five new tests and actual original replay pending. No recapture or rebuild. Next independently review original plus report, identify writer/reset/clear paths and unresolved external producers. Keep 96 exchanges; no deployment.
 
 ### Owner-local verification
 
-Use [Phase 3A commands](../docs/M08_PHASE3_ORDERED_LIFETIME_CUT_STUDY_2026_12_15.md). Verify six source-only tests and report; no board work. Preserve local changes and all thirteen guards.
+Use [Phase 3B commands](../docs/M08_PHASE3B_PMU_SOURCE_AND_IRQ_ORDER_AUDIT_2026_12_15.md). Eleven combined tests and read-only existing original replay; upload exact original and report, no board or native operation. Preserve all thirteen guards.
 
 ### References for resumption
 
