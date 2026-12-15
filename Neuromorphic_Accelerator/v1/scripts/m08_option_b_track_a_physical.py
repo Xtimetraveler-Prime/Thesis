@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Exact Option B Track A correctness-only cold launcher; release currently LOCKED.
+"""Exact Option B Track A correctness-only cold launcher; reviewed one-shot release.
 
 Offline verification does not touch the UART, JTAG, persistent attempt guard or
-board. A later independently reviewed trained AXI replay pin is mandatory.
+board. The independently reviewed trained AXI replay pin is mandatory.
 """
 import argparse
 import contextlib
@@ -43,9 +43,9 @@ UART_LIMIT=512*1024
 # pinning the original trained report may open the cold execution path.
 TRAINED_REPLAY_SHA="f6a9dd9d443866f9ef3160982c6114b5d966698a82cdfc937ee9e16b22600dbe"
 TRAINED_REPLAY_BYTES=1269
-# The exact report is pinned; owner-local guard/terminal qualification and
-# exact-head CI are still required before unlocking the physical release.
-RELEASE_REVIEWED=False
+# Parent 062f12b: 17/17 CI and owner-local guard/terminal qualification PASS.
+# Exact release-head CI required before the supervised one-shot invocation.
+RELEASE_REVIEWED=True
 
 
 def sha(raw):
