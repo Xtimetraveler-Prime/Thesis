@@ -92,7 +92,7 @@ class PackTests(unittest.TestCase):
             if a is not None:old[n]["address"]=a
         old["bl31_load1.bin"]["address"]=0xe000
         values={v:b"new "+v.encode() for v in p.NAMES.values()}
-        values["nbo1_application.bit"]=b"new bit"
+        values["nbo1_option_b.bit"]=b"new bit"
         rows="\n".join("%s %d %s"%(n,r["bytes"],r["sha256"]) for n,r in old.items())
         addresses="\n".join("%s 0x%08x"%(n,r["address"]) for n,r in old.items() if "address" in r)
         template=("# M08.5 distinct Test4 full inference candidate, XSDB 2025.2.\n"
@@ -104,6 +104,9 @@ class PackTests(unittest.TestCase):
         with patch.object(p,"DDR_BYTES",total):
             out,manifest=p.derive(template.encode(),old,values)
             self.assertEqual(len(manifest),8)
+            self.assertIn(("m085_check_file $bit %d %s"%(len(values["nbo1_option_b.bit"]),p.q.sha(values["nbo1_option_b.bit"]))).encode(),out)
+            self.assertEqual({r["name"]:r["sha256"] for r in manifest},
+                             {name:p.q.sha(values[key]) for name,key in p.NAMES.items()})
             self.assertIn(b"bl31_load1.bin 0x0000f000",out)
             self.assertIn(b"    nbo1_wait $uart\n",out)
             self.assertNotIn(p.q.BIT_SHA.encode(),out)

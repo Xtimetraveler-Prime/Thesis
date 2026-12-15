@@ -10,7 +10,7 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 **Session mode:** Development / native TF-A accepted; offline capture oracle, PC-only; no board or merge.  
 **Repository / project:** `Xtimetraveler-Prime/Thesis`, `Neuromorphic_Accelerator/v1/`.  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`, [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96), verified open/draft/unmerged against main; preserve #93–95.  
-**Inspected parent:** `9a0020f9c24f0b4747d6968c681f89881c135997`; actual capture review ACCEPTED offline; NBO1 loader candidate added; verify current HEAD and CI.  
+**Inspected parent:** `a012f9e05698cf75893f6e6375b902ead830cd2e`; owner focused test reported 3 PASS / 1 ERROR from stale synthetic bitstream key; corrected test fixture only, native loader unchanged. Verify current HEAD and CI.  
 **Last accepted native route:** `2d46b83855b5101de9eca6d66324ca6ef760a8f3` (Option B Track A C.5).  
 **Last accepted physical:** `a4f4007ef0ab42366c14611738f5424bc54b4b09` (Option A final selected trace).  
 **Current milestone:** M08.6.3C.6 ACTIVE — Track A disabled Linux and exact bit/XSA export ACCEPTED; baseline boot inputs ACCEPTED; protected FSBL ACCEPTED; NBO1 TF-A ACCEPTED offline; capture oracle ACCEPTED offline; loader qualification active; Track B timing FAIL. M08.5.5 and Phase 3 CLOSED (keep 96), M08.6.1/6.2 closed offline, prior 6.3 scoped results retained.  
@@ -18,7 +18,7 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 ### Objective and completed work
 
-[Capture acceptance and offline loader](../docs/M08_6_3C6_TRACK_A_CAPTURE_ACCEPTANCE_AND_LOADER_2026_12_15.md): 122/122 ledger, independent exact 26276-byte oracle, prediction1, 6552 fields. New offline loader candidate derived from historical exact Test4 transport, word-aligned DT transfer, structural UART gate; no physical release.
+[Capture acceptance and offline loader](../docs/M08_6_3C6_TRACK_A_CAPTURE_ACCEPTANCE_AND_LOADER_2026_12_15.md): 122/122 ledger, independent exact 26276-byte oracle, prediction1, 6552 fields. New offline loader candidate derived from historical exact Test4 transport, word-aligned DT transfer, structural UART gate; no physical release. [Fixture naming correction](../docs/M08_6_3C6_TRACK_A_LOADER_TEST_FIX_2026_12_15.md): only the synthetic transformation fixture changed; production loader and accepted archives unchanged.
 
 ### Verification and acceptance
 
@@ -35,7 +35,7 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 | Protected FSBL | Actual protected ELF/config/handoff and original payloads verified | ACCEPTED offline; no repeat |
 | Native NBO1 TF-A | Actual native build PASS, exact binding/inventory | ACCEPTED offline; no repeat |
 | Capture oracle | Actual 122/122 receipt and independent byte-exact 6552-field oracle | ACCEPTED offline; no repeat |
-| Offline NBO1 loader | New source/tests, exact historical loader derived only owner-local | CI and offline original pending |
+| Offline NBO1 loader | Owner 3/4 tests passed; transformation fixture had stale bitstream key, corrected | Re-run focused tests, exact CI and offline original pending |
 | Option B physical | No physical result or loader qualification | Offline oracle, trained replay, loader/release review; separate full-service timing instrumentation |
 
 ### Outstanding issues and do-not-repeat constraints
