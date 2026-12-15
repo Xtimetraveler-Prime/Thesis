@@ -1,12 +1,18 @@
 # M08.5.5 — selected ordinal1023 trace Linux/binding preparation
 
-2026-12-15 | PR #95 | inspected parent 59a43d8aa2fcbc7a2188479e51e3af2b10f1ae19. Source implementation only; native and physical results pending.
+2026-12-15 | PR #95 | inspected parent 59a43d8aa2fcbc7a2188479e51e3af2b10f1ae19. Source implementation verified in exact-functional CI; owner-local and native Linux/binding verification pending, no physical result.
 
 The [population acceptance](M08_5_5_TRACK_B_FULL1024_PHYSICAL_ACCEPTANCE_AND_COMPARISON_2026_12_15.md) and [trace-one acceptance](M08_5_5_TRACK_B_TRACE1_PHYSICAL_ACCEPTANCE_2026_12_14.md) remain unchanged. The new [offline builder](../scripts/m08_application_track_b_selected_trace_linux.py) checks both pinned physical archives/ledgers, source identities, exact pack/staged bytes and prior readbacks, and the tenth/twelfth persistent guard copies. It reopens the pinned trace-one Linux original and replays its source admission. Selects final 784 bytes only, compares the header derived independently from trace-on ordinal0 and trace-off full1024 (all other weight/record/header bytes must match), and validates the original scalar row order and selected input. Independent host-only recurrence must match ten counts/prediction, produces 26260 rows and 78780 fields, and cross-checks the accepted final untraced raw row. Original scalar FNV is recorded but its scope is not reproduced by this step. No oracle outputs in effective device source.
 
 Build only workload-dependent Linux using the original trace-enabled configuration/upstream pins; require actual owner and linked Image evidence, exact source overlay except workload header, actual 315120-byte trace workspace and 315204-byte capture symbols, exact Image replay and boot memory bounds. Reuse the exact original PID1/initrd, BL33, bitstream, protected FSBL and PMU; regenerate the DT from unchanged disabled original and require byte identity to previously bound DT. Generate fresh trusted binding (not BL31), archive inputs and results even on failure. No vendor FPGA/Vitis, board interaction, new release, or allocation-release authorization.
 
 Six focused tests exercise double derivation, invalid input/metadata, independent synthetic recurrence causality, final untraced row cross-check, geometry and original SHA refusal. The metadata fixture mocks the recurrence; real recurrence runs separately in test and with exact owner data during native prep. Existing CI wildcard discovers the new tests. No private owner archive or native cross-compiler is accessible in the assistant runtime; exact trained derivation and build remain owner-local. No new hardware permission or change to accepted records. The later exact cold gate must independently verify **all twelve** persistent prior guards (not merely the two checked by this prep).
+
+## Exact-functional CI verification (2026-12-15)
+
+Functional revision `2a514784ff2298dcc9b31d71d23cb69ac4e4e6c5`: all **18/18** push/PR workflows completed successfully (nine each). Independently read the actual [push M08 job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49559147708/job/152593747871) and [PR M08 job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49559163364/job/152593805069) logs. Both ran all six focused selected-trace tests successfully, 1278 M08 tests (1275 passed, 3 skipped), 40 inherited M07 tests passed, and full shared-import discovery of 2164 tests (2161 passed, 3 skipped). Icarus 12.0 was installed and real inherited RTL regressions ran. Skips: owner-only frozen assets not in Git, unavailable AArch64 cross assembler/linker, unavailable real U-Boot/DT tools. The selected-trace tests are source-only, not native compilation or exact trained recurrence evidence. The actual builder, independent recurrence, frozen-pool parser and original Linux replay checks were reviewed at this revision; no new defect established by this review.
+
+The owner-local selected Linux original, existing physical archives/guards, native Linux checkout and cross-compiler are not accessible in this session. No selected native execution or independent selected original inspection is claimed. The next gate is one owner-local Linux/binding preparation from the existing accepted inputs (or submission of its existing original if already run), followed by review of actual bytes before implementing the distinct BL31/pack gates. Do not regenerate a completed receipt, reroute/rebuild the trace-on outer artifacts, or replay physical experiments. This status update changes documentation only.
 
 ## Owner-local verification (KV260 off)
 
@@ -24,7 +30,7 @@ export PYTHONDONTWRITEBYTECODE=1
 python3 -m unittest discover -s tests -p 'test_m08_application_track_b_selected_trace_linux.py' -v
 ```
 
-Expected six tests OK; stop on failure or non-green exact-head CI. Only after source verification, use the original owner-local files (do not regenerate). Locate the exact trace-one Linux original with the SHA below; do not choose trace-off Linux.
+Expected six tests OK; the functional revision above is already CI-green, so do not rerun CI merely to resume. Stop on local failure or a functional revision mismatch; a later documentation-only commit has its own CI status. Only after source verification, use the original owner-local files (do not regenerate). Locate the exact trace-one Linux original with the SHA below; do not choose trace-off Linux.
 
 ```bash
 BASE="$HOME/Thesis_Evidence/M08"
