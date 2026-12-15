@@ -7,12 +7,12 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-15, America/Denver.  
-**Session mode:** M08.6.1B offline memory/RTL development; Phase 3D.1 17/17 CI and owner PASS; Phase 3E owner report and 17/17 CI PASS; Phase 3 CLOSED, retain 96.  
+**Session mode:** M08.6.2A offline integrated reader/accumulator development; Phase 3D.1 17/17 CI and owner PASS; Phase 3E owner report and 17/17 CI PASS; Phase 3 CLOSED, retain 96.  
 **Repository / project:** Xtimetraveler-Prime/Thesis, Neuromorphic_Accelerator/v1.  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`, new Phase 3 branch from integrated main `6a568bfe7adb4cc32829824b617c34daa059979a`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96), open/draft against main; verify live head. Historical stacked PRs #93–95 retain original base branches and refs; their commits are now included in main via fast-forward.  
 **Inspected functional HEAD / last physical owner revision:** `a4f4007ef0ab42366c14611738f5424bc54b4b09`, 18/18 CI PASS.  
 **Current milestone:** M08.5.5 CLOSED; Option A Track A/B accepted.  
-**Next milestone:** M08.6.1B ACTIVE — relative memory and weight-fetch reader; Phase 3 study CLOSED.
+**Next milestone:** M08.6.2A ACTIVE — 16-lane accumulation; M08.6.1 closed offline; Phase 3 study CLOSED.
 
 ### Objective and completed work
 
@@ -30,11 +30,11 @@ Preserve all thirteen attempts and first failures, original model/weights/order,
 
 ### Next concrete development task
 
-[M08.6.1B memory and reader](../docs/M08_6_1B_MEMORY_AND_WEIGHT_READER_2026_12_15.md): owner NWB1 report PASS both tracks, Track B hashes independently reproduced, Track A owner report only; exact NWB1 functional CI 17/17. Relative trace-off footprints 30976/842496, full Track B trace exceeds 1MiB. Standalone signed8 128-bit reader with held request/response debt and fault cancellation, actual RTL all-row bench and image review implemented; pending CI/owner. Next M08.6.2 parallel signed accumulation, retain 96 and thirteen guards. No native/board or merge.
+[M08.6.2A accumulator](../docs/M08_6_2A_PARALLEL_ACCUMULATION_2026_12_15.md): M08.6.1 owner memory summary and 17/17 CI PASS (2600 rows/51992 beats, 16 fault cases). New actual integrated signed32/16-lane accumulator and synthetic/owner trained Icarus replay implemented; pending CI/owner. Next trained replay, neural update and causal tick parity. No native/board or merge, retain 96 and thirteen guards.
 
 ### Owner-local verification
 
-Use [M08.6.1B commands](../docs/M08_6_1B_MEMORY_AND_WEIGHT_READER_2026_12_15.md). Nine Option B tests including actual RTL, read existing four images; upload memory report summary and test output. No replay, rebuild or board.
+Use [M08.6.2A commands](../docs/M08_6_2A_PARALLEL_ACCUMULATION_2026_12_15.md). Eleven Option B tests, then trained Icarus replay using existing four NWB1 images; send terminal output. No original regeneration, native or board.
 
 ### References for resumption
 

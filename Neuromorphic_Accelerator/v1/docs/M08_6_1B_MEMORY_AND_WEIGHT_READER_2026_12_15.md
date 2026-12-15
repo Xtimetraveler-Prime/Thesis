@@ -50,3 +50,7 @@ PY
 ```
 
 Expected nine tests OK, both RTL markers with eight fault cases, no skips. Report marker M08_OPTION_B_MEMORY_REVIEW_ONLY_KEEP_96, trace-off 30976/842496 true, trace-on 44544 true/1157888 false. Stop on refusal; preserve original images. No native/board.
+
+## Acceptance update
+
+Owner memory summary matches expected 30976/842496 trace-off and 44544/1157888 trace-on. Exact functional CI 17/17 including actual reader cases and 1312/1315 M08, 2198/2201 full discovery (three skips each). See [M08.6.2A](M08_6_2A_PARALLEL_ACCUMULATION_2026_12_15.md). M08.6.1 closed for offline scope only.
