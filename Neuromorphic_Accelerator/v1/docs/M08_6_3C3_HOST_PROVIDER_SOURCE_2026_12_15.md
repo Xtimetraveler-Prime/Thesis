@@ -19,3 +19,7 @@ python3 -m unittest discover -s tests -p 'test_m08_option_b_host_provider.py' -v
 ```
 
 Expected one HPM method / three actual RTL configurations, two host/provider methods, C markers M08_OPTION_B_PROVIDER_PASS layouts=3 negatives=... and M08_OPTION_B_HOST_RUNTIME_PASS geometries=2 negatives=4. All pending; no skip of real RTL. No earlier replay, native, board, TEST or physical authorization. Next source-only exact weight/pool package and static owner/TF-A/PMU binding (preserve 96 checks), native route and independent acceptance. Retain thirteen consumed guards.
+
+## Owner verification
+
+Owner C.2/C.3 local PASS: A1092 records, B trace-off, provider58 negatives, host4 negatives. CI pending at inspection. See [C.4](M08_6_3C4_NATIVE_INPUTS_2026_12_15.md).
