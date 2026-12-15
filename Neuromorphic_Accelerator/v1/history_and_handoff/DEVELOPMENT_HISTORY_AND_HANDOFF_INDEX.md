@@ -7,12 +7,12 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-15, America/Denver.  
-**Session mode:** Phase 3C standalone RTL study; Phase 3B source audit independently accepted; simulation/CI pending.  
+**Session mode:** Phase 3D.1 standalone two-clock RTL study; Phase 3C owner and exact PR RTL PASS; new bridge simulation pending.  
 **Repository / project:** Xtimetraveler-Prime/Thesis, Neuromorphic_Accelerator/v1.  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`, new Phase 3 branch from integrated main `6a568bfe7adb4cc32829824b617c34daa059979a`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96), open/draft against main; verify live head. Historical stacked PRs #93–95 retain original base branches and refs; their commits are now included in main via fast-forward.  
 **Inspected functional HEAD / last physical owner revision:** `a4f4007ef0ab42366c14611738f5424bc54b4b09`, 18/18 CI PASS.  
 **Current milestone:** M08.5.5 CLOSED; Option A Track A/B accepted.  
-**Next milestone:** Phase 3C ACTIVE, then Phase 3D and M08.6 Option B.
+**Next milestone:** Phase 3D.1 ACTIVE, then reduction eligibility and M08.6 Option B.
 
 ### Objective and completed work
 
@@ -30,11 +30,11 @@ Preserve all thirteen attempts and first failures, original model/weights/order,
 
 ### Next concrete development task
 
-[Phase 3C local interlock](../docs/M08_PHASE3C_LOCAL_INTERLOCK_2026_12_15.md): original Phase 3B evidence independently exact (465 source hashes, 4687 index rows, 21 mixed IRQ pairs), exact PR M08 CI PASS. Standalone synchronous one-shot interlock and real RTL bench implemented; test results pending. Next qualify local fault/order/reset and CDC delivery assumptions; no deployment, retain 96 exchanges.
+[Phase 3D.1 fault bridge](../docs/M08_PHASE3D_RETAINED_FAULT_BRIDGE_2026_12_15.md): Phase 3C owner 44 cases and exact PR regression PASS (M06 push apt 403, PR PASS). Source sticky fault, synchronized level and return ack, challenge/echo timeout with unchanged consumer, real RTL test at three clock ratios; pending CI/local tests. Next qualify assumptions and exchange-reduction eligibility; no deployment, retain 96 exchanges.
 
 ### Owner-local verification
 
-Use [Phase 3C commands](../docs/M08_PHASE3C_LOCAL_INTERLOCK_2026_12_15.md). Twelve combined focused tests, real Icarus simulation; no native or board work. Preserve thirteen guards.
+Use [Phase 3D.1 commands](../docs/M08_PHASE3D_RETAINED_FAULT_BRIDGE_2026_12_15.md). Thirteen combined focused tests and real Icarus bridge simulation at three ratios. No native or board work. Preserve thirteen guards.
 
 ### References for resumption
 
