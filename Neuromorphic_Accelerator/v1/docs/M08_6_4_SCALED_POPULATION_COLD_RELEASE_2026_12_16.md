@@ -1,0 +1,3 @@
+# Scaled population cold release
+
+Owner preflight revision 2818c7812718cacdf123cb01ae05bbc2c287a920; archive 368157 B SHA 30f30ca96ccdfb49faa8ba043e64e87fe71f4c96d6646c839dd39acad1304f8f. Independently checked 199 unique safe members, 186/186 ledger, 161 source entries, disconnected smoke, 17 guards reported, no attempt reserved. Release pins exact archive and checks historical source against preflight revision, unchanged helpers against current checkout. No rebuild. Exact-head CI and focused owner tests required before physical launch. Single cold attempt, exclusive UART, no retry, power off on completion/failure. No timing claim yet.

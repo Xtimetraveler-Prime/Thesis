@@ -7,7 +7,7 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-16 America/Denver  
-**Session mode:** development; scaled population cold preflight; board off
+**Session mode:** scaled population cold preflight accepted; release pinned pending CI; board off
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
@@ -22,7 +22,7 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 ### Verification and next task
 
-Run focused cold gate tests and owner offline preflight; review original and pin release before physical execution. See [cold gate](../docs/M08_6_4_SCALED_POPULATION_COLD_GATE_2026_12_16.md).
+Owner offline preflight accepted (186 ledger entries); exact release pinned. Run focused tests and exact-head CI before cold physical execution. See [cold gate](../docs/M08_6_4_SCALED_POPULATION_COLD_GATE_2026_12_16.md).
 
 
 ## Accepted engineering foundations

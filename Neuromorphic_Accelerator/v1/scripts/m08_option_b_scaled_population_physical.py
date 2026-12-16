@@ -22,7 +22,8 @@ PREFLIGHT_ARCHIVE="original_option_b_scaled_population_cold_preflight.tar.gz"
 ARCHIVE="original_option_b_scaled_population_physical.tar.gz"
 PASS="M08_OPTION_B_SCALED_POPULATION_COLD_PREFLIGHT_ONLY"
 SUCCESS="M08_OPTION_B_SCALED_POPULATION_TIMED_REVIEW_COMPLETE_INDEPENDENT_ACCEPTANCE_REQUIRED"
-REVIEWED_PREFLIGHT_SHA=None
+REVIEWED_PREFLIGHT_SHA="30f30ca96ccdfb49faa8ba043e64e87fe71f4c96d6646c839dd39acad1304f8f"
+PREFLIGHT_REV="2818c7812718cacdf123cb01ae05bbc2c287a920"
 SELF="scripts/m08_option_b_scaled_population_physical.py"
 TEST="tests/test_m08_option_b_scaled_population_physical.py"
 INPUTS=tuple(dict.fromkeys((*prep.INPUTS,*pilot.INPUTS,*transport.HELPERS,transport.SELF,SELF,TEST)))
@@ -71,7 +72,12 @@ def validate(raw,rev):
 
 def require_release(raw):
     c.require(REVIEWED_PREFLIGHT_SHA is not None,"release locked pending independent preflight review")
-    return q.records(q.exact(raw,REVIEWED_PREFLIGHT_SHA,"reviewed preflight"))
+    d=q.records(q.exact(raw,REVIEWED_PREFLIGHT_SHA,"reviewed preflight",368157))
+    c.require(len(d)==186 and d["owner_revision.txt"].decode().strip()==PREFLIGHT_REV,"preflight ledger/revision")
+    c.require({k[7:] for k in d if k.startswith("inputs/")}==set(INPUTS),"preflight source set")
+    c.require(c.sha(d["manifest.json"])=="2caf038db23916aebe25e98ff82df5b86bb2aa649f17cbc37dfc8eba6d30c9fa" and c.sha(d[q.RUNNER])=="bd3f14de3618a0d42c2ee50c551294235335fb1b4a408be5271fcf4ffaf26b86","preflight transport identity")
+    c.require(c.sha(d["fresh_xsdb_smoke.log"])=="8c64a26c1699a2ea7dfef401a9ad1c34cc40056d88e543ea0ea541f714bea272","preflight smoke")
+    return d
 
 def run(base,out,args):
     session=out/"receipt";session.mkdir()
@@ -96,7 +102,9 @@ def run(base,out,args):
             release_raw=args.preflight.read_bytes();release=require_release(release_raw)
             rr=json.loads(release["result.json"])
             c.require(rr["status"]==PASS and all(rr.get(k)==v for k,v in result.items() if k!="status") and all(release.get(k)==v for k,v in retained.items()) and release[q.RUNNER]==runner and release["manifest.json"]==d["manifest.json"],"preflight drift")
-            for k in INPUTS:c.require(release["inputs/"+k]==(q.ROOT/k).read_bytes(),"release source drift "+k)
+            for k in INPUTS:
+                c.require(release["inputs/"+k]==q.git_bytes(PREFLIGHT_REV,k),"reviewed source drift "+k)
+                if k not in (SELF,TEST):c.require(release["inputs/"+k]==(q.ROOT/k).read_bytes(),"release helper drift "+k)
             q.write(session,"accepted_prepare.tar.gz",raw);q.write(session,"accepted_preflight.tar.gz",release_raw)
             for k,v in bundle.items():q.write(session,"verified_bundle/"+k,v)
             uart=physical.uart_preflight(args.uart)
