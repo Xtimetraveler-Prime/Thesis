@@ -83,17 +83,18 @@ module tb_m08_option_b_bank_native;
         integer g,l,n,k,d;
         reg [511:0] want;
         reg [15:0] mask;
+        reg [9:0] want_dest;
         begin
             finish_valid=1;#1;if(!finish_ready)$fatal(1,"finish refused");
             tick();finish_valid=0;#1;
             for(g=0;g<GROUPS;g=g+1)begin
                 l=(g==HG);n=l?10:((g==HG-1)?8:16);
-                mask=16'hffff>>(16-n);want=0;
+                mask=16'hffff>>(16-n);want=0;want_dest=l?0:16*g;
                 for(k=0;k<n;k=k+1)begin
                     d=l?k:g*16+k;want[32*k+:32]=expected(t,l,d);
                 end
                 while(!result_valid)begin if(fault||req_valid)$fatal(1,"result fault");tick();end
-                if(result_layer!==l[0]||result_dest!==(l?10'd0:10'(16*g))||
+                if(result_layer!==l[0]||result_dest!==want_dest||
                    result_mask!==mask||result_last!==l[0]||result_data!==want)
                     $fatal(1,"sum mismatch tick=%0d group=%0d want=%h got=%h",t,g,want,result_data);
                 tick();

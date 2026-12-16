@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -48,8 +49,6 @@ def run(out):
         result["source_snapshot"]=True
         tools={n:shutil.which(n) for n in ("vivado","xvlog","xelab","xsim")}
         if not all(tools.values()):raise ValueError("source Vivado 2025.2 settings")
-        glbl=Path(os.environ["XILINX_VIVADO"])/"data/verilog/src/glbl.v"
-        if not glbl.is_file():raise ValueError("missing vendor glbl")
         (receipt/"tool_paths.json").write_text(json.dumps(tools,indent=2)+"\n")
         run_step([tools["vivado"],"-version"],work,receipt/"vivado_version.log",60)
         if "Vivado v2025.2" not in (receipt/"vivado_version.log").read_text():
@@ -62,7 +61,15 @@ def run(out):
         cells=(receipt/"block_ram_cells.txt").read_text().splitlines()
         if not cells or len(set(cells))!=len(cells):raise ValueError("block RAM inventory")
         result.update(synthesis_pass=True,block_ram_cells=len(cells),netlist_sha256=sha(netlist))
-        run_step([tools["xvlog"],str(netlist),str(glbl)],work,receipt/"xvlog_netlist.log",180)
+        # Vivado versions/netlist modes may include glbl already. Compile
+        # exactly one definition, preserving the external source if needed.
+        netlist_sources=[str(netlist)]
+        if not re.search(r"(?m)^\s*module\s+glbl\b",netlist.read_text(errors="strict")):
+            glbl=Path(os.environ["XILINX_VIVADO"])/"data/verilog/src/glbl.v"
+            if not glbl.is_file():raise ValueError("missing vendor glbl")
+            shutil.copyfile(glbl,receipt/"glbl.v")
+            netlist_sources.append(str(receipt/"glbl.v"))
+        run_step([tools["xvlog"],*netlist_sources],work,receipt/"xvlog_netlist.log",180)
         run_step([tools["xvlog"],"--sv","--define","M08_BANK_NETLIST",str(receipt/"inputs"/BENCH)],
             work,receipt/"xvlog_bench.log",180)
         run_step([tools["xelab"],"-L","unisims_ver","-L","unimacro_ver","-L","secureip",

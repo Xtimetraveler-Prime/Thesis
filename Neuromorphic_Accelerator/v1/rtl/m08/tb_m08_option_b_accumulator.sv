@@ -254,10 +254,22 @@ module tb_m08_option_b_accumulator;
             if(dut.bank_write||result_valid||event_ready)$fatal(1,"faulted staged commit");
             tick();fault_in=0;#1;
             if(debug_readout!==stale_bank)$fatal(1,"fault wrote staged RAM");
+
+            terminal();
+            // Unsolicited response on the staged commit edge must also
+            // cancel the write immediately, before reader_fault registers.
+            cold();start_tick();launch(1,0);request();response(synthetic_beat(1,0,0),0);
+            stale_bank=debug_readout;
+            tick();#1;
+            if(!dut.bank_write||rsp_ready||debt)$fatal(1,"unsolicited commit setup");
+            rsp_valid=1;#1;
+            if(dut.bank_write||result_valid||event_ready)$fatal(1,"unsolicited commit admission");
+            tick();rsp_valid=0;#1;
+            if(debug_readout!==stale_bank)$fatal(1,"unsolicited response wrote RAM");
             terminal();
         end
         cold();rsp_valid=1;tick();rsp_valid=0;terminal();
-        if(checks!=5*(HIDDEN+10)||fault_cases!=(HIDDEN==1000?12:11))$fatal(1,"coverage");
+        if(checks!=5*(HIDDEN+10)||fault_cases!=(HIDDEN==1000?13:11))$fatal(1,"coverage");
         $display("M08_OPTION_B_ACCUMULATOR_PASS hidden=%0d trained=%0d rows=%0d beats=%0d sums=%0d fault_cases=%0d",
                   HIDDEN,actual,rows,beats,checks,fault_cases);
         $finish;

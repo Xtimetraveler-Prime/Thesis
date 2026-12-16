@@ -64,11 +64,12 @@ module m08_option_b_accumulator #(
     wire bad_event=state==ACCEPT && event_valid &&
                   (event_bad || finish_valid);
     wire unsafe_now=failed || reader_fault || fault_in ||
-                    !(HIDDEN==32 || HIDDEN==1000) || bad_event;
+                    !(HIDDEN==32 || HIDDEN==1000) || bad_event ||
+                    (HIDDEN==1000 && rsp_valid && !rsp_ready);
     wire reader_launch=state==ACCEPT && event_valid && !finish_valid && !unsafe_now;
     wire consume=state==ROW && !unsafe_now;
     wire [6:0] write_group=active_layer ? HG : (reader_dest>>4);
-    reg [6:0] rmw_group;
+    reg [5:0] rmw_group;
     reg [15:0] rmw_mask;
     reg [127:0] rmw_weights;
     reg rmw_last;
@@ -80,8 +81,8 @@ module m08_option_b_accumulator #(
                    ((state==ROW && reader_valid) || state==RESULT_READ);
     wire bank_write=HIDDEN==1000 && cold_resetn && !unsafe_now &&
                     (state==CLEAR || state==RMW);
-    wire [6:0] bank_addr=state==RMW ? rmw_group :
-                         state==ROW ? write_group : group_index;
+    wire [5:0] bank_addr=state==RMW ? rmw_group :
+                         state==ROW ? write_group[5:0] : group_index[5:0];
     wire [511:0] scaled_values;
     assign fault=failed || reader_fault;
     assign busy=(state!=IDLE && state!=FAILED) || reader_busy;
@@ -118,8 +119,8 @@ module m08_option_b_accumulator #(
         .out_mask(reader_mask),.out_dest(reader_dest),.out_last(reader_last),
         .fault(reader_fault),.busy(reader_busy),.debt(debt));
 
+    genvar lane;
     generate if(HIDDEN==1000)begin: scaled_storage
-        genvar lane;
         for(lane=0;lane<16;lane=lane+1)begin: bank
             // Each lane is a 64-word signed18 single-port synchronous RAM.
             // Clear at tick start using the same write port; no RAM reset.
@@ -180,7 +181,7 @@ module m08_option_b_accumulator #(
                 if(HIDDEN==1000)begin
                     // Read the prior sum on this edge and latch the exact
                     // beat identity. Commit on a later, separately gated edge.
-                    rmw_group<=write_group;rmw_mask<=reader_mask;
+                    rmw_group<=write_group[5:0];rmw_mask<=reader_mask;
                     rmw_weights<=reader_data;rmw_last<=reader_last;state<=RMW;
                 end else begin
                     group_valid[write_group]<=1'b1;
