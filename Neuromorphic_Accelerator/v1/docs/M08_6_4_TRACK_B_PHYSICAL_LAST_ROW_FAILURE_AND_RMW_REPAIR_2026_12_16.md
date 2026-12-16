@@ -27,6 +27,12 @@ Field match counts (received/current/voltage/refractory/count/spike): 1130/26260
 
 [Integrated bench](../rtl/m08/tb_m08_option_b_accumulator.sv) preserves extreme signed bounds, empty ticks, stalls, fault/debt tests and adds both explicit fault and unsolicited response between scaled read and write (13 scaled /11 compact fault cases). [Public-port regression](../rtl/m08/tb_m08_option_b_bank_native.sv) checks 3 independent input rows incl627/628, 2 readout rows, empty tick and single-row tick, signed mixed lane/group values, padding, output stall and late commit fault, 192 groups/3030 sums/255 beats; old behavior lacking a commit boundary must fail. [Native gate](../scripts/m08_option_b_bank_native.py) runs Vivado 2025.2 OOC synthesis, inventories actual block RAM, writes actual functional netlist and DCP, handles an embedded or external vendor glbl exactly once, then compiles/elaborates/runs that netlist with XSim and the same public-port bench, sealed original even on failure. No route or board; actual OOC functional simulation is stronger than RTL but does not prove integrated routed physical behavior. Later full route must verify actual bank implementation and timing; require integrated vendor-level replay before another physical release. Assistant independently ran capture diagnosis; no Icarus/Vivado/XSim in scratch, new RTL and vendor tests NOT RUN here. Exact CI and owner tests required.
 
+## Owner-local scaled simulation timeout (251b610)
+
+Owner transcript: compact integrated result PASS (941 rows, 1838 beats, 210 sums, 11 fault cases), signed vector test PASS, native marker guard test PASS and scaled public-port bank regression PASS. Full scaled integrated run timed out in vvp at the existing 60-second host cap; no scaled completion marker or mismatch reported. Not accepted as a functional pass. At inspection the exact host/RTL CI jobs were still running. No native synthesis or board run authorized.
+
+Diagnostic increment changes only the simulation bench, runner and tests (not synthesizable RTL, memory geometry or fault protocol). Preserve the original full-active, sparse, single-row, empty, signed-extreme and all 13 fault checks. Increase only scaled vvp host budget to 240 seconds (compact still 60); preserve 20ms simulated-time watchdog and add a bounded per-tick clear check. Flush phase and every-4096-beat checkpoints with simulated time, tick, counters, accumulator/reader states and protocol flags. Timeouts retain a bounded tail of actual stdout/stderr, not a bare TimeoutExpired. Mocked timeout regression verifies fail-closed diagnostics; actual scaled simulation still needs owner-local and exact CI. No assertion that the timeout is simply slow execution or that the repair passed. If a timeout remains, preserve the terminal checkpoint and investigate the stalled phase rather than extending repeatedly.
+
 ## Owner-local verification (board off)
 
 ```bash
@@ -41,6 +47,7 @@ export PYTHONDONTWRITEBYTECODE=1
 command -v iverilog && command -v vvp
 python3 -m unittest discover -s tests -p 'test_m08_option_b_accumulator.py' -v
 python3 -m unittest discover -s tests -p 'test_m08_option_b_tick*.py' -v
+python3 -m unittest discover -s tests -p 'test_m08_option_b_frame_engine.py' -v
 python3 -m unittest discover -s tests -p 'test_m08_option_b_axi*.py' -v
 ```
 

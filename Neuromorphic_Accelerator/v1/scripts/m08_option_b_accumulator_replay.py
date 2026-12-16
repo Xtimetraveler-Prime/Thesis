@@ -60,6 +60,25 @@ def admitted(directory,hidden):
     return bytes(memory),tuple(dense)
 
 
+# The expanded full-active scaled RAM test has more simulated edges than
+# the original bank. Retain both a simulated-time watchdog in the bench and
+# a finite host deadline. Never classify a timeout as success.
+SIM_TIMEOUT_SECONDS={32:60,1000:240}
+
+def run_vvp(args,hidden):
+    timeout=SIM_TIMEOUT_SECONDS[hidden]
+    try:
+        return subprocess.run(args,capture_output=True,text=True,timeout=timeout)
+    except subprocess.TimeoutExpired as exc:
+        def tail(raw):
+            if isinstance(raw,bytes):raw=raw.decode(errors="replace")
+            return "\n".join((raw or "").splitlines()[-12:]) or "<no output>"
+        raise RuntimeError(
+            f"Accumulator simulation timed out: hidden={hidden} wall_seconds={timeout}. "
+            "This is NOT a pass. Last flushed simulator output:\n"
+            +tail(exc.stdout)+"\nSimulator stderr:\n"+tail(exc.stderr)
+        ) from exc
+
 def run(hidden,directory=None):
     if not shutil.which("iverilog") or not shutil.which("vvp"):
         raise RuntimeError("real Icarus required")
@@ -77,7 +96,7 @@ def run(hidden,directory=None):
             mem.write_text("".join(memory[i:i+16][::-1].hex()+"\n" for i in range(0,len(memory),16)))
             exp.write_text("\n".join(expected_lines(dense,hidden))+"\n")
             args.extend(("+MEM="+str(mem),"+EXP="+str(exp)))
-        r=subprocess.run(args,capture_output=True,text=True,timeout=60)
+        r=run_vvp(args,hidden)
         if r.returncode:
             raise RuntimeError(r.stdout+r.stderr)
         rows=784+hidden+len(active(2,0,784))+len(active(2,1,hidden))+2

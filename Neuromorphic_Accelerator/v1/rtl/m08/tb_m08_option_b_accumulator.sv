@@ -30,6 +30,18 @@ module tb_m08_option_b_accumulator;
         assign debug_readout=dut.sums[0][HG];
     end endgenerate
     task tick;begin @(posedge clk);@(negedge clk);end endtask
+    // Diagnostic only: sparse checkpoints, flushed so a wall-clock timeout
+    // reports the last actual simulated time and protocol state.
+    task progress(input string phase);
+        begin
+            if(HIDDEN==1000)begin
+                $display("M08_OPTION_B_ACCUMULATOR_PROGRESS phase=%s sim_ns=%0d tick=%0d rows=%0d beats=%0d acc=%0d reader=%0d group=%0d req=%b rsp=%b result=%b fault=%b",
+                    phase,$time,tick_id,rows,beats,dut.state,dut.reader.state,dut.group_index,
+                    req_valid,rsp_ready,result_valid,fault);
+                $fflush();
+            end
+        end
+    endtask
     function integer weight;
         input integer l,a,d;
         // Two destinations reach the worst legal sums on the all-active
@@ -87,14 +99,20 @@ module tb_m08_option_b_accumulator;
         end
     endtask
     task start_tick;
+
+        integer clear_cycles;
         begin
+            progress("tick-start");
             if(!start_ready)$fatal(1,"start");
             start_valid=1;tick();start_valid=0;#1;
+            clear_cycles=0;
             while(!event_ready)begin
                 if(fault||result_valid||req_valid)$fatal(1,"clear");
-                tick();#1;
+                if(clear_cycles>=GROUPS+2)$fatal(1,"clear cycle bound acc=%0d reader=%0d",dut.state,dut.reader.state);
+                tick();#1;clear_cycles=clear_cycles+1;
             end
             if(dut.group_valid!==0)$fatal(1,"stale group valid");
+            progress("clear-complete");
         end
     endtask
     task launch;
@@ -141,7 +159,10 @@ module tb_m08_option_b_accumulator;
                     tick();#1;
                 end
                 if(fault||result_valid)$fatal(1,"early result or fault");
-                if(count_coverage)beats=beats+1;
+                if(count_coverage)begin
+                    beats=beats+1;
+                    if(beats%4096==0)progress("beat-checkpoint");
+                end
             end
             if(!event_ready||debt||req_valid)$fatal(1,"row not retired");
             if(count_coverage)rows=rows+1;
@@ -153,6 +174,8 @@ module tb_m08_option_b_accumulator;
         reg [15:0] mask;
         reg [511:0] want;
         begin
+
+            progress("result-start");
             finish_valid=1;#1;if(!finish_ready)$fatal(1,"finish");
             tick();finish_valid=0;#1;
             for(g=0;g<GROUPS;g=g+1)begin
@@ -172,6 +195,7 @@ module tb_m08_option_b_accumulator;
                 checks=checks+valid;
             end
             if(!start_ready||result_valid||fault||busy||debt)$fatal(1,"tick retired");
+            progress("result-complete");
         end
     endtask
     task terminal;
@@ -187,6 +211,7 @@ module tb_m08_option_b_accumulator;
             if(!$value$plusargs("EXP=%s",exppath))$fatal(1,"expected file required");
             actual=1;$readmemh(mempath,memory);$readmemh(exppath,expected);
         end
+        progress("simulation-start");
         cold();
         for(tick_id=0;tick_id<4;tick_id=tick_id+1)begin
             start_tick();
@@ -209,6 +234,7 @@ module tb_m08_option_b_accumulator;
             if(debug_bank0!==0||debug_readout!==0)$fatal(1,"scaled RAM clear");
         end else if(debug_bank0!==stale_bank)$fatal(1,"compact raw bank changed");
         finish_tick(0);
+        progress("fault-tests-start");
         cold();start_tick();send(0,0,0);event_layer=0;event_axon=0;event_valid=1;
         #1;if(event_ready)$fatal(1,"duplicate accepted");tick();event_valid=0;terminal();
         cold();start_tick();send(1,0,0);event_layer=1;event_axon=0;event_valid=1;
@@ -274,5 +300,9 @@ module tb_m08_option_b_accumulator;
                   HIDDEN,actual,rows,beats,checks,fault_cases);
         $finish;
     end
-    initial begin #20000000;$fatal(1,"timeout");end
+    initial begin
+        #20000000;
+        progress("simulated-time-watchdog");
+        $fatal(1,"timeout");
+    end
 endmodule

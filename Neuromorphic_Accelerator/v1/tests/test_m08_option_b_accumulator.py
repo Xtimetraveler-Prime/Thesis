@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 import sys
 import unittest
+from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
@@ -25,6 +26,21 @@ class AccumulatorTests(unittest.TestCase):
         self.assertEqual(values(3),(-1,)+(0,)*15)
         self.assertEqual(values(4),(127,-128)+(0,)*14)
         self.assertEqual(values(5),(-128,)+(0,)*15)
+
+    def test_simulator_timeout_reports_last_progress(self):
+        for hidden,budget in ((32,60),(1000,240)):
+            with self.subTest(hidden=hidden):
+                args=["vvp","fixture"]
+                err=subprocess.TimeoutExpired(args,budget,
+                    output=b"earlier\nM08_OPTION_B_ACCUMULATOR_PROGRESS phase=beat-checkpoint beats=4096\n",
+                    stderr=b"diagnostic stderr\n")
+                with patch.object(r.subprocess,"run",side_effect=err) as run:
+                    with self.assertRaises(RuntimeError) as caught:
+                        r.run_vvp(args,hidden)
+                    self.assertIn(f"hidden={hidden} wall_seconds={budget}",str(caught.exception))
+                    self.assertIn("beats=4096",str(caught.exception))
+                    self.assertIn("diagnostic stderr",str(caught.exception))
+                    run.assert_called_once_with(args,capture_output=True,text=True,timeout=budget)
 
     def test_native_marker_fail_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -50,7 +66,11 @@ class AccumulatorTests(unittest.TestCase):
     def test_integrated_reader_accumulator(self):
         for hidden in (32,1000):
             with self.subTest(hidden=hidden):
-                print(r.run(hidden),end="")
+                result=r.run(hidden)
+                if hidden==1000:
+                    for phase in ("simulation-start","beat-checkpoint","result-complete","fault-tests-start"):
+                        self.assertIn("phase="+phase,result)
+                print(result,end="")
 
 
 if __name__=="__main__":unittest.main()
