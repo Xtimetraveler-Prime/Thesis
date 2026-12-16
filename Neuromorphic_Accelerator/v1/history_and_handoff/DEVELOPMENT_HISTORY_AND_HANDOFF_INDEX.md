@@ -7,44 +7,44 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-16 America/Denver  
-**Session mode:** development; scaled native BL31 original reviewed; capture oracle candidate; no physical release  
+**Session mode:** development; scaled capture accepted offline; distinct loader candidate; no physical release  
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
-**Inspected pre-increment HEAD:** `b878323668dbdf5f12e2ac0d45a04bf1e2dfea58` (12 successful/5 running at inspection)  
+**Inspected pre-increment HEAD:** `fafd6081b414e284581dc69276b5bdef4450f9e4` (15 successful/2 running at inspection)  
 **Last routed functional revision:** `94c9fbf26278ca9ef2a8a99e00dd28235d30ef7b`  
-**Current milestone:** M08.6.4 ACTIVE; Track A accepted, Track B native route/export/Linux/FSBL/BL31 originals reviewed; independent full replay and capture archive pending  
+**Current milestone:** M08.6.4 ACTIVE; Track A accepted, Track B route/export/Linux/FSBL/BL31 and capture originals accepted offline within reviewed scope; offline loader pending  
 **Next milestone:** M08.7 formal matched evaluation after M08.6.4
 
 ### Objective and completed work
 
-[Scaled TF-A review and capture oracle](../docs/M08_6_4_TRACK_B_TFA_REVIEW_AND_CAPTURE_ORACLE_2026_12_16.md) records independent original195/195 ledger, exact linked ELF/binding/inventory and FDT status-only delta, actual archived scaled C regression rerun PASS, and separately computed expected630308B/157560 fields with 6559 read bursts/77845 beats/1245520 expected bytes. New offline reviewer checks all native source/overlay/payload identities and frozen scalar oracle, optional existing UART comparison only; no physical authority.
+[Scaled capture acceptance and loader candidate](../docs/M08_6_4_TRACK_B_CAPTURE_ACCEPTANCE_AND_LOADER_2026_12_16.md) records independent 131/131 ledger, nested originals and byte-exact recomputation 630308B/157560 fields. Actual owner native source replay PASS receipt. Distinct loader uses original Test4 runner, 8163996 B staging, exact two-byte DT padding and host-only 9849-line capture structure. Scaled 240s UART deadline addresses 111.14s minimum transmission; no board or new timing claim.
 
 ### Verification and acceptance
 
 | Boundary | Actual status / reference | Outstanding |
 |---|---|---|
-| PC/source | Independent host capture calculation PASS; archived actual C callback regression PASS 96 checks/192 fault positions; new reviewer tests not yet run | Focused source/CI and full replay |
+| PC/source | Original capture independently ACCEPTED offline; new loader/test candidate | Focused tests and full replay |
 | Actual RTL | Routed revision and frozen trained replay accepted; unchanged | No repeat |
-| CI | Parent 12 successful/5 running at inspection; earlier baseline17/17 | Exact new HEAD |
-| Owner/native | Original BL31 native exit0; actual ELF/load/table/DT/inventory reviewed PASS; full independent source/overlay replay pending | No rebuild, original capture review only |
+| CI | Parent 15 successful/2 running at inspection | Exact new HEAD |
+| Owner/native | Original native BL31 and offline capture accepted within stated scope; no rebuild | Original Test4 loader derivation and actual XSDB smoke |
 | Physical | Compact full1024 accepted; 15 consumed guards | Scaled pilot/population not run |
 | Measurement | Scaled expected traffic only; service time NOT MEASURED | Separate timing after traced pilot |
 
 ### Outstanding issues and do-not-repeat constraints
 
-Preserve native BL31 original (actual directory `m08_option_b_track_b_tfa_native_TJWCZHaJ`), protected FSBL and baseline Q4GcFMmx, route KkOMUToz, failed routes MEOXgge3/tgFcBbIS/lrHWM5oE, export Npx7ysVn, Linux q0oYDkRc, weights 9CDxP4fu, all15 consumed guards, original TRAIN pool, frozen twin and sealed TEST. Retain all96 LIVE exchanges. No reroute, bitgen, Linux/baseline/protected FSBL/PMU/BL31 rebuild, repeated accepted replay, physical release, allocation release, flash, warm rearm or merge. Native source replay against owner checkout remains pending; no full repository checkout in assistant scratch.
+Preserve exact uploaded capture and native BL31/FSBL originals, baseline Q4GcFMmx, route KkOMUToz, failed routes MEOXgge3/tgFcBbIS/lrHWM5oE, export Npx7ysVn, Linux q0oYDkRc, weights 9CDxP4fu, all15 consumed guards, original TRAIN pool, frozen twin and sealed TEST. Retain all96 LIVE exchanges. No reroute, bitgen, Linux/baseline/protected FSBL/PMU/BL31 rebuild, repeated accepted replay or capture generation, physical release, allocation release, flash, warm rearm or merge. Assistant lacks actual Test4 original and XSDB; owner-local pack gate required.
 
 ### Next concrete development task
 
-**Goal:** Verify new exact capture reviewer and receive original offline capture review.  
-**Relevant files:** [technical record](../docs/M08_6_4_TRACK_B_TFA_REVIEW_AND_CAPTURE_ORACLE_2026_12_16.md), [runner](../scripts/m08_option_b_track_b_capture_review.py), [tests](../tests/test_m08_option_b_track_b_capture_review.py).  
-**Sequence:** focused tests, exact CI; replay existing native original and create host-only capture oracle; review uploaded archive; then offline loader, distinct cold pilot gate.  
-**Stop:** any source/hash/binding/trace/traffic mismatch; preserve failure and inspect, no native retry or board access.
+**Goal:** Verify exact scaled offline loader candidate and receive original package.  
+**Relevant files:** [technical record](../docs/M08_6_4_TRACK_B_CAPTURE_ACCEPTANCE_AND_LOADER_2026_12_16.md), [runner](../scripts/m08_option_b_track_b_native_pack.py), [Tcl gate](../scripts/m08_option_b_track_b_uart_gate.tcl), [tests](../tests/test_m08_option_b_track_b_native_pack.py).  
+**Sequence:** focused tests and exact CI; replay existing capture/native provenance, derive from pinned Test4 loader, definitions-only syntax and XSDB no-connect smoke; independently inspect original pack then distinct cold pilot gate.  
+**Stop:** any source/hash/extent/Tcl/smoke mismatch; preserve failure and inspect; no direct Tcl invocation, no retry or target access.
 
 ### Owner-local verification (board off)
 
-Follow [exact commands and markers](../docs/M08_6_4_TRACK_B_TFA_REVIEW_AND_CAPTURE_ORACLE_2026_12_16.md#owner-local-verification-board-off). The native original is already supplied; do not rebuild. Expected M08_OPTION_B_TRACK_B_OFFLINE_CAPTURE_ORACLE_ONLY. Follow [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Prior checkpoint preserved in Git; no competing active handoff.
+Follow [exact commands and markers](../docs/M08_6_4_TRACK_B_CAPTURE_ACCEPTANCE_AND_LOADER_2026_12_16.md#owner-local-verification-board-off). Existing capture already supplied; do not regenerate it. Expected M08_OPTION_B_TRACK_B_OFFLINE_LOADER_PREFLIGHT_ONLY. Follow [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Prior checkpoint preserved in Git; no competing active handoff.
 
 ## Accepted engineering foundations
 
