@@ -17,7 +17,8 @@ module tb_m08_option_b_accumulator;
     reg [127:0] memory [0:MEM_WORDS-1];
     reg [511:0] expected [0:4*GROUPS-1];
     string mempath,exppath;
-    reg [31:0] stale_bank;
+    // Match raw storage width; avoid signed-extension ambiguity in comparisons.
+    reg [((HIDDEN==1000)?18:32)-1:0] stale_bank;
     integer actual=0,tick_id,axon,layer,rows=0,beats=0,checks=0,fault_cases=0;
     m08_option_b_accumulator #(.HIDDEN(HIDDEN)) dut(.*);
     task tick;begin @(posedge clk);@(negedge clk);end endtask
