@@ -7,22 +7,22 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-16 America/Denver  
-**Session mode:** development; repaired cold preflight accepted; distinct release candidate, board off until tests/CI
+**Session mode:** development; repaired physical pilot accepted; scaled timed population source; board off
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
-**Inspected pre-increment HEAD:** `b59eefb4b6e5cdeb332499b65af87d6750d78beb` (owner cold preflight original independently reviewed)
+**Inspected pre-increment HEAD:** `1fa753ce4463fdb5ea61192088cd19c579870077` (actual physical original independently reviewed)
 **Last routed functional revision:** `1e0d8cbe45bc350ab7446f461c94ce68bf738132` (+0.237/+0.011ns; physical pending)
-**Current milestone:** M08.6.4 ACTIVE; repaired Track B one-image cold pilot next
+**Current milestone:** M08.6.4 ACTIVE; scaled full1024 timed population next
 **Next milestone:** M08.7 after scaled physical pilot/population
 
 ### Objective and completed work
 
-[Repaired cold release](../docs/M08_6_4_TRACK_B_RMW_COLD_RELEASE_2026_12_16.md) pins independently reviewed preflight and implements separate one-shot release. No new build. Historical failed scaled run and 16 consumed guards preserved.
+[Repaired physical acceptance and population](../docs/M08_6_4_TRACK_B_RMW_PHYSICAL_ACCEPTANCE_AND_POPULATION_2026_12_16.md) records exact pilot capture, 26260 rows/157560 fields, seventeenth consumed guard, new scaled timed population source. No FPGA rebuild.
 
 ### Verification and next task
 
-Focused release tests and exact-head CI, then owner supervised cold JTAG session per linked procedure. Preserve original archive even if failed; power off and no retry. Review exact physical trace before full1024. No warm rearm, flash, allocation release or merge. Preserve frozen TRAIN/twin, sealed TEST and all96 LIVE exchanges.
+Focused scaled timed tests and full1024 frozen oracle/disabled Linux build; review originals before updated BL31 binding and loader, then distinct cold gate. Keep all17 historical guards, all96 LIVE exchanges, original frozen TRAIN pool/twin and sealed TEST. No physical release, repeat, flash, warm rearm, merge or allocation release.
 
 
 ## Accepted engineering foundations
