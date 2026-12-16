@@ -36,7 +36,7 @@ SUCCESS="M08_OPTION_B_POPULATION_TIMED_REVIEW_COMPLETE_INDEPENDENT_ACCEPTANCE_RE
 SELF="scripts/m08_option_b_population_physical.py"
 TEST="tests/test_m08_option_b_population_physical.py"
 # A new reviewed commit must pin the original owner preflight. No CLI override.
-REVIEWED_PREFLIGHT_SHA=None
+REVIEWED_PREFLIGHT_SHA="cf9a5601cbe09e6b73dde0960301c6f742285902fade9adbd7a99a7c3db1e8c5"
 HOST_BACKSTOP_SECONDS=1800
 UART_LIMIT=loader.UART_LIMIT
 HELPERS=tuple(dict.fromkeys((*completion.INPUTS,
