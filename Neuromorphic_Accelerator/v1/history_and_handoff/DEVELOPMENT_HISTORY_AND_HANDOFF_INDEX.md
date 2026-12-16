@@ -7,22 +7,22 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-16 America/Denver  
-**Session mode:** development; repaired offline prep accepted; cold preflight; board off
+**Session mode:** development; repaired cold preflight accepted; distinct release candidate, board off until tests/CI
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
-**Inspected pre-increment HEAD:** `faaea4ca00a6d7479532eb852389576fc32bd223` (owner native prep PASS)
+**Inspected pre-increment HEAD:** `b59eefb4b6e5cdeb332499b65af87d6750d78beb` (owner cold preflight original independently reviewed)
 **Last routed functional revision:** `1e0d8cbe45bc350ab7446f461c94ce68bf738132` (+0.237/+0.011ns; physical pending)
-**Current milestone:** M08.6.4 ACTIVE; distinct cold preflight next
+**Current milestone:** M08.6.4 ACTIVE; repaired Track B one-image cold pilot next
 **Next milestone:** M08.7 after scaled physical pilot/population
 
 ### Objective and completed work
 
-[Repaired cold preflight](../docs/M08_6_4_TRACK_B_RMW_COLD_PREFLIGHT_2026_12_16.md) records accepted BL31-only prep, actual bundle and runner delta, distinct offline-only preflight candidate. No more rebuilds.
+[Repaired cold release](../docs/M08_6_4_TRACK_B_RMW_COLD_RELEASE_2026_12_16.md) pins independently reviewed preflight and implements separate one-shot release. No new build. Historical failed scaled run and 16 consumed guards preserved.
 
 ### Verification and next task
 
-Focused preflight tests/exact CI, owner offline run and original review. Preserve 16 consumed guards, all original evidence, frozen twin/TRAIN pool and sealed TEST; retain all96 exchanges. No physical execution mode in new preflight, no reserve, no warm rearm, flash, merge or allocation release. Separate reviewed cold release only after acceptance.
+Focused release tests and exact-head CI, then owner supervised cold JTAG session per linked procedure. Preserve original archive even if failed; power off and no retry. Review exact physical trace before full1024. No warm rearm, flash, allocation release or merge. Preserve frozen TRAIN/twin, sealed TEST and all96 LIVE exchanges.
 
 
 ## Accepted engineering foundations
