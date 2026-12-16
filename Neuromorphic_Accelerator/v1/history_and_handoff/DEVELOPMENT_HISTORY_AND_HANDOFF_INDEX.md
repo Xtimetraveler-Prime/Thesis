@@ -6,19 +6,11 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 ## Current handoff
 
-**As of:** 2026-12-15, America/Denver.  
-**Session mode:** Development — first Option B Track A physical pilot independently ACCEPTED; PC-only compact population oracle implemented.  
-**Repository / branch / PR:** Xtimetraveler-Prime/Thesis, Neuromorphic_Accelerator/v1; `agent/neuromorphic-accelerator-v1-phase3-lifetime`, PR #96 open/draft/unmerged, preserve #93–95.  
-**Inspected parent HEAD / last accepted physical:** `e1e38c40ecd21b372d3fb4c21ae2d9414f624cfc`, 17/17 CI PASS. Last accepted native route `2d46b83855b5101de9eca6d66324ca6ef760a8f3`. New source CI pending.  
-**Current milestone:** M08.6.4 ACTIVE — Track A ordinal0 cold full trace accepted; population reference source implemented. M08.6.3 Track B route failed; separate timing repair outstanding. M08.5.5 and Phase3 CLOSED (keep96); M08.7 later matched evaluation.
+**As of:** 2026-12-15 America/Denver. Development; PR #96 open/draft/unmerged on `agent/neuromorphic-accelerator-v1-phase3-lifetime`. Parent 2a4353aa8ac24df20837dbfef8b315fb04b859cf 17/17 CI PASS. Last accepted physical e1e38c40ecd21b372d3fb4c21ae2d9414f624cfc, native route 2d46b83855b5101de9eca6d66324ca6ef760a8f3. M08.6.4 ACTIVE. Track A traced pilot independently accepted; 14 guards consumed; retain all 96 exchanges. Track B native route FAIL (-1.208ns WNS), no unchanged reroute. Frozen twin unchanged, no TEST/retrain/golden input/merge/flash/retry/allocation release.
 
-### Accepted evidence and next task
+[Population oracle acceptance and timed source](../docs/M08_6_4_TRACK_A_TIMED_POPULATION_SOURCE_2026_12_15.md): exact original owner oracle SHA ae14354c1d70b887de351cea82b273a07b0ac97c19eef639000f1bdaf6e5a2f1, 1024 records/69632 compact bytes verified, expected 83354496 bytes reads only. [Physical pilot](../docs/M08_6_4_TRACK_A_PHYSICAL_ACCEPTANCE_AND_POPULATION_ORACLE_2026_12_15.md) accepted, do not repeat. New distinct population owner, timed helper, stage/build and offline capture reviewer implemented; exact new CI and owner tests pending. Native build disabled DT only; 1024 trace-mode-off frames on accepted trace-capable bitstream; raw ns 84B/frame. New native acceptance, exact bit/FSBL/PMU reuse and new TF-A binding/loader/UART extent review before new physical gate. Keep original owner package unchanged.
 
-[Independent physical acceptance and comparisons](../docs/M08_6_4_TRACK_A_PHYSICAL_ACCEPTANCE_AND_POPULATION_ORACLE_2026_12_15.md) records exact original archive, 174/174 ledger, 143/143 native pack, 122/122 oracle, six readbacks, three stage snapshots, UART structural check and independently recomputed signed64 6552-field parity, prediction1, 1413 reads/42000 bytes/0 writes. Fourteenth guard consumed; do not repeat. Original pre-review flags immutable. All prior Option A/native/frozen twin evidence retained, no new authority. No physical Option B service timer yet. Track B WNS -1.208ns, 49349 setup-failing endpoints; no unchanged reroute or board. Original TRAIN pool SHA 739006f03b37c36d7aa11b6b68612338fc5249c7f48b9d854520ee7e3ea9c06e. No TEST/retrain/golden outputs, no coalescing, no flash/warm reuse/allocation release/merge.
-
-New [population oracle](../scripts/m08_option_b_track_a_population_oracle.py) and [tests](../tests/test_m08_option_b_track_a_population_oracle.py): four focused scratch tests PASS, actual bound ordinal0 output/counters independently match. Full original pool not mounted. Next verify exact new CI and run owner-local oracle across original 1024 pixels; use report only as external reference. Then implement distinct timed trace-off Track A population owner/capture with raw monotonic service boundaries and exact traffic/output parity; native and cold gates separate. Track B timing repair can proceed separately once critical path/fault implications reviewed. Do not stage expected outputs or reuse consumed pilot package. No board now.
-
-### Owner-local commands (PC only)
+### Owner-local commands (PC/native offline; board off)
 
 ```bash
 cd ~/Git/Thesis
@@ -29,21 +21,19 @@ git log -1 --oneline
 source ~/Git/Thesis/.venv-p08/bin/activate
 cd Neuromorphic_Accelerator/v1
 export PYTHONDONTWRITEBYTECODE=1
-python3 -m unittest discover -s tests -p 'test_m08_option_b_track_a_population_oracle.py' -v
+python3 -m unittest discover -s tests -p 'test_m08_option_b_timed_population.py' -v
 BASE="$HOME/Thesis_Evidence/M08"
-find "$BASE" -type f -name track_a_input_hidden.nwb -print
-# Set IMAGES to the existing nwb1 directory and PIXELS to the existing original pool.
-sha256sum "$IMAGES/track_a_input_hidden.nwb" "$IMAGES/track_a_hidden_readout.nwb" "$PIXELS"
-REPORT_DIR=$(mktemp -d "$BASE/m08_option_b_track_a_population_oracle_XXXXXXXX")
-python3 scripts/m08_option_b_track_a_population_oracle.py --images "$IMAGES" --pixels "$PIXELS" --out "$REPORT_DIR/population_oracle.json"
-sha256sum "$REPORT_DIR/population_oracle.json"
+IMAGES="$BASE/m08_option_b_weights_9CDxP4fu/nwb1"
+PIXELS="$HOME/Thesis_Evidence/p08_b45_perf_once_full1024_V2_physical_20261105T194332Z/source_physical_readback/raw1024_physical.bin"
+WORK=$(mktemp -d "$BASE/m08_option_b_population_inputs_XXXXXXXX")
+python3 scripts/m08_option_b_prepare_package.py --images "$IMAGES" --pixels "$PIXELS" --hidden 32 --trace 0 --first 0 --frames 1024 --out "$WORK/workload"
+LINUX=$(mktemp -d "$BASE/m08_option_b_population_linux_XXXXXXXX")
+python3 scripts/m08_option_b_build_population_linux.py --out "$LINUX" --workload "$WORK/workload" --images "$IMAGES" --pixels "$PIXELS"
+cat "$LINUX/receipt/result.json"
+sha256sum "$LINUX/original_option_b_population_linux_build.tar.gz"
 ```
 
-Expected four tests OK and M08_OPTION_B_TRACK_A_POPULATION_ORACLE_ONLY, frames1024, capture_bytes69632, capture_compared/physical_authorized/physical_acceptance/timing_measured false. Send original JSON and terminal output. Stop on mismatch; do not regenerate original input. No physical commands.
-
-### References
-
-[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [Track B original route failure](../docs/M08_6_3C6_NATIVE_FAILURES_AND_KERNEL_MACRO_FIX_2026_12_15.md), [accepted pilot](../docs/M08_6_4_TRACK_A_PHYSICAL_ACCEPTANCE_AND_POPULATION_ORACLE_2026_12_15.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git history.
+Run native only after focused tests and exact new CI PASS; expected M08_OPTION_B_POPULATION_LINUX_BUILD_ONLY_PASS, disabled owner, 86016 capture bytes, trace_cap=1 trace_mode=0, no board. Upload original native archive even on failure, no retry. Do not rerun oracle/pilot. See [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git.
 
 ## Accepted engineering foundations
 
