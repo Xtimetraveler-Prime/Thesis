@@ -6,11 +6,11 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 ## Current handoff
 
-**As of:** 2026-12-15 America/Denver. Development; PR #96 open/draft/unmerged on `agent/neuromorphic-accelerator-v1-phase3-lifetime`. Parent 2a4353aa8ac24df20837dbfef8b315fb04b859cf 17/17 CI PASS. Last accepted physical e1e38c40ecd21b372d3fb4c21ae2d9414f624cfc, native route 2d46b83855b5101de9eca6d66324ca6ef760a8f3. M08.6.4 ACTIVE. Track A traced pilot independently accepted; 14 guards consumed; retain all 96 exchanges. Track B native route FAIL (-1.208ns WNS), no unchanged reroute. Frozen twin unchanged, no TEST/retrain/golden input/merge/flash/retry/allocation release.
+**As of:** 2026-12-15 America/Denver. Development; PR #96 open/draft/unmerged on `agent/neuromorphic-accelerator-v1-phase3-lifetime`. Parent 670be9be99cd2258173ee081955d5907af03a307 CI17/17 PASS. Last accepted physical e1e38c40ecd21b372d3fb4c21ae2d9414f624cfc. M08.6.4 ACTIVE: Track A traced pilot and timed population Linux accepted offline; 14 guards consumed; keep all96. Track B route FAIL (-1.208ns), no unchanged reroute. Frozen twin unchanged, no TEST/retrain/golden input/merge/flash/retry/allocation release.
 
-[Population oracle acceptance and timed source](../docs/M08_6_4_TRACK_A_TIMED_POPULATION_SOURCE_2026_12_15.md): exact original owner oracle SHA ae14354c1d70b887de351cea82b273a07b0ac97c19eef639000f1bdaf6e5a2f1, 1024 records/69632 compact bytes verified, expected 83354496 bytes reads only. [Physical pilot](../docs/M08_6_4_TRACK_A_PHYSICAL_ACCEPTANCE_AND_POPULATION_ORACLE_2026_12_15.md) accepted, do not repeat. New distinct population owner, timed helper, stage/build and offline capture reviewer implemented; exact new CI and owner tests pending. Native build disabled DT only; 1024 trace-mode-off frames on accepted trace-capable bitstream; raw ns 84B/frame. New native acceptance, exact bit/FSBL/PMU reuse and new TF-A binding/loader/UART extent review before new physical gate. Keep original owner package unchanged.
+[Native population acceptance and binding](../docs/M08_6_4_TRACK_A_POPULATION_LINUX_ACCEPTANCE_AND_BINDING_2026_12_15.md): original Linux SHA 6891980a616f3765bc3faab39e551363368f2c521defe21205c29a4f344fb6b9, all 20 source identities exact, ELF/Image replay and independent full1024 oracle recomputation PASS. Distinct population TF-A native builder implemented, source CI/focused tests pending; exact accepted hardware reuse only. Next new BL31 binding and native inventory, then separate review/loader/physical gate. No repeat pilot or Linux build.
 
-### Owner-local commands (PC/native offline; board off)
+### Owner commands (offline only; board off)
 
 ```bash
 cd ~/Git/Thesis
@@ -21,19 +21,18 @@ git log -1 --oneline
 source ~/Git/Thesis/.venv-p08/bin/activate
 cd Neuromorphic_Accelerator/v1
 export PYTHONDONTWRITEBYTECODE=1
-python3 -m unittest discover -s tests -p 'test_m08_option_b_timed_population.py' -v
+python3 -m unittest discover -s tests -p 'test_m08_option_b_population_binding.py' -v
 BASE="$HOME/Thesis_Evidence/M08"
-IMAGES="$BASE/m08_option_b_weights_9CDxP4fu/nwb1"
-PIXELS="$HOME/Thesis_Evidence/p08_b45_perf_once_full1024_V2_physical_20261105T194332Z/source_physical_readback/raw1024_physical.bin"
-WORK=$(mktemp -d "$BASE/m08_option_b_population_inputs_XXXXXXXX")
-python3 scripts/m08_option_b_prepare_package.py --images "$IMAGES" --pixels "$PIXELS" --hidden 32 --trace 0 --first 0 --frames 1024 --out "$WORK/workload"
-LINUX=$(mktemp -d "$BASE/m08_option_b_population_linux_XXXXXXXX")
-python3 scripts/m08_option_b_build_population_linux.py --out "$LINUX" --workload "$WORK/workload" --images "$IMAGES" --pixels "$PIXELS"
-cat "$LINUX/receipt/result.json"
-sha256sum "$LINUX/original_option_b_population_linux_build.tar.gz"
+LINUX="$BASE/m08_option_b_population_linux_NeYYy7ZS/original_option_b_population_linux_build.tar.gz"
+PROTECTED=$(find "$BASE" -type f -name original_option_b_track_a_protected_fsbl.tar.gz -exec sha256sum {} + | awk '$1=="90217dc292a1efd7fa95a8b09c095c654336f9437656ec6290b51d89f105dd36" {sub(/^[^ ]+  /,""); print; exit}')
+sha256sum "$PROTECTED" "$LINUX"
+OUT=$(mktemp -d "$BASE/m08_option_b_population_tfa_native_XXXXXXXX")
+python3 scripts/m08_option_b_population_tfa_native.py --out "$OUT" --protected "$PROTECTED" --linux "$LINUX"
+cat "$OUT/receipt/result.json"
+sha256sum "$OUT/original_option_b_population_tfa_native.tar.gz"
 ```
 
-Run native only after focused tests and exact new CI PASS; expected M08_OPTION_B_POPULATION_LINUX_BUILD_ONLY_PASS, disabled owner, 86016 capture bytes, trace_cap=1 trace_mode=0, no board. Upload original native archive even on failure, no retry. Do not rerun oracle/pilot. See [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git.
+Run build only after tests and exact CI pass; stop if source identity differs or protected archive not found. Expected M08_OPTION_B_POPULATION_BL31_NATIVE_PAYLOAD_REVIEW_ONLY, frames1024, trace_cap1/trace_mode0, capture86016, exchanges96, all physical authority false. Upload original archive even if failure, no retry. No board. See [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git.
 
 ## Accepted engineering foundations
 
