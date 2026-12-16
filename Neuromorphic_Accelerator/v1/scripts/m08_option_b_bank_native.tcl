@@ -2,6 +2,12 @@
 # No route, target access, bitstream or hardware manager.
 if {$argc != 1} {error "receipt directory required"}
 set receipt [file normalize [lindex $argv 0]]
+# Query the actual synthesis process, not a marketing/version banner.
+set actual_version [version -short]
+set f [open [file join $receipt vivado_version_short.txt] w]
+puts $f $actual_version
+close $f
+if {$actual_version ne "2025.2"} {error "Vivado 2025.2 required; Tcl reported $actual_version"}
 read_verilog [file join $receipt inputs rtl m08 m08_option_b_weight_reader.v]
 read_verilog [file join $receipt inputs rtl m08 m08_option_b_accumulator.v]
 synth_design -top m08_option_b_accumulator -part xck26-sfvc784-2LV-c -generic HIDDEN=1000 -mode out_of_context

@@ -18,6 +18,7 @@ INPUTS=(SELF,TCL,BENCH,"rtl/m08/m08_option_b_accumulator.v","rtl/m08/m08_option_
 MARKER="M08_OPTION_B_BANK_RMW_PASS groups=192 sums=3030 beats=255 fault_cases=1"
 PASS="M08_OPTION_B_BANK_POST_SYNTH_ONLY_PASS"
 ARCHIVE="original_option_b_bank_native.tar.gz"
+REQUIRED_VERSION="2025.2"
 
 def sha(path):
     with path.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
@@ -27,6 +28,12 @@ def checked_log(path,marker):
     if sum(line.strip()==marker for line in lines)!=1 or any(
             line.lstrip().startswith(("ERROR:","FATAL:","Fatal:")) for line in lines):
         raise ValueError("required clean marker missing: "+marker)
+
+def checked_version(path):
+    actual=path.read_text().strip()
+    if actual!=REQUIRED_VERSION:
+        raise ValueError(f"Vivado {REQUIRED_VERSION} required; Tcl reported {actual!r}")
+    return actual
 
 def run_step(cmd,cwd,log,timeout):
     with log.open("x") as f:
@@ -51,10 +58,12 @@ def run(out):
         if not all(tools.values()):raise ValueError("source Vivado 2025.2 settings")
         (receipt/"tool_paths.json").write_text(json.dumps(tools,indent=2)+"\n")
         run_step([tools["vivado"],"-version"],work,receipt/"vivado_version.log",60)
-        if "Vivado v2025.2" not in (receipt/"vivado_version.log").read_text():
-            raise ValueError("Vivado 2025.2 required")
+
+        # The human-readable banner varies; the actual synthesis Tcl checks
+        # version -short before reading any source. Preserve both records.
         run_step([tools["vivado"],"-mode","batch","-source",str(receipt/"inputs"/TCL),
             "-tclargs",str(receipt)],work,receipt/"synthesis.log",900)
+        result["vivado_version"]=checked_version(receipt/"vivado_version_short.txt")
         checked_log(receipt/"synthesis.log","M08_OPTION_B_BANK_OOC_SYNTH_ONLY")
         netlist=receipt/"bank_funcsim.v"
         if not netlist.is_file() or not (receipt/"bank_synth.dcp").is_file():raise ValueError("actual netlist/checkpoint missing")

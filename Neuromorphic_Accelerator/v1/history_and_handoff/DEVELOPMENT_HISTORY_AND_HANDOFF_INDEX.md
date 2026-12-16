@@ -11,21 +11,21 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
-**Inspected pre-increment HEAD:** `251b610620e0d126107a5857fdf2aa01145f9550` (owner compact and new scaled public-port tests PASS; full scaled 60s host timeout; CI pending)  
+**Inspected pre-increment HEAD:** `d81a527d357175db6de81970a7ac5b5d42152971` (owner 12/12 functional tests PASS; native stopped at banner check; CI 12/17 at inspection)  
 **Last routed functional revision:** `94c9fbf26278ca9ef2a8a99e00dd28235d30ef7b` (physical numeric FAIL, historical)  
 **Current milestone:** M08.6.4 ACTIVE; compact accepted; scaled repair and new native verification pending  
 **Next milestone:** M08.7 after scaled physical pilot/population
 
 ### Objective and completed work
 
-[Physical failure analysis and RMW repair](../docs/M08_6_4_TRACK_B_PHYSICAL_LAST_ROW_FAILURE_AND_RMW_REPAIR_2026_12_16.md) records actual original191/191 ledger, 6 DDR readbacks, secure startup and complete UART, numeric FAIL. All25000 injection hidden sums equal last active weight row, zero hidden/output spikes and 5070 input-only bursts. New scaled synchronous single-port RAM read/commit/clear, compact path unchanged, late fault regression and OOC Vivado functional netlist replay gate. Exact primitive cause not proved. Owner full scaled integrated simulation hit 60s host timeout; diagnostic bench/runner only extends scaled budget to 240s, reports flushed progress and retains watchdog. No changed DUT in this increment; full pass still required. No new hardware.
+[Physical failure analysis and RMW repair](../docs/M08_6_4_TRACK_B_PHYSICAL_LAST_ROW_FAILURE_AND_RMW_REPAIR_2026_12_16.md) records actual original191/191 ledger, 6 DDR readbacks, secure startup and complete UART, numeric FAIL. All25000 injection hidden sums equal last active weight row, zero hidden/output spikes and 5070 input-only bursts. New scaled synchronous single-port RAM read/commit/clear, compact path unchanged, late fault regression and OOC Vivado functional netlist replay gate. Exact primitive cause not proved. Owner full scaled and downstream functional tests now PASS (12/12). Native attempt ieTa0vdw refused banner before synthesis; new actual Tcl version -short exact gate and separate wrapper tests. No changed DUT in this increment. No new hardware.
 
 ### Verification and acceptance
 
 | Boundary | Actual status / reference | Outstanding |
 |---|---|---|
 | PC/source | Independent actual trace/last-row reconstruction PASS diagnostic; repair candidate | Focused source tests/exact CI |
-| Actual RTL | Prior routed source CI/replay passed but physical FAIL; repaired compact and scaled public-port PASS; full scaled timeout | Diagnostic full scaled regression and trained replay |
+| Actual RTL | Prior routed source CI/replay passed but physical FAIL; repaired compact/scaled accumulator, tick, frame, AXI owner 12/12 PASS | Exact CI and trained replay |
 | Native | Old route met timing but numeric FAIL | New OOC netlist simulation before full route |
 | Owner/native | Old boot/loader/pack/preflight passed; unchanged originals historical | New native repair gate |
 | Physical | Compact full1024 accepted; scaled physical failed; 16 consumed guards | New exact artifact and physical gates |
@@ -39,7 +39,7 @@ Preserve original failed physical r0wqwu5G, all16 consumed guards (including fai
 
 **Goal:** Qualify scaled explicit RMW bank repair at RTL and actual vendor synthesized functional netlist.  
 **Relevant files:** [technical record](../docs/M08_6_4_TRACK_B_PHYSICAL_LAST_ROW_FAILURE_AND_RMW_REPAIR_2026_12_16.md), [accumulator](../rtl/m08/m08_option_b_accumulator.v), [public-port bench](../rtl/m08/tb_m08_option_b_bank_native.sv), [native runner](../scripts/m08_option_b_bank_native.py).  
-**Sequence:** focused accumulator diagnostic test (full scaled pass required; investigate last checkpoint on timeout), downstream source tests/exact CI; board-off OOC synthesis and actual XSim functional replay; independently review original. Only then plan integrated native route and vendor functional replay, exact new binding and 17th distinct cold guard.  
+**Sequence:** preserve accepted owner functional results and failed native version receipt; focused wrapper tests/exact CI; board-off OOC synthesis and actual XSim functional replay; independently review original. Only then plan integrated native route and vendor functional replay, exact new binding and 17th distinct cold guard.  
 **Stop:** any source/hash/functional/netlist/CI mismatch; preserve failure; no physical attempt or unchanged reroute.
 
 ### Owner-local verification (board off)
