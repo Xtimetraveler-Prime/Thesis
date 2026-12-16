@@ -7,13 +7,13 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-16 America/Denver  
-**Session mode:** development; scaled timed Linux received; population BL31/loader candidate; board off
+**Session mode:** development; scaled population cold preflight; board off
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
 **Inspected pre-increment HEAD:** `47e5607b31a582fc42a79ac722dc7712b8df7c2f` (native scaled Linux original verified)
 **Last routed functional revision:** `1e0d8cbe45bc350ab7446f461c94ce68bf738132` (+0.237/+0.011ns; physical pending)
-**Current milestone:** M08.6.4 ACTIVE; scaled population binding/loader next
+**Current milestone:** M08.6.4 ACTIVE; population cold preflight
 **Next milestone:** M08.7 after scaled physical pilot/population
 
 ### Objective and completed work
@@ -22,7 +22,7 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 ### Verification and next task
 
-Run focused tests and owner preparation with original pilot prep, scaled Linux and owner oracle. Review original before distinct cold preflight and physical release. Preserve 17 consumed guards and all96 LIVE exchanges, frozen TRAIN/twin and sealed TEST. No board, reroute, retry, flash, merge or allocation release.
+Run focused cold gate tests and owner offline preflight; review original and pin release before physical execution. See [cold gate](../docs/M08_6_4_SCALED_POPULATION_COLD_GATE_2026_12_16.md).
 
 
 ## Accepted engineering foundations
