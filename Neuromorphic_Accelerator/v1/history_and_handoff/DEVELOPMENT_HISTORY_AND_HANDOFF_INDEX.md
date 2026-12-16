@@ -7,56 +7,38 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-16 America/Denver  
-**Session mode:** development; scaled native route ACCEPTED; offline export candidate  
+**Session mode:** development; scaled export completed; filename-only verifier recovery  
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
-**Last verified routed functional revision:** `94c9fbf26278ca9ef2a8a99e00dd28235d30ef7b`, exact CI17/17; new commit adds offline export tooling only (verify live HEAD/CI)  
-**Current milestone:** M08.6.4 ACTIVE; Option B Track A complete, Track B route accepted, physical pilot/population outstanding  
+**Routed functional revision:** `94c9fbf26278ca9ef2a8a99e00dd28235d30ef7b`, CI17/17 PASS; export revision `2abea61a2fd8790531ac5ae12c07fc4d4eaf89ca`; new recovery commit (verify live HEAD/CI)  
+**Current milestone:** M08.6.4 ACTIVE; Option B Track A accepted; Track B route accepted, export completed, Linux and physical pilot/population outstanding  
 **Next milestone:** M08.7 formal matched evaluation after M08.6.4
 
-### Objective and completed work
+[Export recovery record](../docs/M08_6_4_TRACK_B_EXPORT_RECOVERY_2026_12_16.md) independently verifies 42/42 export ledger, 25/25 captured source identities, embedded original route 85/85, successful vendor completion and exact XSA bit/HWH. Original result INCOMPLETE solely due to wrong Python filename after vendor export. New shared explicit report mapping and pinned offline recovery. Native route +0.492/+0.011ns preserved. No new RTL, Vivado, physical or binding action.
 
-[Track B fourth route acceptance and export](../docs/M08_6_4_TRACK_B_NATIVE_ACCEPTANCE_AND_EXPORT_2026_12_16.md) verifies 85/85 ledger, 19/19 source identities, 100MHz WNS +0.492ns, WHS +0.011ns, zero TNS/THS and failing endpoints. 18695 LUT, 16232 FF, 1 DSP; reviewed DPOP-3/4 only. Prior frozen trained replay exact, CI17/17. New exact checkpoint export guard, existing scaled disabled Linux source. [Track A full1024 acceptance](../docs/M08_6_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_AND_COMPARISON_2026_12_16.md) unchanged.
-
-### Verification and acceptance
-
-| Boundary | Actual status |
-|---|---|
-| CI/RTL | Routed revision 17/17 PASS; actual host/RTL logs reviewed, frozen replay report exact; new tooling CI pending |
-| Native | Track B route ACCEPTED only; no bit/XSA yet. Exact owner-local DCP hash and size in technical record |
-| Linux / binding | Scaled disabled pilot not yet built; no binding, FSBL/PMU, TF-A or new capture oracle accepted |
-| Physical | Track A full1024 accepted; Track B not run |
-| Comparison | No new physical measurements; route resource reductions documented |
-
-### Outstanding issues and do-not-repeat constraints
-
-Preserve accepted fourth route KkOMUToz and its owner-local DCP, all three failed originals MEOXgge3/tgFcBbIS/lrHWM5oE, accepted compact artifacts and all fifteen guards. All96 exchanges/LIVE; frozen twin, sealed TEST, no retraining, no merge, no allocation release, flash, warm rearm, reroute or repeat accepted physical/replay. Offline tasks independently permitted; no boot or physical grant.
-
-### Next concrete development task
-
-**Goal:** Export exact accepted scaled DCP and build disabled trace-capable ordinal0 Linux pilot.  
-**Files:** [technical record and commands](../docs/M08_6_4_TRACK_B_NATIVE_ACCEPTANCE_AND_EXPORT_2026_12_16.md), new scaled export Python/Tcl/tests, existing prepare/stage/build Linux.  
-**Sequence:** verify exact-head CI and focused owner tests; export original copied checkpoint without rebuild and build disabled Linux separately; independently review both original archives, then FSBL/PMU and secure binding.  
-**Stop:** any source, DCP, report or export identity mismatch; any Linux build/extent/DT failure. No physical launch or binding without fresh exact evidence. Do not reroute accepted DCP.
+**Next:** run focused export/recovery tests and exact CI; recover existing original export Npx7ysVn into fresh separate receipt, submit it and original disabled scaled Linux build archive (if not built, follow [prior record](../docs/M08_6_4_TRACK_B_NATIVE_ACCEPTANCE_AND_EXPORT_2026_12_16.md) Linux commands). Do not rerun Vivado or trained replay. Review both originals before FSBL/PMU and secure binding. Keep original route KkOMUToz, all three failed routes, accepted compact artifacts, all15 guards, all96 exchanges/LIVE, frozen twin, sealed TEST. No merge, allocation release, flash, warm rearm or board launch.
 
 ### Owner-local verification (board off)
 
 ```bash
 cd ~/Git/Thesis
 git status --short
-git fetch origin
-git branch --show-current
 git pull --ff-only origin agent/neuromorphic-accelerator-v1-phase3-lifetime
 git log -1 --oneline
 source ~/Git/Thesis/.venv-p08/bin/activate
 cd Neuromorphic_Accelerator/v1
 export PYTHONDONTWRITEBYTECODE=1
-python3 -m unittest discover -s tests -p 'test_m08_option_b_track_b_export.py' -v
-python3 -m unittest discover -s tests -p 'test_m08_option_b_linux_source.py' -v
+python3 -m unittest discover -s tests -p 'test_m08_option_b_track_b_export*.py' -v
+BASE="$HOME/Thesis_Evidence/M08"
+EXPORT_B="$BASE/m08_option_b_track_b_export_Npx7ysVn"
+RECOVERY_B=$(mktemp -d "$BASE/m08_option_b_track_b_export_recovery_XXXXXXXX")
+python3 scripts/m08_option_b_track_b_export_recovery.py --archive "$EXPORT_B/original_option_b_track_b_export.tar.gz" --out "$RECOVERY_B"
+cat "$RECOVERY_B/receipt/result.json"
+sha256sum "$RECOVERY_B/original_option_b_track_b_export_recovery.tar.gz"
 ```
 
-See [technical record](../docs/M08_6_4_TRACK_B_NATIVE_ACCEPTANCE_AND_EXPORT_2026_12_16.md) for exact export and Linux CLI/paths and success markers. Follow [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), and [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git.
+Expected M08_OPTION_B_TRACK_B_EXPORT_RECOVERED_REVIEW_ONLY; stop on failure and retain original. Follow [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), and [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git.
 
 ## Accepted engineering foundations
 

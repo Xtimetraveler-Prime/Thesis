@@ -77,6 +77,38 @@ def review_reports(d):
                 methodology_checks=0)
 
 
+# Explicit names shared by native export and offline recovery.
+REPORT_FILES = {
+    "route_status.rpt": "export_route_status.rpt",
+    "route_drc.rpt": "export_drc.rpt",
+    "route_methodology.rpt": "export_methodology.rpt",
+    "route_timing.rpt": "export_timing.rpt",
+    "route_clocks.rpt": "export_clocks.rpt",
+    "clock_interaction.rpt": "export_clock_interaction.rpt",
+}
+
+
+def review_export_artifacts(d, original_route, review):
+    """Review only already produced files. No vendor execution."""
+    if review_reports({name: d[path] for name, path in REPORT_FILES.items()}) != review:
+        raise ValueError("reopened route review differs")
+    if d["export_checks.txt"] != b"max=0.492\nmin=0.011\nfan=GND_OBUF_A12\nphysical_release=NO\n":
+        raise ValueError("export check identity")
+    log = d["vivado_stdout.txt"].decode(errors="replace").splitlines()
+    if log.count("M08_OPTION_B_TRACK_B_EXACT_EXPORT_COMPLETE") != 1 or log[-1:] != ["exit=0"]:
+        raise ValueError("native export incomplete")
+    bit = d["nbo1_option_b.bit"]
+    header = parse_bit(bit)
+    if header["design"].split(";")[0] != TOP:
+        raise ValueError("bit design identity")
+    with tempfile.TemporaryDirectory() as tmp:
+        xsa = Path(tmp) / "nbo1_option_b.xsa"
+        xsa.write_bytes(d["nbo1_option_b.xsa"])
+        identity = inspect_xsa(xsa, bit, original_route)
+    return dict(bitstream=dict(bytes=len(bit), sha256=sha(bit), header=header),
+                xsa=dict(bytes=len(d["nbo1_option_b.xsa"]), sha256=sha(d["nbo1_option_b.xsa"]), **identity))
+
+
 def verify_sources(d, names, original_rev, rev):
     observed = {k.removeprefix("inputs/"): v for k, v in d.items() if k.startswith("inputs/")}
     if set(observed) != set(names):
@@ -180,20 +212,10 @@ def export(out, original):
             raise ValueError("native export incomplete")
         verify_project(original, d)
         verify_project(work, d)
-        observed = {name: (receipt / ("export_" + name.removeprefix("route_"))).read_bytes()
-                    for name in ("route_status.rpt", "route_drc.rpt", "route_methodology.rpt",
-                                 "route_timing.rpt", "route_clocks.rpt")}
-        observed["clock_interaction.rpt"] = (receipt / "export_clock_interaction.rpt").read_bytes()
-        if review_reports(observed) != review:
-            raise ValueError("reopened route review differs")
-        bit = (receipt / "nbo1_option_b.bit").read_bytes()
-        header = parse_bit(bit)
-        if header["design"].split(";")[0] != TOP:
-            raise ValueError("bit design identity")
-        xsa = receipt / "nbo1_option_b.xsa"
-        identity = inspect_xsa(xsa, bit, d)
-        result.update(status=PASS, bitstream=dict(bytes=len(bit), sha256=sha(bit), header=header),
-                      xsa=dict(bytes=xsa.stat().st_size, sha256=sha(xsa.read_bytes()), **identity))
+        files = {name: (receipt / name).read_bytes() for name in
+                 (*REPORT_FILES.values(), "export_checks.txt", "vivado_stdout.txt",
+                  "nbo1_option_b.bit", "nbo1_option_b.xsa")}
+        result.update(status=PASS, **review_export_artifacts(files, d, review))
     except Exception as exc:
         result["error"] = str(exc)
     finally:

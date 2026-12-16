@@ -50,6 +50,15 @@ class ExportTests(unittest.TestCase):
             with self.subTest(n=n, a=a), self.assertRaises(ValueError):
                 e.review_reports(dict(d, **{n: d[n].replace(a, b)}))
 
+    def test_export_report_names(self):
+        actual = dict((path, reports()[name]) for name, path in e.REPORT_FILES.items())
+        self.assertEqual(e.REPORT_FILES["route_status.rpt"], "export_route_status.rpt")
+        self.assertEqual(e.review_reports({name: actual[path] for name, path in e.REPORT_FILES.items()}),
+                         e.review_reports(reports()))
+        # Native Tcl filenames, not synthetic aliases, are authoritative.
+        for path in e.REPORT_FILES.values():
+            self.assertIn(path, (ROOT / e.TCL).read_text())
+
     def test_original_pins(self):
         with self.assertRaises(ValueError):
             e.verify_receipt(b"not accepted", e.ROUTE_REV)
