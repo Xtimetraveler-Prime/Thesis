@@ -17,11 +17,24 @@ SOURCES=("m08_m085_normal_control_bridge.v","m08_option_b_secure_authority.v",
 
 @unittest.skipUnless(shutil.which("iverilog") and shutil.which("vvp"),"real Icarus required")
 class ProtectedFrameTests(unittest.TestCase):
+    def test_status_capture_and_denial(self):
+        for hidden in (32,1000):
+            with self.subTest(hidden=hidden),tempfile.TemporaryDirectory() as tmp:
+                exe=Path(tmp)/"status"
+                subprocess.run(["iverilog","-g2012","-s","tb_m08_option_b_status",
+                    f"-Ptb_m08_option_b_status.HIDDEN={hidden}","-o",str(exe),
+                    str(RTL/"m08_option_b_frame_control.v"),
+                    str(RTL/"tb_m08_option_b_status.sv")],check=True,timeout=30)
+                result=subprocess.run(["vvp",str(exe)],capture_output=True,text=True,timeout=30)
+                self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+                self.assertIn(f"M08_OPTION_B_STATUS_SNAPSHOT_PASS hidden={hidden} cases=8",result.stdout)
+                print(result.stdout,end="")
+
     def test_actual_hpm(self):
         for hidden,trace,enable,marker in (
             (32,0,0,"M08_OPTION_B_HPM_DEFAULT_DENY_PASS"),
-            (32,1,1,"M08_OPTION_B_PROTECTED_FRAME_PASS hidden=32 trace=1 records=1092 cases=5"),
-            (1000,0,1,"M08_OPTION_B_PROTECTED_FRAME_PASS hidden=1000 trace=0 records=0 cases=5"),
+            (32,1,1,"M08_OPTION_B_PROTECTED_FRAME_PASS hidden=32 trace=1 records=1092 cases=6"),
+            (1000,0,1,"M08_OPTION_B_PROTECTED_FRAME_PASS hidden=1000 trace=0 records=0 cases=6"),
         ):
             with self.subTest(hidden=hidden,trace=trace,enable=enable),tempfile.TemporaryDirectory() as tmp:
                 exe=Path(tmp)/"sim"

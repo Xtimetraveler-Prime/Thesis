@@ -317,7 +317,31 @@ module tb_m08_option_b_hpm_control #(
         if(actual_ar!=1||actual_r!=n||pending||hp_quiet||!fault||ready||result_valid||authority_live)
             $fatal(1,"observer fault drain/quarantine");
         cases=cases+1;
-        if(checks!=(TRACE?26*N:0)||cases!=5)$fatal(1,"coverage");
+        // The normal HPM bridge must deny a status transaction whose
+        // observation fault arrives during the new CSR snapshot stage.
+        reset();grant();
+        s_axi_araddr=NORMAL+40'h10;s_axi_aruser=NORMAL_USER;s_axi_arprot=3'b011;
+        s_axi_arvalid=1;#1;
+        if(!s_axi_arready)$fatal(1,"status AR");
+        cycle;s_axi_arvalid=0;
+        watchdog=0;
+        while(!dut.control.status_pending&&watchdog<1000)begin cycle;watchdog=watchdog+1;end
+        if(!dut.control.status_pending||s_axi_rvalid)$fatal(1,"status capture missing");
+        inject_hp_rvalid=1;cycle;inject_hp_rvalid=0;#1;
+        if(!hp_fault||authority_live||dut.permit||ready||result_valid)
+            $fatal(1,"status capture fault not denied");
+        watchdog=0;
+        while(!s_axi_rvalid&&watchdog<1000)begin cycle;watchdog=watchdog+1;end
+        if(!s_axi_rvalid||s_axi_rresp!==2'b11||s_axi_rdata!==128'd0||
+           s_axi_rid!==s_axi_arid||!s_axi_rlast)$fatal(1,"faulted status escaped");
+        repeat(3)cycle;
+        if(!s_axi_rvalid||s_axi_rresp!==2'b11||s_axi_rdata!==128'd0)
+            $fatal(1,"denied response not held");
+        s_axi_rready=1;cycle;s_axi_rready=0;
+        if(s_axi_rvalid||actual_ar||ready||result_valid||!fault)
+            $fatal(1,"status fault retired incorrectly");
+        cases=cases+1;
+        if(checks!=(TRACE?26*N:0)||cases!=6)$fatal(1,"coverage");
         $display("M08_OPTION_B_PROTECTED_FRAME_PASS hidden=%0d trace=%0d records=%0d cases=%0d",HIDDEN,TRACE,checks,cases);$finish;
     end
     initial begin #100000000;$fatal(1,"timeout");end

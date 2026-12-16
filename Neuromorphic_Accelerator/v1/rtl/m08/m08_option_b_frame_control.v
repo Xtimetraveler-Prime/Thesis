@@ -48,6 +48,11 @@ module m08_option_b_frame_control #(
     reg [4:0] row_word;
     reg [5:0] trace_word;
     reg trace_response;
+    // Only the polling status read gets a capture stage. Snapshot the
+    // old AR-edge status, then recheck live before offering a response.
+    // Neither this register nor its validity drives work admission.
+    reg status_pending,status_allowed;
+    reg [5:0] status_snapshot;
     wire live=authority_live&&!fault&&!stop&&!engine_fault;
     wire header_ready=live&&engine_ready&&!staged&&!frame_valid&&!loading&&!result_ready;
     wire row_ready=live&&loading&&load_ready&&!load_valid;
@@ -56,7 +61,7 @@ module m08_option_b_frame_control #(
     wire [1023:0] dropped_pad={{(1024-HIDDEN){1'b0}},dropped_hidden};
     assign s_axi_awready=retention_resetn&&!aw_pending&&!s_axi_bvalid;
     assign s_axi_wready=retention_resetn&&!w_pending&&!s_axi_bvalid;
-    assign s_axi_arready=retention_resetn&&!s_axi_rvalid;
+    assign s_axi_arready=retention_resetn&&!s_axi_rvalid&&!status_pending;
     assign trace_ready=trace_live&&s_axi_rvalid&&s_axi_rready&&trace_response&&trace_word==63;
     always @(posedge clk)begin
         if(!retention_resetn)begin
@@ -65,6 +70,7 @@ module m08_option_b_frame_control #(
             staged<=0;loading<=0;frame_valid<=0;frame_id<=0;frame_trace<=0;
             load_valid<=0;load_index<=0;load_data<=0;row_word<=0;
             trace_word<=0;trace_response<=0;result_ready<=0;stop<=0;fault<=0;
+            status_pending<=0;status_allowed<=0;status_snapshot<=0;
         end else begin
             result_ready<=0;
             if(frame_valid&&engine_ready)frame_valid<=0;
@@ -106,7 +112,18 @@ module m08_option_b_frame_control #(
                 if(trace_response&&trace_live)trace_word<=trace_word+1'b1;
                 trace_response<=0;
             end
-            if(s_axi_arvalid&&s_axi_arready)begin
+            if(status_pending)begin
+                // A denied snapshot cannot become authorized later. A
+                // newly detected fault/STOP/loss must suppress the response
+                // before RVALID. Once offered, AXI stability is unchanged.
+                status_pending<=0;status_allowed<=0;
+                s_axi_rvalid<=1;trace_response<=0;
+                s_axi_rresp<=status_allowed&&live ? 2'b00 : 2'b11;
+                s_axi_rdata<=status_allowed&&live ? {26'd0,status_snapshot} : 32'd0;
+            end else if(s_axi_arvalid&&s_axi_arready&&s_axi_araddr==12'h010)begin
+                status_pending<=1;status_allowed<=live&&s_axi_arprot==3'b011;
+                status_snapshot<={row_ready,trace_live,stop,(fault||engine_fault),result_live,header_ready};
+            end else if(s_axi_arvalid&&s_axi_arready)begin
                 s_axi_rvalid<=1;s_axi_rresp<=0;s_axi_rdata<=0;trace_response<=0;
                 if(!live||s_axi_arprot!=3'b011)s_axi_rresp<=3;
                 else case(s_axi_araddr)
@@ -114,7 +131,6 @@ module m08_option_b_frame_control #(
                     12'h004:s_axi_rdata<=32'h00010000;
                     12'h008:s_axi_rdata<=GEOMETRY;
                     12'h00c:s_axi_rdata<=32'h00100000;
-                    12'h010:s_axi_rdata<={26'd0,row_ready,trace_live,stop,(fault||engine_fault),result_live,header_ready};
                     12'h014:s_axi_rdata<=1;
                     12'h018:s_axi_rdata<=result_live?result_frame:0;
                     12'h01c:s_axi_rdata<=result_live?32'd25:0;
