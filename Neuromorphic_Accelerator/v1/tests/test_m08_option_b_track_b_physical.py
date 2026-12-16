@@ -33,10 +33,14 @@ def exact_report():
 class ColdTests(unittest.TestCase):
     def test_release_locked_and_guard_immutable(self):
         raw=exact_report()
-        self.assertIsNone(p.REVIEWED_PREFLIGHT_SHA)
+        self.assertEqual(p.ARCHIVE,"original_option_b_track_b_physical.tar.gz")
         with tempfile.TemporaryDirectory() as tmp:
             base=Path(tmp)
-            with self.assertRaisesRegex(ValueError,"release LOCKED"):
+            with patch.object(p,"REVIEWED_PREFLIGHT_SHA",None):
+                with self.assertRaisesRegex(ValueError,"release LOCKED"):
+                    p.reserve(base,base/"session","rev",raw)
+            self.assertEqual(list(base.iterdir()),[])
+            with self.assertRaisesRegex(ValueError,"reviewed preflight original required"):
                 p.reserve(base,base/"session","rev",raw)
             self.assertEqual(list(base.iterdir()),[])
             with patch.object(p,"require_release") as release:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact Option B Track B correctness-only cold launcher; release locked pending review.
+"""Exact Option B Track B correctness-only cold launcher; reviewed preflight pinned; exact release CI required.
 
 Offline verification does not touch the UART, JTAG, persistent attempt guard or
 board. The independently reviewed trained AXI replay pin is mandatory.
@@ -30,7 +30,7 @@ PIXELS_SHA="5978f00e0f60c14e1ee17ea73f08f071516de8d0eb89b0e7cab1753d53d7fcd3"
 XSDB_PATH="/home/dna/Vivado/2025.2/Vivado/bin/xsdb"
 ATTEMPT="m08_option_b_track_b_attempt_"+PACK_SHA+".json"
 PREFIX="m08_option_b_track_b_physical_"
-ARCHIVE="original_option_b_track_a_physical.tar.gz"
+ARCHIVE="original_option_b_track_b_physical.tar.gz"
 OFFLINE="M08_OPTION_B_TRACK_B_COLD_GATE_OFFLINE_ONLY"
 SUCCESS="M08_OPTION_B_TRACK_B_NUMERIC_REVIEW_COMPLETE_INDEPENDENT_ACCEPTANCE_REQUIRED"
 SELF="scripts/m08_option_b_track_b_physical.py"
@@ -45,7 +45,9 @@ TRAINED_REPLAY_SHA="f6a9dd9d443866f9ef3160982c6114b5d966698a82cdfc937ee9e16b2260
 TRAINED_REPLAY_BYTES=1269
 # Must remain locked until the original owner cold preflight is reviewed and
 # a new release commit passes exact-head CI. No operator override.
-REVIEWED_PREFLIGHT_SHA=None
+REVIEWED_PREFLIGHT_SHA="9ec1483bbaa7bf5e60eb407ef71dd09886f91227e2a93aadde4058ec4f04d020"
+PREFLIGHT_REV="0d2797151fd1d0bbc84f8608b0d30b49cbed7f4c"
+PREFLIGHT_BYTES=334166
 PREFLIGHT_PREFIX="m08_option_b_track_b_cold_preflight_"
 PREFLIGHT_ARCHIVE="original_option_b_track_b_cold_preflight.tar.gz"
 POP_PHYSICAL_SHA="edd936b222d70b7b1c2a1f1d12f4f86292a4df065202a15448ee15999608e897"
@@ -110,7 +112,11 @@ def require_release(raw,preflight=None):
     import m08_option_b_track_b_native_pack as pack
     q=pack.q
     if preflight is None:raise ValueError("reviewed preflight original required")
-    d=q.records(q.exact(preflight,REVIEWED_PREFLIGHT_SHA,"reviewed scaled cold preflight"))
+    d=q.records(q.exact(preflight,REVIEWED_PREFLIGHT_SHA,"reviewed scaled cold preflight",PREFLIGHT_BYTES))
+    if len(d)!=165 or d["owner_revision.txt"].decode().strip()!=PREFLIGHT_REV:
+        raise ValueError("reviewed preflight ledger/revision")
+    if d["accepted_trained_axi_replay.json"]!=raw:
+        raise ValueError("reviewed preflight replay mismatch")
     r=json.loads(d["result.json"])
     if (r.get("status")!=OFFLINE or r.get("historical_guards_verified")!=15 or
         r.get("xsdb_smoke_pass") is not True or

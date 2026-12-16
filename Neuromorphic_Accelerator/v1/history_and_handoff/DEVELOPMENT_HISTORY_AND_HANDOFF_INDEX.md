@@ -7,16 +7,18 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-16 America/Denver  
-**Session mode:** development; scaled loader accepted offline; distinct cold launcher locked; no physical release  
+**Session mode:** development; scaled cold preflight accepted; release candidate pending exact CI; no physical execution  
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
-**Inspected pre-increment HEAD:** `1a12da2a140041da9fc82903f3ebe9ece79ca56a`  
+**Inspected pre-increment HEAD:** `0d2797151fd1d0bbc84f8608b0d30b49cbed7f4c`  
 **Last routed functional revision:** `94c9fbf26278ca9ef2a8a99e00dd28235d30ef7b`  
-**Current milestone:** M08.6.4 ACTIVE; Track A accepted, Track B native/capture/loader accepted offline; cold preflight pending  
+**Current milestone:** M08.6.4 ACTIVE; Track A accepted, Track B native/capture/loader accepted offline; cold preflight accepted; release CI pending  
 **Next milestone:** M08.7 after scaled physical pilot/population
 
 ### Objective and completed work
+
+[Scaled cold preflight acceptance](../docs/M08_6_4_TRACK_B_COLD_PREFLIGHT_ACCEPTANCE_2026_12_16.md) records original165/165 ledger, 15 guards, exact smoke and replay; release candidate pins original and corrects archive name. Both exact CI gates pending at review.
 
 [Scaled loader acceptance and locked cold gate](../docs/M08_6_4_TRACK_B_LOADER_ACCEPTANCE_AND_COLD_GATE_2026_12_16.md) records original153/153 ledger and nested validation, exact nine bundle files, byte-exact pure loader replay and real Tcl definitions-only PASS, actual XSDB no-connect smoke. New distinct locked scaled launcher checks existing trained replay, all15 guards, 2MiB UART cap and 600s host backstop, seals offline preflight before independent review/release. No new hardware.
 
@@ -28,23 +30,23 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 | Actual RTL | Routed revision and frozen trained replay accepted; unchanged | No repeat |
 | CI | Parent host retry dependency installation and targeted M08 passed, full discovery in progress at inspection | Exact new HEAD |
 | Owner/native | BL31/capture/loader originals accepted; prior actual XSDB smoke PASS | Owner cold preflight, live historical guards/fresh smoke |
-| Physical | Compact full1024 accepted; 15 consumed guards; scaled release locked | Scaled pilot/population not run |
+| Physical | Compact full1024 accepted; 15 consumed guards; scaled release candidate pending CI | Scaled pilot/population not run |
 | Measurement | Scaled expected traffic only; service time NOT MEASURED | Separate timing after traced pilot |
 
 ### Outstanding issues and do-not-repeat constraints
 
-Preserve all original archives including uploaded loader, baseline Q4GcFMmx, route KkOMUToz, failed routes MEOXgge3/tgFcBbIS/lrHWM5oE, export Npx7ysVn, Linux q0oYDkRc, weights 9CDxP4fu, all15 guards, original TRAIN pool, frozen twin and sealed TEST. Retain all96 LIVE exchanges. No reroute, bitgen, Linux/FSBL/PMU/BL31 rebuild, repeated accepted replay/capture/loader generation, physical release, allocation release, flash, warm rearm or merge. Owner-local original guard chain and fresh XSDB unavailable in assistant scratch. Release pin None.
+Preserve all original archives including uploaded loader, baseline Q4GcFMmx, route KkOMUToz, failed routes MEOXgge3/tgFcBbIS/lrHWM5oE, export Npx7ysVn, Linux q0oYDkRc, weights 9CDxP4fu, all15 guards, original TRAIN pool, frozen twin and sealed TEST. Retain all96 LIVE exchanges. No reroute, bitgen, Linux/FSBL/PMU/BL31 rebuild, repeated accepted replay/capture/loader generation, physical release, allocation release, flash, warm rearm or merge. Owner-local original guard chain and fresh XSDB unavailable in assistant scratch. Exact preflight pinned; physical execution contingent on both CI gates and local tests.
 
 ### Next concrete development task
 
-**Goal:** Verify distinct locked scaled cold launcher and receive original offline preflight.  
+**Goal:** Verify release candidate and obtain first scoped physical traced pilot after exact CI.  
 **Relevant files:** [technical record](../docs/M08_6_4_TRACK_B_LOADER_ACCEPTANCE_AND_COLD_GATE_2026_12_16.md), [launcher](../scripts/m08_option_b_track_b_physical.py), [tests](../tests/test_m08_option_b_track_b_physical.py).  
-**Sequence:** focused tests/exact CI, exact existing pack/replay, board-off verify-only with all15 guards and private-PTY no-connect smoke; independently review sealed receipt and release commit.  
-**Stop:** any source/hash/guard/tool mismatch; preserve failure; no direct Tcl or physical attempt.
+**Sequence:** focused tests and both exact CI gates; use original accepted pack/replay/preflight, supervised single cold pilot; independent physical original review.  
+**Stop:** any source/hash/guard/tool/CI mismatch; preserve failure; no direct Tcl or retry.
 
 ### Owner-local verification (board off)
 
-Follow [exact commands and markers](../docs/M08_6_4_TRACK_B_LOADER_ACCEPTANCE_AND_COLD_GATE_2026_12_16.md#owner-local-verification-board-off). Expected M08_OPTION_B_TRACK_B_COLD_GATE_OFFLINE_ONLY. Follow [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Prior checkpoint preserved in Git; no competing active handoff.
+Follow [release review](../docs/M08_6_4_TRACK_B_COLD_PREFLIGHT_ACCEPTANCE_2026_12_16.md). Expected M08_OPTION_B_TRACK_B_NUMERIC_REVIEW_COMPLETE_INDEPENDENT_ACCEPTANCE_REQUIRED only after exact CI and supervised cold execution. Follow [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Prior checkpoint preserved in Git; no competing active handoff.
 
 ## Accepted engineering foundations
 
