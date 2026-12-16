@@ -6,40 +6,53 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 ## Current handoff
 
-**As of:** 2026-12-16 America/Denver. PR #96 open/draft/unmerged, branch `agent/neuromorphic-accelerator-v1-phase3-lifetime`. Parent 24644e8d5d26a63175fef3f45a3502da9496e338 CI17/17 PASS. M08.6.4 ACTIVE: traced pilot, full1024 oracle, timed Linux, BL31, offline pack, XSDB completion and final cold preflight accepted. [Exact cold release qualification](../docs/M08_6_4_TRACK_A_POPULATION_COLD_RELEASE_2026_12_16.md): preflight cf9a5601cbe09e6b73dde0960301c6f742285902fade9adbd7a99a7c3db1e8c5, ledger164/164, source142/142, 14 guards exact, actual Tcl syntax/XSDB smoke PASS; five focused tests and synthetic capture replay PASS. Release pin implemented; exact new CI must pass before one cold supervised owner CLI. No board run yet, no repeat pilot or build. Retain96. Track B route WNS -1.208ns FAIL; no unchanged reroute. Frozen twin and applications unchanged; no TEST/retrain/golden outputs/merge/flash/retry/allocation release.
+**As of:** 2026-12-16 America/Denver  
+**Session mode:** analysis/documentation and handoff complete; next chat normal development  
+**Repository:** `Xtimetraveler-Prime/Thesis`  
+**Project:** `Neuromorphic_Accelerator/v1/`  
+**Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; PR #96 open/draft/unmerged  
+**Inspected pre-handoff HEAD / last functional revision:** 6a4ac2ab279d89a30d13c0b90f7feea5f284150e, exact CI17/17 PASS  
+**Current milestone:** M08.6.4 ACTIVE, Option B Track A complete; Track B remaining  
+**Next milestone:** M08.7 formal matched evaluation only after M08.6.4 gates
 
-### Owner commands
+### Objective and completed work
 
-First keep board off and perform source/identity verification. Stop on any missing input, failing tests/CI or existing attempt guard. Only then configure the same cold JTAG mode while unpowered, connect JTAG/UART, close other serial clients, verify cooling and power on for the supervised one-shot run. Do not run generated Tcl directly.
+[Full1024 physical acceptance and comparison](../docs/M08_6_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_AND_COMPARISON_2026_12_16.md) is the canonical new result. Exact cold retained Option B Track A physical timed population accepted, independent UART/DDR/guard/ledger/ELF-source identity and signed64 full-pool recurrence. All 10240 counts/1024 predictions and every traffic record exact. Median84.282338ms, P95 84.748148ms, throughput11.862109 images/s; 2.846116x median speedup vs optimized Option A, still ~2.36x slower than compact frozen twin under different protection/timing scopes. No new source implementation or board test in handoff.
+
+### Verification and acceptance
+
+| Boundary | Actual status / reference |
+|---|---|
+| Source/CI | 6a4ac2ab279d89a30d13c0b90f7feea5f284150e: 17/17 successful exact-head checks ([M08](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49824543532/job/153515814207), [real RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49824543744/job/153515815531)); detailed job logs not reopened |
+| Native | [Track A route accepted](../docs/M08_6_3C6_NATIVE_LINUX_AND_TRACK_B_ROUTE_2026_12_15.md) +0.116/+0.012ns at 100MHz, unchanged exact bit; [Track B route FAIL](../docs/M08_6_3C6_NATIVE_FAILURES_AND_KERNEL_MACRO_FIX_2026_12_15.md) -1.208/+0.016ns |
+| Physical/application | [Accepted full1024 original](../docs/M08_6_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_AND_COMPARISON_2026_12_16.md) SHA edd936b222d70b7b1c2a1f1d12f4f86292a4df065202a15448ee15999608e897, 194/194 ledger, 6 readbacks exact, 15th guard consumed, all prior14 retained; original false acceptance flag unchanged |
+| Comparison | Prior Option A and frozen twin records reopened, not raw historical archives; descriptive single-session ratios; no isolated B timing decomposition, energy or new accuracy claim |
+
+### Outstanding issues and do-not-repeat constraints
+
+Track B Option B timing failure is the blocker, not compact correctness. All 15 consumed guards and original accepted/failed artifacts preserved. New population guard SHA e87b72d129c2b98c4fac06e8f49d671131dd9645e8b8e735358d78427ce4bee3; disk copy owner-local; include exact fifteenth guard in future cold chain, no repeat. Keep all96 exchanges/LIVE; frozen twin/applications unchanged, TEST sealed, no retrain/golden outputs/flash/warm rearm/merge/allocation release. No physical authority for changed Track B design. B compact activity fit suggests fixed costs dominate but is not a measured control attribution; defer optimization after scaled correctness.
+
+### Next concrete development task
+
+**Goal:** Repair Option B Track B 100MHz setup failure with source-first timing-cone audit and adversarial regressions, preserving immediate external denial, quarantine before commit/publication and AXI debt.  
+**Relevant files:** [failed route evidence](../docs/M08_6_3C6_NATIVE_FAILURES_AND_KERNEL_MACRO_FIX_2026_12_15.md); `rtl/m08/m08_option_b_secure_authority.v`, `m08_option_b_read_observer.v`, `m08_option_b_hpm_control.v`, `m08_option_b_frame_engine.v`, `m08_option_b_tick_engine.v`, `m08_option_b_accumulator.v`, existing Option B real RTL tests, `scripts/m08_option_b_native_route.py`. Inspect actual cone and current source before editing.  
+**Sequence:** audit RVALID/quiet/authority/permit CSR critical cone and high-fanout accumulator reset/enable; implement justified local/staged repair, not delayed external deny; run adversarial fault positions, response debt/late return, backpressure, no invalid publication and exact trained recurrence tests for both geometries; exact CI, then new isolated native Track B route at100MHz with original failed evidence retained. Do not regenerate or reroute compact merely to resume.  
+**Acceptance/stop:** source parity/fault tests PASS and route WNS/WHS nonnegative with no loop/critical DRC; no false-path/clock waiver, no unchanged reroute. If fails preserve original and narrow diagnosis. Separate scaled native/physical binding/release gates only after route acceptance; no physical run in next source increment.
+
+### Owner-local verification (documentation only; board off)
 
 ```bash
 cd ~/Git/Thesis
 git status --short
 git fetch origin
+git branch --show-current
 git pull --ff-only origin agent/neuromorphic-accelerator-v1-phase3-lifetime
 git log -1 --oneline
-source ~/Git/Thesis/.venv-p08/bin/activate
-source "$HOME/Vivado/2025.2/Vivado/settings64.sh"
 cd Neuromorphic_Accelerator/v1
-export PYTHONDONTWRITEBYTECODE=1
-python3 -m unittest discover -s tests -p 'test_m08_option_b_population_physical.py' -v
-BASE="$HOME/Thesis_Evidence/M08"
-PACK=$(find "$BASE" -type f -name original_option_b_population_native_pack.tar.gz -exec sha256sum {} + | awk '$1=="f4c51da65ae6a2da09615bda1699733f19367b789844324c84609ee52a62ead3" {sub(/^[^ ]+  /,""); print; exit}')
-COMP=$(find "$BASE" -type f -name original_option_b_population_xsdb_completion.tar.gz -exec sha256sum {} + | awk '$1=="33b3940e4259ea761c1b914bb1bfae5fe8930b0eb73bf4f6e34ffe9b8fc990cf" {sub(/^[^ ]+  /,""); print; exit}')
-PRE=$(find "$BASE" -type f -name original_option_b_population_cold_preflight.tar.gz -exec sha256sum {} + | awk '$1=="cf9a5601cbe09e6b73dde0960301c6f742285902fade9adbd7a99a7c3db1e8c5" {sub(/^[^ ]+  /,""); print; exit}')
-ORACLE="$BASE/m08_option_b_track_a_population_oracle_I4LIEx0S/population_oracle.json"
-sha256sum "$PACK" "$COMP" "$PRE" "$ORACLE"
-test ! -e "$BASE/m08_option_b_population_attempt_f4c51da65ae6a2da09615bda1699733f19367b789844324c84609ee52a62ead3.json"
-# Only after exact new CI passes and owner cold hardware checks:
-UART=/dev/serial/by-id/usb-Xilinx_ML_Carrier_Card_XFL1RK5M5ILQ-if01-port0
-OUT=$(mktemp -d "$BASE/m08_option_b_population_physical_XXXXXXXX")
-python3 scripts/m08_option_b_population_physical.py --run-population --approve-cold-population --pack "$PACK" --completion "$COMP" --oracle "$ORACLE" --preflight "$PRE" --uart "$UART" --out "$OUT"
-# Power off, preserve original regardless of result.
-cat "$OUT/receipt/application_session_result.json"
-sha256sum "$OUT/original_option_b_population_physical.tar.gz"
+git show --stat HEAD
 ```
 
-Expected M08_OPTION_B_POPULATION_TIMED_REVIEW_COMPLETE_INDEPENDENT_ACCEPTANCE_REQUIRED. Power off promptly on fault, cooling issue, completion or timeout; do not retry; preserve original archive even on failure and all guards. Upload original physical archive. No acceptance of numerical parity/timing until independent archive review. See [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md).
+No tests/builds/replay required for this documentation-only change. Stop if checkout has uncommitted conflict. Keep original `~/Thesis_Evidence/M08/m08_option_b_population_physical_bbHo5BRa/original_option_b_population_physical.tar.gz` and all guards intact. New chat use [stable continuation prompt](../development/templates/CONTINUATION_PROMPT.md) unchanged; follow [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git.
 
 ## Accepted engineering foundations
 
