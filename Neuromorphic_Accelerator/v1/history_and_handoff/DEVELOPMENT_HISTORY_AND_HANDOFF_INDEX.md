@@ -7,38 +7,36 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-16 America/Denver  
-**Session mode:** development; scaled export completed; filename-only verifier recovery  
+**Session mode:** development; scaled route/export and disabled Linux accepted, baseline boot-input candidate  
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
-**Routed functional revision:** `94c9fbf26278ca9ef2a8a99e00dd28235d30ef7b`, CI17/17 PASS; export revision `2abea61a2fd8790531ac5ae12c07fc4d4eaf89ca`; new recovery commit (verify live HEAD/CI)  
-**Current milestone:** M08.6.4 ACTIVE; Option B Track A accepted; Track B route accepted, export completed, Linux and physical pilot/population outstanding  
+**Routed functional revision:** `94c9fbf26278ca9ef2a8a99e00dd28235d30ef7b`, CI17/17 PASS; Linux/recovery revision `23d014aaabd7d08e12b481b45ddf8d890a3dbdde`; new boot-input commit (verify live HEAD/CI)  
+**Current milestone:** M08.6.4 ACTIVE; Option B Track A accepted; Track B route/export/disabled Linux accepted within offline scope; physical pilot/population outstanding  
 **Next milestone:** M08.7 formal matched evaluation after M08.6.4
 
-[Export recovery record](../docs/M08_6_4_TRACK_B_EXPORT_RECOVERY_2026_12_16.md) independently verifies 42/42 export ledger, 25/25 captured source identities, embedded original route 85/85, successful vendor completion and exact XSA bit/HWH. Original result INCOMPLETE solely due to wrong Python filename after vendor export. New shared explicit report mapping and pinned offline recovery. Native route +0.492/+0.011ns preserved. No new RTL, Vivado, physical or binding action.
+[Scaled Linux acceptance and boot inputs](../docs/M08_6_4_TRACK_B_LINUX_ACCEPTANCE_AND_BOOT_INPUTS_2026_12_16.md) independently verifies 82/82 ledger, 19/19 input identities, actual owner/vmlinux weight/pixel bytes, independent Image reconstruction, exact disabled DT and reserved pool. [Export recovery](../docs/M08_6_4_TRACK_B_EXPORT_RECOVERY_2026_12_16.md) verified original completed bit/XSA; scaled XSA PS init files equal compact pins. New baseline runner replays exact original export recovery and accepted Linux before fresh Vitis baseline compile/link; verify linked PM config against prior protected PMU. New source tests/CI pending, no protected FSBL or TF-A binding yet.
 
-**Next:** run focused export/recovery tests and exact CI; recover existing original export Npx7ysVn into fresh separate receipt, submit it and original disabled scaled Linux build archive (if not built, follow [prior record](../docs/M08_6_4_TRACK_B_NATIVE_ACCEPTANCE_AND_EXPORT_2026_12_16.md) Linux commands). Do not rerun Vivado or trained replay. Review both originals before FSBL/PMU and secure binding. Keep original route KkOMUToz, all three failed routes, accepted compact artifacts, all15 guards, all96 exchanges/LIVE, frozen twin, sealed TEST. No merge, allocation release, flash, warm rearm or board launch.
+**Next:** focused tests and exact CI; run new offline baseline using existing original export Npx7ysVn and Linux q0oYDkRc. Submit original boot-input archive even if failure. No need for separate recovery run if not already produced; if produced preserve it. No Vivado/Linux rebuild, no trained replay, no compact reroute. Separate protected FSBL and TF-A binding after baseline review. All15 consumed guards, all96 exchanges/LIVE, accepted compact artifacts, three failed and fourth accepted scaled routes, frozen twin, sealed TEST remain preserved. No physical launch, allocation release, flash, warm rearm or merge.
 
 ### Owner-local verification (board off)
 
 ```bash
 cd ~/Git/Thesis
 git status --short
+git fetch origin
+git branch --show-current
 git pull --ff-only origin agent/neuromorphic-accelerator-v1-phase3-lifetime
 git log -1 --oneline
 source ~/Git/Thesis/.venv-p08/bin/activate
 cd Neuromorphic_Accelerator/v1
 export PYTHONDONTWRITEBYTECODE=1
 python3 -m unittest discover -s tests -p 'test_m08_option_b_track_b_export*.py' -v
-BASE="$HOME/Thesis_Evidence/M08"
-EXPORT_B="$BASE/m08_option_b_track_b_export_Npx7ysVn"
-RECOVERY_B=$(mktemp -d "$BASE/m08_option_b_track_b_export_recovery_XXXXXXXX")
-python3 scripts/m08_option_b_track_b_export_recovery.py --archive "$EXPORT_B/original_option_b_track_b_export.tar.gz" --out "$RECOVERY_B"
-cat "$RECOVERY_B/receipt/result.json"
-sha256sum "$RECOVERY_B/original_option_b_track_b_export_recovery.tar.gz"
+python3 -m unittest discover -s tests -p 'test_m08_option_b_track_b_boot_inputs.py' -v
+python3 -m unittest discover -s tests -p 'test_m08_option_b_track_a_boot_inputs.py' -v
 ```
 
-Expected M08_OPTION_B_TRACK_B_EXPORT_RECOVERED_REVIEW_ONLY; stop on failure and retain original. Follow [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), and [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git.
+See [technical record](../docs/M08_6_4_TRACK_B_LINUX_ACCEPTANCE_AND_BOOT_INPUTS_2026_12_16.md) for exact native commands and expected review-only marker. Stop on any mismatch. Follow [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Prior checkpoint preserved in Git.
 
 ## Accepted engineering foundations
 
