@@ -7,22 +7,22 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-16 America/Denver  
-**Session mode:** development; compatibility accepted; BL31-only offline prep; board off
+**Session mode:** development; repaired offline prep accepted; cold preflight; board off
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
-**Inspected pre-increment HEAD:** `8cdb2bd4b4ea5275aad4bcef3f57a1548dcaf699` (actual compatibility original independently replayed PASS)
+**Inspected pre-increment HEAD:** `faaea4ca00a6d7479532eb852389576fc32bd223` (owner native prep PASS)
 **Last routed functional revision:** `1e0d8cbe45bc350ab7446f461c94ce68bf738132` (+0.237/+0.011ns; physical pending)
-**Current milestone:** M08.6.4 ACTIVE; compatibility accepted; offline native prep next
+**Current milestone:** M08.6.4 ACTIVE; distinct cold preflight next
 **Next milestone:** M08.7 after scaled physical pilot/population
 
 ### Objective and completed work
 
-[Repaired compatibility](../docs/M08_6_4_TRACK_B_RMW_COMPATIBILITY_2026_12_16.md) and [offline preparation](../docs/M08_6_4_TRACK_B_RMW_OFFLINE_PREPARATION_2026_12_16.md) record actual independent audit replay PASS and new BL31-only rebuild/loader candidate. No DUT change. Reuse exact protected FSBL, PMU, Linux, DT, initramfs, BL33, weights/pixels and host oracle.
+[Repaired cold preflight](../docs/M08_6_4_TRACK_B_RMW_COLD_PREFLIGHT_2026_12_16.md) records accepted BL31-only prep, actual bundle and runner delta, distinct offline-only preflight candidate. No more rebuilds.
 
 ### Verification and next task
 
-Run focused prep tests/exact CI and native build with original four inputs, board off. Independently review original (even failure); preserve compiled ELF if later check fails. Then distinct cold preflight and guard for repaired package. Preserve all16 consumed guards, frozen TRAIN pool/twin, sealed TEST and 96 LIVE exchanges. No board access, reroute, warm rearm, flash, allocation release or merge.
+Focused preflight tests/exact CI, owner offline run and original review. Preserve 16 consumed guards, all original evidence, frozen twin/TRAIN pool and sealed TEST; retain all96 exchanges. No physical execution mode in new preflight, no reserve, no warm rearm, flash, merge or allocation release. Separate reviewed cold release only after acceptance.
 
 
 ## Accepted engineering foundations
