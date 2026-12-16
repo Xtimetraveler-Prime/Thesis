@@ -7,44 +7,23 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-16 America/Denver  
-**Session mode:** development; scaled physical first attempt FAIL, new source repair; board off  
+**Session mode:** development; repaired route accepted; offline export candidate; board off
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
-**Inspected pre-increment HEAD:** `d81a527d357175db6de81970a7ac5b5d42152971` (owner 12/12 functional tests PASS; native stopped at banner check; CI 12/17 at inspection)  
-**Last routed functional revision:** `94c9fbf26278ca9ef2a8a99e00dd28235d30ef7b` (physical numeric FAIL, historical)  
-**Current milestone:** M08.6.4 ACTIVE; compact accepted; scaled repair and new native verification pending  
+**Inspected pre-increment HEAD:** `1e0d8cbe45bc350ab7446f461c94ce68bf738132` (CI17/17; owner RTL and native PASS)
+**Last routed functional revision:** `1e0d8cbe45bc350ab7446f461c94ce68bf738132` (+0.237/+0.011ns; physical pending)
+**Current milestone:** M08.6.4 ACTIVE; repaired Track B route accepted; export next
 **Next milestone:** M08.7 after scaled physical pilot/population
 
 ### Objective and completed work
 
-[Physical failure analysis and RMW repair](../docs/M08_6_4_TRACK_B_PHYSICAL_LAST_ROW_FAILURE_AND_RMW_REPAIR_2026_12_16.md) records actual original191/191 ledger, 6 DDR readbacks, secure startup and complete UART, numeric FAIL. All25000 injection hidden sums equal last active weight row, zero hidden/output spikes and 5070 input-only bursts. New scaled synchronous single-port RAM read/commit/clear, compact path unchanged, late fault regression and OOC Vivado functional netlist replay gate. Exact primitive cause not proved. Owner full scaled and downstream functional tests now PASS (12/12). Native attempt ieTa0vdw refused banner before synthesis; new actual Tcl version -short exact gate and separate wrapper tests. No changed DUT in this increment. No new hardware.
+[Repaired route acceptance and export](../docs/M08_6_4_TRACK_B_RMW_ROUTE_AND_EXPORT_2026_12_16.md) records native OOC and trained replay PASS, route ACCEPTED, owner DCP verified, separate exact export candidate. Owner elected to skip further integrated vendor simulation. Historical physical numerical failure remains preserved.
 
-### Verification and acceptance
+### Verification and next task
 
-| Boundary | Actual status / reference | Outstanding |
-|---|---|---|
-| PC/source | Independent actual trace/last-row reconstruction PASS diagnostic; repair candidate | Focused source tests/exact CI |
-| Actual RTL | Prior routed source CI/replay passed but physical FAIL; repaired compact/scaled accumulator, tick, frame, AXI owner 12/12 PASS | Exact CI and trained replay |
-| Native | Old route met timing but numeric FAIL | New OOC netlist simulation before full route |
-| Owner/native | Old boot/loader/pack/preflight passed; unchanged originals historical | New native repair gate |
-| Physical | Compact full1024 accepted; scaled physical failed; 16 consumed guards | New exact artifact and physical gates |
-| Measurement | Scaled pilot correctness FAIL, service time NOT MEASURED | Scaled timed population after parity |
+Run focused exporter tests and exact CI, then export from the original accepted checkpoint using the linked commands. Review the new original export before binding. Preserve 16 consumed guards, all old archives, original TRAIN pool and frozen twin, sealed TEST, all96 LIVE exchanges. No reroute, warm rearm, allocation release, flash, merge or physical release. Reuse unchanged qualified boot/software only after exact compatibility review. No new hardware operation.
 
-### Outstanding issues and do-not-repeat constraints
-
-Preserve original failed physical r0wqwu5G, all16 consumed guards (including failed scaled attempt), original loader/preflight/native/capture, baseline Q4GcFMmx, route KkOMUToz, failed routes MEOXgge3/tgFcBbIS/lrHWM5oE, export Npx7ysVn, Linux q0oYDkRc, weights 9CDxP4fu, original TRAIN pool, frozen twin and sealed TEST. Retain all96 LIVE exchanges. No repeat failed consumed physical run, no guard removal, warm rearm, allocation release, flash, merge, or unrelated rebuild. New route/bit/binding needed only after source and vendor gate; no hardware authority yet.
-
-### Next concrete development task
-
-**Goal:** Qualify scaled explicit RMW bank repair at RTL and actual vendor synthesized functional netlist.  
-**Relevant files:** [technical record](../docs/M08_6_4_TRACK_B_PHYSICAL_LAST_ROW_FAILURE_AND_RMW_REPAIR_2026_12_16.md), [accumulator](../rtl/m08/m08_option_b_accumulator.v), [public-port bench](../rtl/m08/tb_m08_option_b_bank_native.sv), [native runner](../scripts/m08_option_b_bank_native.py).  
-**Sequence:** preserve accepted owner functional results and failed native version receipt; focused wrapper tests/exact CI; board-off OOC synthesis and actual XSim functional replay; independently review original. Only then plan integrated native route and vendor functional replay, exact new binding and 17th distinct cold guard.  
-**Stop:** any source/hash/functional/netlist/CI mismatch; preserve failure; no physical attempt or unchanged reroute.
-
-### Owner-local verification (board off)
-
-Follow [exact commands](../docs/M08_6_4_TRACK_B_PHYSICAL_LAST_ROW_FAILURE_AND_RMW_REPAIR_2026_12_16.md#owner-local-verification-board-off). Expected M08_OPTION_B_BANK_POST_SYNTH_ONLY_PASS. Follow [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Prior checkpoint preserved in Git; no competing active handoff.
 
 ## Accepted engineering foundations
 
