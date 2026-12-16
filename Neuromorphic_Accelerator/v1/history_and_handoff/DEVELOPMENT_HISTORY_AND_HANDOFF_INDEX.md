@@ -7,44 +7,44 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-16 America/Denver  
-**Session mode:** development; protected FSBL original reviewed, scaled native TF-A source candidate; no physical release  
+**Session mode:** development; scaled native BL31 original reviewed; capture oracle candidate; no physical release  
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
-**Inspected pre-increment HEAD:** `17c16f7b443108f8bc17afc0208b563f35aa0b67` (exact CI 12 successful/5 in progress at inspection)  
+**Inspected pre-increment HEAD:** `b878323668dbdf5f12e2ac0d45a04bf1e2dfea58` (12 successful/5 running at inspection)  
 **Last routed functional revision:** `94c9fbf26278ca9ef2a8a99e00dd28235d30ef7b`  
-**Current milestone:** M08.6.4 ACTIVE; Option B Track A accepted; scaled native route/export/Linux/baseline accepted; protected FSBL original native ELF/patch/ledger reviewed, full source replay pending; scaled TF-A candidate  
+**Current milestone:** M08.6.4 ACTIVE; Track A accepted, Track B native route/export/Linux/FSBL/BL31 originals reviewed; independent full replay and capture archive pending  
 **Next milestone:** M08.7 formal matched evaluation after M08.6.4
 
 ### Objective and completed work
 
-[Scaled protected FSBL review and TF-A candidate](../docs/M08_6_4_TRACK_B_PROTECTED_FSBL_REVIEW_AND_TFA_2026_12_16.md) records independent uploaded original 132/132 and nested ledgers, byte-exact patched sources and actual linked PM configuration/handoff. Native receipt compiled both changes. New distinct scaled NBO1 TF-A binding, full original read-only replay, linked table/geometry checks and actual C provider callback regression; no compact source modification or live release.
+[Scaled TF-A review and capture oracle](../docs/M08_6_4_TRACK_B_TFA_REVIEW_AND_CAPTURE_ORACLE_2026_12_16.md) records independent original195/195 ledger, exact linked ELF/binding/inventory and FDT status-only delta, actual archived scaled C regression rerun PASS, and separately computed expected630308B/157560 fields with 6559 read bursts/77845 beats/1245520 expected bytes. New offline reviewer checks all native source/overlay/payload identities and frozen scalar oracle, optional existing UART comparison only; no physical authority.
 
 ### Verification and acceptance
 
 | Boundary | Actual status / reference | Outstanding |
 |---|---|---|
-| PC/source | New candidate and focused tests implemented; not yet executed in full checkout | Exact new CI/local and full original replay |
-| Actual RTL | Routed revision and frozen trained replay accepted; no RTL change | No repeat |
-| CI | Inspected parent 12 successful/5 in progress, prior baseline 17/17 PASS | Verify new exact HEAD |
-| Owner/native | Original protected FSBL 417328 B native ELF, patch and ledger verified; full archived Git source replay pending; no BL31 yet | Review-only replay then distinct native BL31 |
-| Physical | [Compact full1024 accepted](../docs/M08_6_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_AND_COMPARISON_2026_12_16.md); 15 consumed guards | Scaled pilot/population not run |
-| Measurement | Prior compact timing unchanged; scaled Option B physical NOT MEASURED | M08.7 after scaled parity |
+| PC/source | Independent host capture calculation PASS; archived actual C callback regression PASS 96 checks/192 fault positions; new reviewer tests not yet run | Focused source/CI and full replay |
+| Actual RTL | Routed revision and frozen trained replay accepted; unchanged | No repeat |
+| CI | Parent 12 successful/5 running at inspection; earlier baseline17/17 | Exact new HEAD |
+| Owner/native | Original BL31 native exit0; actual ELF/load/table/DT/inventory reviewed PASS; full independent source/overlay replay pending | No rebuild, original capture review only |
+| Physical | Compact full1024 accepted; 15 consumed guards | Scaled pilot/population not run |
+| Measurement | Scaled expected traffic only; service time NOT MEASURED | Separate timing after traced pilot |
 
 ### Outstanding issues and do-not-repeat constraints
 
-No full checkout/vendor tooling in assistant scratch; full 105 captured source identities and nested provenance replay must pass before native build. Preserve baseline Q4GcFMmx, uploaded protected original, accepted route KkOMUToz, failed routes MEOXgge3/tgFcBbIS/lrHWM5oE, export Npx7ysVn, Linux q0oYDkRc, original weights 9CDxP4fu, all15 consumed guards, original TRAIN pool, frozen twin and sealed TEST. Retain all96 exchanges/LIVE. No reroute, bitgen, Linux/baseline/protected FSBL/PMU rebuild, standalone export recovery, repeated trained replay, physical release, allocation release, flash, warm rearm or merge.
+Preserve native BL31 original (actual directory `m08_option_b_track_b_tfa_native_TJWCZHaJ`), protected FSBL and baseline Q4GcFMmx, route KkOMUToz, failed routes MEOXgge3/tgFcBbIS/lrHWM5oE, export Npx7ysVn, Linux q0oYDkRc, weights 9CDxP4fu, all15 consumed guards, original TRAIN pool, frozen twin and sealed TEST. Retain all96 LIVE exchanges. No reroute, bitgen, Linux/baseline/protected FSBL/PMU/BL31 rebuild, repeated accepted replay, physical release, allocation release, flash, warm rearm or merge. Native source replay against owner checkout remains pending; no full repository checkout in assistant scratch.
 
 ### Next concrete development task
 
-**Goal:** Verify exact candidate source and original replay, then build only scaled BL31.  
-**Relevant files:** [technical record](../docs/M08_6_4_TRACK_B_PROTECTED_FSBL_REVIEW_AND_TFA_2026_12_16.md), [runner](../scripts/m08_option_b_track_b_tfa_native.py), [tests](../tests/test_m08_option_b_track_b_tfa_native.py), [scaled lifetime](../tests/m08_option_b_track_b_lifetime_test.c).  
-**Sequence:** focused tests and exact CI, read-only original replay, native TF-A only if all PASS; independently inspect original BL31 before separate capture/loader/physical gates.  
-**Stop:** any test, source/archive/geometry, compile/link or inventory mismatch; preserve original, no retry or target access.
+**Goal:** Verify new exact capture reviewer and receive original offline capture review.  
+**Relevant files:** [technical record](../docs/M08_6_4_TRACK_B_TFA_REVIEW_AND_CAPTURE_ORACLE_2026_12_16.md), [runner](../scripts/m08_option_b_track_b_capture_review.py), [tests](../tests/test_m08_option_b_track_b_capture_review.py).  
+**Sequence:** focused tests, exact CI; replay existing native original and create host-only capture oracle; review uploaded archive; then offline loader, distinct cold pilot gate.  
+**Stop:** any source/hash/binding/trace/traffic mismatch; preserve failure and inspect, no native retry or board access.
 
 ### Owner-local verification (board off)
 
-Follow the exact [commands and markers](../docs/M08_6_4_TRACK_B_PROTECTED_FSBL_REVIEW_AND_TFA_2026_12_16.md#owner-local-verification-board-off). The protected FSBL archive has already been supplied; do not rerun its build. Only new BL31 may be built after focused tests, full replay and exact CI pass. No new physical authorization. Follow [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Prior checkpoint preserved in Git; no competing active handoff.
+Follow [exact commands and markers](../docs/M08_6_4_TRACK_B_TFA_REVIEW_AND_CAPTURE_ORACLE_2026_12_16.md#owner-local-verification-board-off). The native original is already supplied; do not rebuild. Expected M08_OPTION_B_TRACK_B_OFFLINE_CAPTURE_ORACLE_ONLY. Follow [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Prior checkpoint preserved in Git; no competing active handoff.
 
 ## Accepted engineering foundations
 
