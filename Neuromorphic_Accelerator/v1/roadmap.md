@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-16 (America/Denver)  
 **Current gate:** M08.5.5 CLOSED; Phase 3 CLOSED (keep 96; no equivalent reduction); M08.6.1 CLOSED (offline); M08.6.2 CLOSED (offline); M08.6.3A accepted offline; M08.6.3B.1 cache study closed; M08.6.3B.2/C.1 accepted offline; M08.6.3C.2/C.3 and C.4 source CI17/17 PASS; M08.6.3C.5 Track A route accepted; M08.6.3C.6 Track B route FAIL / Track A corrected disabled Linux and exact bit/XSA export ACCEPTED; baseline boot inputs ACCEPTED; protected FSBL ACCEPTED; NBO1 native TF-A ACCEPTED offline; capture oracle ACCEPTED offline; offline loader ACCEPTED; cold launcher offline OWNER REPORTED PASS; trained replay original received and scope/traffic verified; release qualified; M08.6.4 Track A one-frame physical pilot independently ACCEPTED; population oracle accepted offline; distinct timed trace-off native Linux ACCEPTED; population native BL31 ACCEPTED offline; population offline loader and XSDB completion ACCEPTED; population cold preflight and release CI ACCEPTED; Track A full1024 physical population independently ACCEPTED (84.282338ms median, 11.862109 images/s); Track A complete, Track B outstanding.  
-**Next gate:** M08.6.4 repaired scaled traced physical pilot independently ACCEPTED (157560/157560 fields); full1024 timed population source candidate; retain 17 consumed guards and 96 LIVE exchanges.
+**Next gate:** M08.6.4 scaled timed Linux original verified; independent full1024 oracle calculated; BL31 and offline population loader candidate. Preserve 17 consumed guards and 96 LIVE exchanges.
 
 This is the authoritative current research plan, not a chronological lab notebook. Read the [architecture and comparison contract](docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) for terminology and design decisions and the [development history and handoff index](history_and_handoff/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md) for implementation details, original evidence, troubleshooting and resumption instructions. Dated records are historical unless the current roadmap explicitly identifies them as active.
 
@@ -102,7 +102,7 @@ M08.5 and combined M08.6–7 remain the two broad parent acceptance gates. Sub-m
 
 Test4 and all nine accepted full1024 Track A originals must not be repeated. Native application route and physical MNIST established for reviewed configurations including trace-off and packed-live; packed device-reported traffic reduction physically confirmed. Externally instrumented DDR traffic, substantial/repeatable latency speedup, component timing attribution, global drain and general safe warm reuse not established. Accepted controls are not the final optimized implementation.
 
-**Next development action:** [Repaired physical acceptance and scaled population](docs/M08_6_4_TRACK_B_RMW_PHYSICAL_ACCEPTANCE_AND_POPULATION_2026_12_16.md) — focused tests, independent full1024 oracle and disabled timed Linux build, then binding/loader/cold gate. No new FPGA build or physical release.
+**Next development action:** [Scaled population preparation](docs/M08_6_4_TRACK_B_SCALED_POPULATION_PREPARATION_2026_12_16.md) — focused tests, owner BL31/loader build and original review, then distinct cold preflight. No board.
 
 ## 6. Documentation and working method
 

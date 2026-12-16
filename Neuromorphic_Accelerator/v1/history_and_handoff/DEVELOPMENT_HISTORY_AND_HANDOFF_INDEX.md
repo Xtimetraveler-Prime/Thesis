@@ -7,22 +7,22 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-16 America/Denver  
-**Session mode:** development; repaired physical pilot accepted; scaled timed population source; board off
+**Session mode:** development; scaled timed Linux received; population BL31/loader candidate; board off
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
-**Inspected pre-increment HEAD:** `1fa753ce4463fdb5ea61192088cd19c579870077` (actual physical original independently reviewed)
+**Inspected pre-increment HEAD:** `47e5607b31a582fc42a79ac722dc7712b8df7c2f` (native scaled Linux original verified)
 **Last routed functional revision:** `1e0d8cbe45bc350ab7446f461c94ce68bf738132` (+0.237/+0.011ns; physical pending)
-**Current milestone:** M08.6.4 ACTIVE; scaled full1024 timed population next
+**Current milestone:** M08.6.4 ACTIVE; scaled population binding/loader next
 **Next milestone:** M08.7 after scaled physical pilot/population
 
 ### Objective and completed work
 
-[Repaired physical acceptance and population](../docs/M08_6_4_TRACK_B_RMW_PHYSICAL_ACCEPTANCE_AND_POPULATION_2026_12_16.md) records exact pilot capture, 26260 rows/157560 fields, seventeenth consumed guard, new scaled timed population source. No FPGA rebuild.
+[Scaled population preparation](../docs/M08_6_4_TRACK_B_SCALED_POPULATION_PREPARATION_2026_12_16.md) records verified Linux original, independently calculated compact oracle and offline BL31/loader candidate. Repaired physical pilot accepted; no FPGA rebuild.
 
 ### Verification and next task
 
-Focused scaled timed tests and full1024 frozen oracle/disabled Linux build; review originals before updated BL31 binding and loader, then distinct cold gate. Keep all17 historical guards, all96 LIVE exchanges, original frozen TRAIN pool/twin and sealed TEST. No physical release, repeat, flash, warm rearm, merge or allocation release.
+Run focused tests and owner preparation with original pilot prep, scaled Linux and owner oracle. Review original before distinct cold preflight and physical release. Preserve 17 consumed guards and all96 LIVE exchanges, frozen TRAIN/twin and sealed TEST. No board, reroute, retry, flash, merge or allocation release.
 
 
 ## Accepted engineering foundations
