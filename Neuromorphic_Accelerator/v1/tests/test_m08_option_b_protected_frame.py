@@ -20,8 +20,8 @@ class ProtectedFrameTests(unittest.TestCase):
     def test_actual_hpm(self):
         for hidden,trace,enable,marker in (
             (32,0,0,"M08_OPTION_B_HPM_DEFAULT_DENY_PASS"),
-            (32,1,1,"M08_OPTION_B_PROTECTED_FRAME_PASS hidden=32 trace=1 records=1092 cases=3"),
-            (1000,0,1,"M08_OPTION_B_PROTECTED_FRAME_PASS hidden=1000 trace=0 records=0 cases=3"),
+            (32,1,1,"M08_OPTION_B_PROTECTED_FRAME_PASS hidden=32 trace=1 records=1092 cases=5"),
+            (1000,0,1,"M08_OPTION_B_PROTECTED_FRAME_PASS hidden=1000 trace=0 records=0 cases=5"),
         ):
             with self.subTest(hidden=hidden,trace=trace,enable=enable),tempfile.TemporaryDirectory() as tmp:
                 exe=Path(tmp)/"sim"

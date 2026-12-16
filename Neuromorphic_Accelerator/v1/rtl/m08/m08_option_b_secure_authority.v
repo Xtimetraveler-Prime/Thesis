@@ -30,6 +30,8 @@ module m08_option_b_secure_authority #(
     input wire [159:0] source_counts, downstream_counts,
     input wire [31:0] active_generation,
     output wire authority_live, initial_ack,
+    // Generation-qualified runtime permit; no cold-cut observation cone.
+    output wire runtime_live,
     output reg consumed, fault, generation_seen,
     input wire [ID_WIDTH-1:0] s_axi_awid,
     input wire [39:0] s_axi_awaddr,
@@ -136,6 +138,12 @@ module m08_option_b_secure_authority #(
     wire [31:0] startup_gate_word={16'h4d09,14'd0,startup_committed,startup_ready};
     assign authority_live=retention_resetn && operational_resetn && startup_ok && armed &&
                           !fault && !unsafe_now;
+    // Algebraically identical to authority_live && active_generation==1:
+    // dirty_initial_cut is false at generation 1; unexpected_generation is
+    // false when armed at generation 1; operational_resetn excludes reset_loss.
+    // Keep the raw fault/reset gates combinational: no delayed denial.
+    assign runtime_live=retention_resetn && operational_resetn && startup_ok && armed &&
+                        !fault && !source_fault && !downstream_fault && active_generation==1;
     assign initial_ack=authority_live && !generation_seen &&
                        active_generation==0 && zero_cuts;
     wire qualify_possible=EXPLICIT_STARTUP_QUALIFY==1 && retention_resetn &&

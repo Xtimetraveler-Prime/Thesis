@@ -76,6 +76,9 @@ module tb_m08_option_b_hpm_control #(
     wire m_axi_rvalid;
     wire m_axi_rready;
     // Same synthetic bus at both cuts: tests observation wiring, not a real interconnect.
+    // Inject only an observed downstream violation; the real source AXI
+    // response stays legal so its accepted debt can drain.
+    reg inject_hp_rvalid=0,inject_hp_rid=0;
     m08_option_b_hpm_control #(.HIDDEN(HIDDEN),.LANES(LANES),.TRACE(TRACE),
         .ENABLE_APPLICATION(ENABLE),.POOL_BASE(BASE),
         .ENABLE_REVIEWED_MASTER(1),.MASTER_MASK(16'hffff),.MASTER_VALUE(SECURE_USER),
@@ -83,11 +86,18 @@ module tb_m08_option_b_hpm_control #(
         .EXPLICIT_STARTUP_QUALIFY(1)) dut(
         .hp_awvalid(m_axi_awvalid),.hp_awready(m_axi_awready),.hp_wvalid(m_axi_wvalid),.hp_wready(m_axi_wready),
         .hp_bvalid(m_axi_bvalid),.hp_bready(m_axi_bready),.hp_arvalid(m_axi_arvalid),.hp_arready(m_axi_arready),
-        .hp_rvalid(m_axi_rvalid),.hp_rready(m_axi_rready),
+        .hp_rvalid(m_axi_rvalid||inject_hp_rvalid),.hp_rready(m_axi_rready),
         .hp_aw_payload({m_axi_awid,m_axi_awaddr,m_axi_awlen,m_axi_awsize,m_axi_awburst,m_axi_awlock,m_axi_awcache,m_axi_awprot,m_axi_awqos}),
         .hp_ar_payload({m_axi_arid,m_axi_araddr,m_axi_arlen,m_axi_arsize,m_axi_arburst,m_axi_arlock,m_axi_arcache,m_axi_arprot,m_axi_arqos}),
         .hp_w_payload({m_axi_wdata,m_axi_wstrb,m_axi_wlast}),
-        .hp_b_payload({m_axi_bid,m_axi_bresp}),.hp_r_payload({m_axi_rid,m_axi_rdata,m_axi_rresp,m_axi_rlast}),.*);
+        .hp_b_payload({m_axi_bid,m_axi_bresp}),.hp_r_payload({(m_axi_rid|inject_hp_rid),m_axi_rdata,m_axi_rresp,m_axi_rlast}),.*);
+    // Cycle-by-cycle differential against the original qualified predicate.
+    always @(posedge clk)if(retention_resetn)begin
+        if(dut.runtime_live !== (authority_live && active_generation==1))
+            $fatal(1,"runtime authority differential");
+        if(dut.permit !== (authority_live && active_generation==1 && ENABLE))
+            $fatal(1,"runtime permit differential");
+    end
     localparam integer HG=(HIDDEN+15)/16,STRIDE=HG*16;
     localparam integer OUT_BASE=((64+784*STRIDE+255)/256)*256+64;
     reg pending=0,hold_ar=0;
@@ -136,6 +146,7 @@ module tb_m08_option_b_hpm_control #(
     task reset;
         begin
             retention_resetn=0;resetn=0;startup_ready=1;hold_ar=0;
+            inject_hp_rvalid=0;inject_hp_rid=0;
             s_axi_awvalid=0;s_axi_wvalid=0;s_axi_arvalid=0;s_axi_bready=0;s_axi_rready=0;
             cycle;retention_resetn=1;cycle;
             if(ready||fault||result_valid||authority_live||active_generation)$fatal(1,"reset/default deny");
@@ -247,7 +258,15 @@ module tb_m08_option_b_hpm_control #(
             if(authority_live||ready||actual_ar)$fatal(1,"default deny");
             $display("M08_OPTION_B_HPM_DEFAULT_DENY_PASS");$finish;
         end
-        grant();stage(TRACE,1);
+        // Dirty initial cut before qualification must still disqualify
+        // this cold attempt; generation-qualified runtime remains denied.
+        inject_hp_rvalid=1;#1;
+        if(dut.permit||authority_live||ready)$fatal(1,"dirty initial admission");
+        cycle;inject_hp_rvalid=0;#1;
+        if(!authority_fault||!authority_consumed||dut.permit||result_valid)
+            $fatal(1,"dirty initial cut not retained");
+        cases=cases+1;
+        reset();grant();stage(TRACE,1);
         if(TRACE)begin
             for(t=0;t<26;t=t+1)for(g=0;g<HG+1;g=g+1)begin
                 watchdog=0;
@@ -276,12 +295,29 @@ module tb_m08_option_b_hpm_control #(
         reset();grant();hold_ar=1;stage(0,1);
         watchdog=0;while(!m_axi_arvalid&&watchdog<100000)begin cycle;watchdog=watchdog+1;end
         if(!m_axi_arvalid)$fatal(1,"missing AR");
-        resetn=0;repeat(4)cycle;
+        resetn=0;#1;
+        if(dut.permit||ready||result_valid||!m_axi_arvalid)$fatal(1,"immediate reset deny/debt");
+        repeat(4)cycle;
         if(!fault||authority_live||!m_axi_arvalid||source_observer_quiet||result_valid)$fatal(1,"retained AR");
         hold_ar=0;repeat(100)cycle;
         if(result_valid||ready||authority_live||!fault||actual_ar!=1||pending)$fatal(1,"fault drain");
         cases=cases+1;
-        if(checks!=(TRACE?26*N:0)||cases!=3)$fatal(1,"coverage");
+        // Fault at the independent HP observation cut after real AR acceptance.
+        // Source reader must retire the entire already accepted legal burst;
+        // downstream observer remains poisoned, not falsely declared quiet.
+        reset();grant();hold_ar=1;stage(0,1);
+        watchdog=0;while(!m_axi_arvalid&&watchdog<100000)begin cycle;watchdog=watchdog+1;end
+        if(!m_axi_arvalid)$fatal(1,"missing fault-case AR");
+        hold_ar=0;cycle;
+        if(!pending||actual_ar!=1||actual_r!=0)$fatal(1,"fault-case AR not accepted");
+        n=left;inject_hp_rid=1;cycle;inject_hp_rid=0;#1;
+        if(!hp_fault||authority_live||dut.permit||ready||result_valid||!fault)
+            $fatal(1,"observer fault deny");
+        repeat(200)cycle;
+        if(actual_ar!=1||actual_r!=n||pending||hp_quiet||!fault||ready||result_valid||authority_live)
+            $fatal(1,"observer fault drain/quarantine");
+        cases=cases+1;
+        if(checks!=(TRACE?26*N:0)||cases!=5)$fatal(1,"coverage");
         $display("M08_OPTION_B_PROTECTED_FRAME_PASS hidden=%0d trace=%0d records=%0d cases=%0d",HIDDEN,TRACE,checks,cases);$finish;
     end
     initial begin #100000000;$fatal(1,"timeout");end

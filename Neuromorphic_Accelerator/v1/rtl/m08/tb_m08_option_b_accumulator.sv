@@ -22,7 +22,13 @@ module tb_m08_option_b_accumulator;
     task tick;begin @(posedge clk);@(negedge clk);end endtask
     function integer weight;
         input integer l,a,d;
-        begin weight=(a*5+d*7+l*31)%256-128;end
+        // Two destinations reach the worst legal sums on the all-active
+        // tick; others still exercise mixed signed weights and cancellation.
+        begin
+            if(d==0)weight=-128;
+            else if(d==1)weight=127;
+            else weight=(a*5+d*7+l*31)%256-128;
+        end
     endfunction
     function integer selected;
         input integer t,l,a;
@@ -197,8 +203,17 @@ module tb_m08_option_b_accumulator;
         if(!result_valid)$fatal(1,"missing provisional result");
         fault_in=1;result_ready=1;#1;if(result_valid)$fatal(1,"fault publication");
         tick();fault_in=0;result_ready=0;terminal();
+        // A valid returned beat is waiting to update the bank. Fault on
+        // that precise edge must block the internal write, not only result.
+        cold();start_tick();launch(0,0);request();response({16{8'h7f}},0);
+        if(!dut.reader_valid || dut.sums[0][0]!==0)$fatal(1,"bank edge setup");
+        fault_in=1;#1;
+        if(dut.consume||result_valid||event_ready)$fatal(1,"late bank fault admission");
+        tick();fault_in=0;#1;
+        if(dut.sums[0][0]!==0)$fatal(1,"fault-edge bank write");
+        terminal();
         cold();rsp_valid=1;tick();rsp_valid=0;terminal();
-        if(checks!=4*(HIDDEN+10)||fault_cases!=10)$fatal(1,"coverage");
+        if(checks!=4*(HIDDEN+10)||fault_cases!=11)$fatal(1,"coverage");
         $display("M08_OPTION_B_ACCUMULATOR_PASS hidden=%0d trained=%0d rows=%0d beats=%0d sums=%0d fault_cases=%0d",
                   HIDDEN,actual,rows,beats,checks,fault_cases);
         $finish;

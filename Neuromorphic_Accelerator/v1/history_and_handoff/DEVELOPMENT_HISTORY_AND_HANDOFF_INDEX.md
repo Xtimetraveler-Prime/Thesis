@@ -7,39 +7,40 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-16 America/Denver  
-**Session mode:** analysis/documentation and handoff complete; next chat normal development  
+**Session mode:** development, source-only candidate; verification and Track B native closure pending  
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
-**Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; PR #96 open/draft/unmerged  
-**Inspected pre-handoff HEAD / last functional revision:** 6a4ac2ab279d89a30d13c0b90f7feea5f284150e, exact CI17/17 PASS  
+**Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
+**Inspected parent HEAD:** `dc5393d58fb034908417ef71166ed798ae0352b8`; new functional revision is the commit introducing the timing-cone repair record (verify exact current HEAD/CI)  
 **Current milestone:** M08.6.4 ACTIVE, Option B Track A complete; Track B remaining  
 **Next milestone:** M08.7 formal matched evaluation only after M08.6.4 gates
 
 ### Objective and completed work
 
-[Full1024 physical acceptance and comparison](../docs/M08_6_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_AND_COMPARISON_2026_12_16.md) is the canonical new result. Exact cold retained Option B Track A physical timed population accepted, independent UART/DDR/guard/ledger/ELF-source identity and signed64 full-pool recurrence. All 10240 counts/1024 predictions and every traffic record exact. Median84.282338ms, P95 84.748148ms, throughput11.862109 images/s; 2.846116x median speedup vs optimized Option A, still ~2.36x slower than compact frozen twin under different protection/timing scopes. No new source implementation or board test in handoff.
+[Track B timing-cone repair candidate](../docs/M08_6_4_TRACK_B_TIMING_CONE_REPAIR_2026_12_16.md) implements exact generation-qualified runtime permit (no delayed denial) and bounded signed18 scaled accumulator with signed32 output; adds both-geometry adversarial regressions. Original [Track A full1024 acceptance](../docs/M08_6_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_AND_COMPARISON_2026_12_16.md) stays accepted and unchanged; all 10240 counts/1024 predictions and traffic exact, median84.282338ms, P95 84.748148ms, throughput11.862109 images/s, descriptive 2.846116x vs optimized Option A.
 
 ### Verification and acceptance
 
 | Boundary | Actual status / reference |
 |---|---|
-| Source/CI | 6a4ac2ab279d89a30d13c0b90f7feea5f284150e: 17/17 successful exact-head checks ([M08](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49824543532/job/153515814207), [real RTL](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49824543744/job/153515815531)); detailed job logs not reopened |
-| Native | [Track A route accepted](../docs/M08_6_3C6_NATIVE_LINUX_AND_TRACK_B_ROUTE_2026_12_15.md) +0.116/+0.012ns at 100MHz, unchanged exact bit; [Track B route FAIL](../docs/M08_6_3C6_NATIVE_FAILURES_AND_KERNEL_MACRO_FIX_2026_12_15.md) -1.208/+0.016ns |
-| Physical/application | [Accepted full1024 original](../docs/M08_6_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_AND_COMPARISON_2026_12_16.md) SHA edd936b222d70b7b1c2a1f1d12f4f86292a4df065202a15448ee15999608e897, 194/194 ledger, 6 readbacks exact, 15th guard consumed, all prior14 retained; original false acceptance flag unchanged |
-| Comparison | Prior Option A and frozen twin records reopened, not raw historical archives; descriptive single-session ratios; no isolated B timing decomposition, energy or new accuracy claim |
+| PC/source | Parent PR 9/9 listed workflows success (push checks separate); scratch mathematical checks 4096 Boolean combinations and exhaustive signed18 interval conversion; not RTL |
+| Real RTL / CI / owner-local | Changed revision NOT RUN in sandbox (no Icarus, checkout or Vivado); new exact CI and owner replay pending at preparation; see technical record |
+| Native | [Track A route accepted](../docs/M08_6_3C6_NATIVE_LINUX_AND_TRACK_B_ROUTE_2026_12_15.md) +0.116/+0.012ns at100MHz; [original Track B route FAIL](../docs/M08_6_3C6_NATIVE_FAILURES_AND_KERNEL_MACRO_FIX_2026_12_15.md) -1.208/+0.016ns; new candidate NOT ROUTED |
+| Physical/application | [Accepted full1024 original](../docs/M08_6_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_AND_COMPARISON_2026_12_16.md) SHA edd936b222d70b7b1c2a1f1d12f4f86292a4df065202a15448ee15999608e897, 194/194 ledger, six readbacks exact, fifteenth guard consumed; no new physical test |
+| Comparison | Prior Option A and frozen twin comparison remains descriptive; no new speedup, resource, energy, latency or accuracy claim |
 
 ### Outstanding issues and do-not-repeat constraints
 
-Track B Option B timing failure is the blocker, not compact correctness. All 15 consumed guards and original accepted/failed artifacts preserved. New population guard SHA e87b72d129c2b98c4fac06e8f49d671131dd9645e8b8e735358d78427ce4bee3; disk copy owner-local; include exact fifteenth guard in future cold chain, no repeat. Keep all96 exchanges/LIVE; frozen twin/applications unchanged, TEST sealed, no retrain/golden outputs/flash/warm rearm/merge/allocation release. No physical authority for changed Track B design. B compact activity fit suggests fixed costs dominate but is not a measured control attribution; defer optimization after scaled correctness.
+Track B timing closure unproved. Original failed DCP owner-local, not reopened. Remaining high-fanout/local and raw normal-bridge cones may require further source staging if new reports justify it. Keep all15 consumed guards (fifteenth SHA e87b72d129c2b98c4fac06e8f49d671131dd9645e8b8e735358d78427ce4bee3) and accepted/failed originals. Keep all96 exchanges/LIVE; frozen twin/applications unchanged, TEST sealed, no retrain/golden outputs/flash/warm rearm/merge/allocation release. Do not reroute compact or repeat any consumed physical run. No changed Track B physical authority.
 
 ### Next concrete development task
 
-**Goal:** Repair Option B Track B 100MHz setup failure with source-first timing-cone audit and adversarial regressions, preserving immediate external denial, quarantine before commit/publication and AXI debt.  
-**Relevant files:** [failed route evidence](../docs/M08_6_3C6_NATIVE_FAILURES_AND_KERNEL_MACRO_FIX_2026_12_15.md); `rtl/m08/m08_option_b_secure_authority.v`, `m08_option_b_read_observer.v`, `m08_option_b_hpm_control.v`, `m08_option_b_frame_engine.v`, `m08_option_b_tick_engine.v`, `m08_option_b_accumulator.v`, existing Option B real RTL tests, `scripts/m08_option_b_native_route.py`. Inspect actual cone and current source before editing.  
-**Sequence:** audit RVALID/quiet/authority/permit CSR critical cone and high-fanout accumulator reset/enable; implement justified local/staged repair, not delayed external deny; run adversarial fault positions, response debt/late return, backpressure, no invalid publication and exact trained recurrence tests for both geometries; exact CI, then new isolated native Track B route at100MHz with original failed evidence retained. Do not regenerate or reroute compact merely to resume.  
-**Acceptance/stop:** source parity/fault tests PASS and route WNS/WHS nonnegative with no loop/critical DRC; no false-path/clock waiver, no unchanged reroute. If fails preserve original and narrow diagnosis. Separate scaled native/physical binding/release gates only after route acceptance; no physical run in next source increment.
+**Goal:** Verify changed source and establish Track B 100MHz native timing closure.  
+**Relevant files:** [candidate and exact commands](../docs/M08_6_4_TRACK_B_TIMING_CONE_REPAIR_2026_12_16.md); secure authority, HPM, accumulator, real accumulator/HPM/AXI tests and route-only runner.  
+**Sequence:** check exact new CI job results and logs, owner-local both-geometry real RTL and frozen ordinal0 replay into NEW evidence directory; only after PASS run fresh isolated Track B route at 100MHz (board off), preserve original archive and submit for independent review.  
+**Acceptance/stop:** real parity/fault/debt tests PASS, no invalid commit/publication, exact trained recurrence; native WNS/WHS nonnegative, TNS/THS zero, no loop/critical DRC, clock and exact source review. No false-path/clock waiver, no unchanged reroute. Stop on failure and narrow diagnosis; no new bit/XSA, physical binding or run.
 
-### Owner-local verification (documentation only; board off)
+### Owner-local verification (board off)
 
 ```bash
 cd ~/Git/Thesis
@@ -48,11 +49,14 @@ git fetch origin
 git branch --show-current
 git pull --ff-only origin agent/neuromorphic-accelerator-v1-phase3-lifetime
 git log -1 --oneline
+source ~/Git/Thesis/.venv-p08/bin/activate
 cd Neuromorphic_Accelerator/v1
-git show --stat HEAD
+export PYTHONDONTWRITEBYTECODE=1
+command -v iverilog && command -v vvp
+python3 -m unittest discover -s tests -p 'test_m08_option_b*.py' -v
 ```
 
-No tests/builds/replay required for this documentation-only change. Stop if checkout has uncommitted conflict. Keep original `~/Thesis_Evidence/M08/m08_option_b_population_physical_bbHo5BRa/original_option_b_population_physical.tar.gz` and all guards intact. New chat use [stable continuation prompt](../development/templates/CONTINUATION_PROMPT.md) unchanged; follow [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git.
+See [technical record](../docs/M08_6_4_TRACK_B_TIMING_CONE_REPAIR_2026_12_16.md) for fresh frozen replay and conditional native route commands, expected markers and stop rules. No owner weights/pixel files mounted in assistant; use existing exact admitted inputs. Keep original `~/Thesis_Evidence/M08/m08_option_b_population_physical_bbHo5BRa/original_option_b_population_physical.tar.gz` and all guards intact. Follow [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) and [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git.
 
 ## Accepted engineering foundations
 
@@ -89,7 +93,7 @@ Consult these exact records rather than reconstructing historical fixes from mem
 
 ## Development and physical workflow
 
-Maintain the current branch and PR #95, preserve frozen v3 and prior draft PRs #93/#94; no merge without owner approval. Use actual source reads and exact HEAD CI, report real results and give reproducible VS Code commands. Keep existing original owner files under `~/Thesis_Evidence/M08/` immutable, including failed receipts and consumed one-attempt guards. Only new, changed components require fresh native builds; do not rebuild or rerun accepted artifacts by default. For a changed application image, validate exact build inputs, native source/route/DRC/timing and payload compatibility before any board launch. Retain exact archive gate, one cold approved CLI attempt, exclusive UART/PTY, actual fan cooling and supervision, no post-release debugger access, power off on completion or failure. Do not require a free-text cooling observation or a repeated chat approval for already authorized future physical tests. No automatic retry, warm rearm, allocation free, flash or unproven DMA ownership. Existing single-use correctness does not prove global drain or general release. Changed memory geometry/protection must be separately reviewed. Historical specifics: [protected HP0 and cooling](../docs/M08_5_HP0_PROTECTION_AND_COOLING_2026_11_30.md), [Test4 native pack](../docs/M08_5_TEST4_FULL_NATIVE_PACK_2026_12_02.md), [physical authorization history](../docs/M08_5_TEST4_FULL_PHYSICAL_AUTHORIZATION_2026_12_02.md).
+Maintain the branch and PR identified in the Current handoff, preserve frozen v3 and prior draft PRs #93/#94/#95; no merge without owner approval. Use actual source reads and exact HEAD CI, report real results and give reproducible VS Code commands. Keep existing original owner files under `~/Thesis_Evidence/M08/` immutable, including failed receipts and consumed one-attempt guards. Only new, changed components require fresh native builds; do not rebuild or rerun accepted artifacts by default. For a changed application image, validate exact build inputs, native source/route/DRC/timing and payload compatibility before any board launch. Retain exact archive gate, one cold approved CLI attempt, exclusive UART/PTY, actual fan cooling and supervision, no post-release debugger access, power off on completion or failure. Do not require a free-text cooling observation or a repeated chat approval for already authorized future physical tests. No automatic retry, warm rearm, allocation free, flash or unproven DMA ownership. Existing single-use correctness does not prove global drain or general release. Changed memory geometry/protection must be separately reviewed. Historical specifics: [protected HP0 and cooling](../docs/M08_5_HP0_PROTECTION_AND_COOLING_2026_11_30.md), [Test4 native pack](../docs/M08_5_TEST4_FULL_NATIVE_PACK_2026_12_02.md), [physical authorization history](../docs/M08_5_TEST4_FULL_PHYSICAL_AUTHORIZATION_2026_12_02.md).
 
 ## Historical handoffs and archive
 

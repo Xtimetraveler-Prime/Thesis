@@ -309,6 +309,7 @@ module m08_option_b_hpm_control #(
         .b_payload(hp_b_payload),.r_payload(hp_r_payload),
         .aw_open(),.w_beats(),.r_remaining(),.fault(hp_fault),.quiet(hp_quiet),.counts(hp_counts)
     );
+    wire runtime_live;
     m08_option_b_secure_authority #(
         .HIDDEN(HIDDEN),.LANES(LANES),.TRACE(TRACE),.POOL_BASE(POOL_BASE),.WINDOW_BYTES(WINDOW_BYTES),
         .ENABLE_REVIEWED_MASTER(ENABLE_REVIEWED_MASTER && ENABLE_APPLICATION && ENABLE_NORMAL_MASTER && CONFIG_OK),.USER_WIDTH(USER_WIDTH),
@@ -320,7 +321,7 @@ module m08_option_b_hpm_control #(
         .source_quiet(source_observer_quiet),.source_fault(fault),
         .source_counts(source_observer_counts),.downstream_quiet(hp_quiet),
         .downstream_fault(hp_fault),.downstream_counts(hp_counts),
-        .active_generation(active_generation),.authority_live(authority_live),
+        .active_generation(active_generation),.authority_live(authority_live),.runtime_live(runtime_live),
         .initial_ack(initial_ack),.consumed(authority_consumed),.fault(authority_fault),
         .generation_seen(generation_seen),
         .s_axi_awid(secure_axi_awid),
@@ -381,7 +382,9 @@ module m08_option_b_hpm_control #(
     wire [3:0] prediction;
     wire [HIDDEN-1:0] dropped_hidden;
     wire [5:0] arid;
-    wire permit=authority_live&&active_generation==1&&CONFIG_OK&&ENABLE_APPLICATION;
+    // Runtime admission uses the exact generation-qualified authority predicate.
+    // Cold qualification, secure status and normal bridge still use raw authority_live.
+    wire permit=runtime_live&&CONFIG_OK&&ENABLE_APPLICATION;
     assign fault=control_fault||engine_fault||source_observer_fault||hp_fault||authority_fault;
     assign ready=permit&&engine_ready&&!control_stop&&!fault;
     assign result_valid=permit&&engine_result&&!control_stop&&!fault;

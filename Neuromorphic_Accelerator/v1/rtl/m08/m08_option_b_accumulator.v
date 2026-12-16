@@ -1,8 +1,9 @@
-// Offline Option B: 16 signed32 destination banks, one reader, one tick.
+// Offline Option B: 16 signed destination banks, one reader, one tick.
 // Caller supplies DISTINCT external / prior-hidden events; causality, frame
 // tokens and authority are integration obligations, not proved by this unit.
 // All int8 weights, at most 1000 distinct sources per layer: sum magnitude
-// <=128000, no signed32 overflow. No saturation until the neural update.
+// <=128000, fits signed18. Public results remain signed32; no saturation
+// until the neural update. Track A retains its original signed32 storage.
 // Results are provisional, not an authenticated publication. Fault cancels
 // results; the reader retains any presented or accepted memory obligation.
 // No AXI/CDC, no warm reset or release. One clock, genuine cold reset only.
@@ -41,7 +42,12 @@ module m08_option_b_accumulator #(
     reg [783:0] seen_input;
     reg [HIDDEN-1:0] seen_hidden;
     reg active_layer,failed;
-    reg signed [31:0] sums [0:15][0:GROUPS-1];
+    // Every accepted source is distinct per layer, and a row is retired
+    // before accepting the next. Any partial sum of signed8 contributions
+    // is in [-128000,127000], inside signed18 [-131072,131071].
+    // Narrow only the scaled bank; keep the compact arithmetic width.
+    localparam integer SUM_BITS=(HIDDEN==1000)?18:32;
+    reg signed [SUM_BITS-1:0] sums [0:15][0:GROUPS-1];
     wire reader_ready,reader_valid,reader_last,reader_fault,reader_busy;
     wire [127:0] reader_data;
     wire [15:0] reader_mask;
@@ -74,7 +80,8 @@ module m08_option_b_accumulator #(
         result_data=0;
         if(state==RESULT && !unsafe_now)
             for(j=0;j<16;j=j+1)
-                if(result_mask[j])result_data[32*j+:32]=sums[j][group_index];
+                if(result_mask[j])result_data[32*j+:32]=
+                    {{(32-SUM_BITS){sums[j][group_index][SUM_BITS-1]}},sums[j][group_index]};
     end
 
     m08_option_b_weight_reader #(.HIDDEN(HIDDEN)) reader(
@@ -115,7 +122,7 @@ module m08_option_b_accumulator #(
                 for(i=0;i<16;i=i+1)
                     if(reader_mask[i])
                         sums[i][write_group]<=sums[i][write_group]+
-                            $signed({{24{reader_data[8*i+7]}},reader_data[8*i+:8]});
+                            $signed({{(SUM_BITS-8){reader_data[8*i+7]}},reader_data[8*i+:8]});
                 if(reader_last)state<=ACCEPT;
             end
             RESULT:if(result_valid && result_ready)begin
