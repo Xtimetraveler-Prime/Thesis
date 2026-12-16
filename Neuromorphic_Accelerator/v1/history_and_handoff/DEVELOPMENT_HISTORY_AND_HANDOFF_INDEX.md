@@ -7,72 +7,44 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-16 America/Denver  
-**Session mode:** development then handoff; baseline accepted, protected FSBL candidate; no physical release  
+**Session mode:** development; protected FSBL original reviewed, scaled native TF-A source candidate; no physical release  
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
-**Inspected pre-handoff HEAD:** `f75f2feb4e86dc7afb2b933cb54f693e973f5b19`, exact CI17/17 PASS; new functional increment adds protected FSBL tooling (verify live HEAD and CI)  
+**Inspected pre-increment HEAD:** `17c16f7b443108f8bc17afc0208b563f35aa0b67` (exact CI 12 successful/5 in progress at inspection)  
 **Last routed functional revision:** `94c9fbf26278ca9ef2a8a99e00dd28235d30ef7b`  
-**Current milestone:** M08.6.4 ACTIVE; Option B Track A accepted, scaled Track B native route/export/disabled Linux/baseline FSBL accepted; protected FSBL candidate, physical pilot/population outstanding  
+**Current milestone:** M08.6.4 ACTIVE; Option B Track A accepted; scaled native route/export/Linux/baseline accepted; protected FSBL original native ELF/patch/ledger reviewed, full source replay pending; scaled TF-A candidate  
 **Next milestone:** M08.7 formal matched evaluation after M08.6.4
 
 ### Objective and completed work
 
-[Scaled baseline acceptance and protected FSBL](../docs/M08_6_4_TRACK_B_BASELINE_ACCEPTANCE_AND_PROTECTED_FSBL_2026_12_16.md) independently verifies original Q4GcFMmx archive, 132/132 ledger, nested evidence, actual linked PM configuration exact to accepted PMU, disabled console DT, BSP init and APU IPI. Export recovery integrated and PASS. New scaled protected FSBL runner reuses exact compact patch/workspace helpers and pins both nested scaled original inputs. Only generated FSBL build workspace changes; archive immutable. [Track B route acceptance](../docs/M08_6_4_TRACK_B_NATIVE_ACCEPTANCE_AND_EXPORT_2026_12_16.md), [export recovery](../docs/M08_6_4_TRACK_B_EXPORT_RECOVERY_2026_12_16.md), [Linux acceptance](../docs/M08_6_4_TRACK_B_LINUX_ACCEPTANCE_AND_BOOT_INPUTS_2026_12_16.md) remain accepted.
+[Scaled protected FSBL review and TF-A candidate](../docs/M08_6_4_TRACK_B_PROTECTED_FSBL_REVIEW_AND_TFA_2026_12_16.md) records independent uploaded original 132/132 and nested ledgers, byte-exact patched sources and actual linked PM configuration/handoff. Native receipt compiled both changes. New distinct scaled NBO1 TF-A binding, full original read-only replay, linked table/geometry checks and actual C provider callback regression; no compact source modification or live release.
 
 ### Verification and acceptance
 
 | Boundary | Actual status / reference | Outstanding |
 |---|---|---|
-| PC/source | New protected-FSBL candidate; focused tests added, not run in scratch | Exact new CI and local tests |
-| Actual RTL | Routed revision real RTL and frozen trained replay accepted; parent real RTL 1409/1411, 2 skips | No RTL change or repeat |
-| CI | Baseline `f75f2feb4e86dc7afb2b933cb54f693e973f5b19` 17/17; host 2294/2297, 3 skips; real RTL 1409/1411, 2 skips | New head status must be checked |
-| Owner/native | Original scaled baseline and PMU compatibility ACCEPTED; exact route +0.492/+0.011ns; bit/XSA and disabled Linux accepted | Native protected FSBL build and independent archive review |
-| Physical | [Compact full1024 accepted](../docs/M08_6_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_AND_COMPARISON_2026_12_16.md); 15 consumed guards | Scaled traced pilot and full population not run |
-| Application/measurement | Prior compact timing and parity unchanged; scaled physical performance NOT MEASURED | M08.7 after physical parity |
+| PC/source | New candidate and focused tests implemented; not yet executed in full checkout | Exact new CI/local and full original replay |
+| Actual RTL | Routed revision and frozen trained replay accepted; no RTL change | No repeat |
+| CI | Inspected parent 12 successful/5 in progress, prior baseline 17/17 PASS | Verify new exact HEAD |
+| Owner/native | Original protected FSBL 417328 B native ELF, patch and ledger verified; full archived Git source replay pending; no BL31 yet | Review-only replay then distinct native BL31 |
+| Physical | [Compact full1024 accepted](../docs/M08_6_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_AND_COMPARISON_2026_12_16.md); 15 consumed guards | Scaled pilot/population not run |
+| Measurement | Prior compact timing unchanged; scaled Option B physical NOT MEASURED | M08.7 after scaled parity |
 
 ### Outstanding issues and do-not-repeat constraints
 
-No owner-local workspace access here; exact baseline native workspace must still match its archived sources/ELF/CMake metadata before one patch/build. Preserve baseline Q4GcFMmx and nested originals, accepted route KkOMUToz, failed routes MEOXgge3/tgFcBbIS/lrHWM5oE, export Npx7ysVn (filename-only receipt recovery accepted), Linux q0oYDkRc, original weights 9CDxP4fu, original TRAIN pixel pool and all15 consumed guards. Retain all96 exchanges/LIVE, accepted compact artifacts, frozen twin, sealed TEST. No reroute, bitgen, Linux/baseline/PMU rebuild, standalone export recovery, repeated replay, physical release, allocation release, flash, warm rearm or merge.
+No full checkout/vendor tooling in assistant scratch; full 105 captured source identities and nested provenance replay must pass before native build. Preserve baseline Q4GcFMmx, uploaded protected original, accepted route KkOMUToz, failed routes MEOXgge3/tgFcBbIS/lrHWM5oE, export Npx7ysVn, Linux q0oYDkRc, original weights 9CDxP4fu, all15 consumed guards, original TRAIN pool, frozen twin and sealed TEST. Retain all96 exchanges/LIVE. No reroute, bitgen, Linux/baseline/protected FSBL/PMU rebuild, standalone export recovery, repeated trained replay, physical release, allocation release, flash, warm rearm or merge.
 
 ### Next concrete development task
 
-**Goal:** Verify new protected-FSBL source and native changed-only build, then review original archive before creating scaled TF-A binding.  
-**Relevant files:** [new technical record](../docs/M08_6_4_TRACK_B_BASELINE_ACCEPTANCE_AND_PROTECTED_FSBL_2026_12_16.md), [runner](../scripts/m08_option_b_track_b_protected_fsbl.py), [tests](../tests/test_m08_option_b_track_b_protected_fsbl.py), [accepted compact protected FSBL](../docs/M08_6_3C6_TRACK_A_PROTECTED_FSBL_ACCEPTANCE_AND_TFA_2026_12_15.md).  
-**Sequence:** exact new CI and local focused tests; owner native command below only if not already run; independently inspect original protected-FSBL archive, actual linked PM config/handoff/source deltas; then derive scaled TF-A binding/native builder from compact accepted approach, separate capture oracle and cold pilot gates.  
-**Stop:** any failed test, archive/workspace mismatch, PM config or link failure; preserve original/failure and inspect, never auto-retry. No target access before exact package qualification.
+**Goal:** Verify exact candidate source and original replay, then build only scaled BL31.  
+**Relevant files:** [technical record](../docs/M08_6_4_TRACK_B_PROTECTED_FSBL_REVIEW_AND_TFA_2026_12_16.md), [runner](../scripts/m08_option_b_track_b_tfa_native.py), [tests](../tests/test_m08_option_b_track_b_tfa_native.py), [scaled lifetime](../tests/m08_option_b_track_b_lifetime_test.c).  
+**Sequence:** focused tests and exact CI, read-only original replay, native TF-A only if all PASS; independently inspect original BL31 before separate capture/loader/physical gates.  
+**Stop:** any test, source/archive/geometry, compile/link or inventory mismatch; preserve original, no retry or target access.
 
 ### Owner-local verification (board off)
 
-```bash
-cd ~/Git/Thesis
-git status --short
-git fetch origin
-git branch --show-current
-git pull --ff-only origin agent/neuromorphic-accelerator-v1-phase3-lifetime
-git log -1 --oneline
-source ~/Git/Thesis/.venv-p08/bin/activate
-cd Neuromorphic_Accelerator/v1
-export PYTHONDONTWRITEBYTECODE=1
-python3 -m unittest discover -s tests -p 'test_m08_option_b_track_b_protected_fsbl.py' -v
-python3 -m unittest discover -s tests -p 'test_m08_option_b_track_a_protected_fsbl.py' -v
-```
-
-Expected 4+5 focused PASS; exact new CI must pass. If owner already ran the following, request only existing original archive.
-
-```bash
-BASE="$HOME/Thesis_Evidence/M08"
-BOOT_B="$BASE/m08_option_b_track_b_boot_inputs_Q4GcFMmx"
-command -v vitis
-command -v fdtput
-command -v aarch64-linux-gnu-readelf
-PROTECTED_B=$(mktemp -d "$BASE/m08_option_b_track_b_protected_fsbl_XXXXXXXX")
-python3 scripts/m08_option_b_track_b_protected_fsbl.py --baseline "$BOOT_B/original_option_b_track_b_boot_inputs.tar.gz" --out "$PROTECTED_B"
-cat "$PROTECTED_B/receipt/result.json"
-sha256sum "$PROTECTED_B/original_option_b_track_b_protected_fsbl.tar.gz"
-```
-
-Expected `M08_OPTION_B_TRACK_B_PROTECTED_FSBL_REVIEW_ONLY`. Submit original even on failure. No vendor tools in assistant scratch; no new native/physical result claimed. Follow [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Use the [stable continuation prompt](../development/templates/CONTINUATION_PROMPT.md). Prior checkpoint preserved in Git; no competing active handoff.
+Follow the exact [commands and markers](../docs/M08_6_4_TRACK_B_PROTECTED_FSBL_REVIEW_AND_TFA_2026_12_16.md#owner-local-verification-board-off). The protected FSBL archive has already been supplied; do not rerun its build. Only new BL31 may be built after focused tests, full replay and exact CI pass. No new physical authorization. Follow [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Prior checkpoint preserved in Git; no competing active handoff.
 
 ## Accepted engineering foundations
 
