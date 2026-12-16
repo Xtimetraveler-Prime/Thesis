@@ -7,22 +7,22 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-16 America/Denver  
-**Session mode:** development; repaired route accepted; offline export candidate; board off
+**Session mode:** development; repaired export accepted; boot compatibility checker; board off
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
 **Inspected pre-increment HEAD:** `1e0d8cbe45bc350ab7446f461c94ce68bf738132` (CI17/17; owner RTL and native PASS)
 **Last routed functional revision:** `1e0d8cbe45bc350ab7446f461c94ce68bf738132` (+0.237/+0.011ns; physical pending)
-**Current milestone:** M08.6.4 ACTIVE; repaired Track B route accepted; export next
+**Current milestone:** M08.6.4 ACTIVE; repaired Track B export accepted; compatibility audit next
 **Next milestone:** M08.7 after scaled physical pilot/population
 
 ### Objective and completed work
 
-[Repaired route acceptance and export](../docs/M08_6_4_TRACK_B_RMW_ROUTE_AND_EXPORT_2026_12_16.md) records native OOC and trained replay PASS, route ACCEPTED, owner DCP verified, separate exact export candidate. Owner elected to skip further integrated vendor simulation. Historical physical numerical failure remains preserved.
+[Repaired route and export](../docs/M08_6_4_TRACK_B_RMW_ROUTE_AND_EXPORT_2026_12_16.md) accepted. [Compatibility audit](../docs/M08_6_4_TRACK_B_RMW_COMPATIBILITY_2026_12_16.md) records actual XSA/PS/HWH/IP comparisons, exact export and historical pack pins, new offline checker. No change to DUT. Owner elected to skip additional integrated vendor simulation.
 
 ### Verification and next task
 
-Run focused exporter tests and exact CI, then export from the original accepted checkpoint using the linked commands. Review the new original export before binding. Preserve 16 consumed guards, all old archives, original TRAIN pool and frozen twin, sealed TEST, all96 LIVE exchanges. No reroute, warm rearm, allocation release, flash, merge or physical release. Reuse unchanged qualified boot/software only after exact compatibility review. No new hardware operation.
+Run focused compatibility tests and offline audit against repaired export, original native pack and repaired trained replay. Review receipt before BL31-only binding rebuild, loader and cold gate. Preserve 16 consumed guards, original archives, frozen TRAIN pool/twin, sealed TEST and 96 exchanges. No board, reroute, unchanged firmware rebuild, merge, warm rearm or allocation release.
 
 
 ## Accepted engineering foundations
