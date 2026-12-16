@@ -6,36 +6,33 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 ## Current handoff
 
-**As of:** 2026-12-16 America/Denver. Development; PR #96 open/draft/unmerged on `agent/neuromorphic-accelerator-v1-phase3-lifetime`. Parent 72ce56ca143d401a0c0c6957850c65bad846cc79 CI17/17 PASS. M08.6.4 ACTIVE: Track A traced pilot physical accepted, full1024 oracle and timed Linux accepted, new native BL31 accepted offline. 14 guards consumed; retain all96. Track B WNS -1.208ns FAIL, no unchanged reroute. Frozen twin unchanged, no official TEST/retrain/golden input/merge/flash/retry/allocation release.
+**As of:** 2026-12-16 America/Denver. PR #96 open/draft/unmerged, branch `agent/neuromorphic-accelerator-v1-phase3-lifetime`. M08.6.4 ACTIVE: Track A traced physical pilot accepted, full1024 oracle, timed Linux and BL31 accepted; population owner-local full native replay/loader derived PASS, original sealed missing XSDB only; no board. 14 guards consumed, retain96. Track B WNS -1.208ns FAIL. Frozen twin/applications unchanged, no TEST/retrain/golden input/merge/flash/retry/allocation release.
 
-[Native population BL31 acceptance and offline loader](../docs/M08_6_4_TRACK_A_POPULATION_TFA_ACCEPTANCE_AND_OFFLINE_LOADER_2026_12_16.md): original TF-A SHA 49e0e7b596f60ac7ace3003cc3800e5b6d766c489a9d263dec932a50dd9ce101, 197/197 ledger, 118 source blob identities, 10574 ELF instruction words and two LOADs exact. New offline population loader source implemented; actual derived runner 9925ddc58c6627aa1e081b5cd4db35a2d4b2d9c18f6ebb5f7600b5762fab3180, scratch Tcl definitions and 12 negative structural gate tests PASS. New native source/DT replay, exact-head CI and XSDB smoke pending owner-local. Six DDR extents 6328948 B, 86016 B capture 1344 UART lines, observation timeout1200s, UART cap512KiB, one release and UART only. No physical launch, no rerun old build.
+[Original offline pack review and missing-XSDB completion](../docs/M08_6_4_TRACK_A_POPULATION_OFFLINE_PACK_XSDB_COMPLETION_2026_12_16.md): exact original f4c51da65ae6a2da09615bda1699733f19367b789844324c84609ee52a62ead3, 156/156 ledger, nested197/143, candidate bundle nine exact, actual runner/manifest/definitions PASS. Owner failed only on PATH. Separate completion CLI source added, local vendor smoke and exact CI pending. Do not regenerate or modify original pack.
 
-### Owner commands (offline; board off)
+### Owner commands (offline, board off)
 
 ```bash
 cd ~/Git/Thesis
 git status --short
 git fetch origin
 git pull --ff-only origin agent/neuromorphic-accelerator-v1-phase3-lifetime
-git log -1 --oneline
 source ~/Git/Thesis/.venv-p08/bin/activate
 cd Neuromorphic_Accelerator/v1
 export PYTHONDONTWRITEBYTECODE=1
-python3 -m unittest discover -s tests -p 'test_m08_option_b_population_native_pack.py' -v
-BASE="$HOME/Thesis_Evidence/M08"
-NATIVE="$BASE/m08_option_b_population_tfa_native_FtAeBAfR/original_option_b_population_tfa_native.tar.gz"
-PILOT="$BASE/m08_option_b_track_a_native_pack_lWoiPXHW/original_option_b_track_a_native_pack.tar.gz"
-sha256sum "$NATIVE" "$PILOT"
+python3 -m unittest discover -s tests -p 'test_m08_option_b_population_xsdb_completion.py' -v
+source "$HOME/Vivado/2025.2/Vivado/settings64.sh"
 command -v xsdb
-command -v fdtput
-command -v tclsh
-OUT=$(mktemp -d "$BASE/m08_option_b_population_native_pack_XXXXXXXX")
-python3 scripts/m08_option_b_population_native_pack.py --out "$OUT" --native "$NATIVE" --pilot "$PILOT"
-cat "$OUT/receipt/result.json"
-sha256sum "$OUT/original_option_b_population_native_pack.tar.gz"
+BASE="$HOME/Thesis_Evidence/M08"
+PACK=$(find "$BASE" -type f -name original_option_b_population_native_pack.tar.gz -exec sha256sum {} + | awk '$1=="f4c51da65ae6a2da09615bda1699733f19367b789844324c84609ee52a62ead3" {sub(/^[^ ]+  /,""); print; exit}')
+sha256sum "$PACK"
+COMP=$(mktemp -d "$BASE/m08_option_b_population_xsdb_completion_XXXXXXXX")
+python3 scripts/m08_option_b_population_xsdb_completion.py --pack "$PACK" --out "$COMP"
+cat "$COMP/receipt/result.json"
+sha256sum "$COMP/original_option_b_population_xsdb_completion.tar.gz"
 ```
 
-Only after focused tests and exact CI pass; source existing Vivado 2025.2 settings if xsdb missing. Expected M08_OPTION_B_POPULATION_OFFLINE_LOADER_PREFLIGHT_ONLY, native_replayed/loader_derived/xsdb_smoke_pass true; all physical authority false. Upload original archive even if failure, do not retry or launch runner. Next independent new pack review and population-specific cold launcher/preflight before fresh release qualification. Preserve accepted original archives and guards. See [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint in Git.
+Stop if settings file absent, XSDB wrong path, exact pack not found, tests/CI fail. Expected M08_OPTION_B_POPULATION_OFFLINE_XSDB_COMPLETION_PASS, original_replayed and xsdb_smoke_pass true, all authority false. Upload original supplement even if failed. Next exact review then distinct physical launcher, not launch generated runner. Preserve prior original and all guards. See [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md).
 
 ## Accepted engineering foundations
 
