@@ -7,44 +7,44 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-16 America/Denver  
-**Session mode:** development; scaled capture accepted offline; distinct loader candidate; no physical release  
+**Session mode:** development; scaled loader accepted offline; distinct cold launcher locked; no physical release  
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
-**Inspected pre-increment HEAD:** `fafd6081b414e284581dc69276b5bdef4450f9e4` (15 successful/2 running at inspection)  
+**Inspected pre-increment HEAD:** `1a12da2a140041da9fc82903f3ebe9ece79ca56a`  
 **Last routed functional revision:** `94c9fbf26278ca9ef2a8a99e00dd28235d30ef7b`  
-**Current milestone:** M08.6.4 ACTIVE; Track A accepted, Track B route/export/Linux/FSBL/BL31 and capture originals accepted offline within reviewed scope; offline loader pending  
-**Next milestone:** M08.7 formal matched evaluation after M08.6.4
+**Current milestone:** M08.6.4 ACTIVE; Track A accepted, Track B native/capture/loader accepted offline; cold preflight pending  
+**Next milestone:** M08.7 after scaled physical pilot/population
 
 ### Objective and completed work
 
-[Scaled capture acceptance and loader candidate](../docs/M08_6_4_TRACK_B_CAPTURE_ACCEPTANCE_AND_LOADER_2026_12_16.md) records independent 131/131 ledger, nested originals and byte-exact recomputation 630308B/157560 fields. Actual owner native source replay PASS receipt. Distinct loader uses original Test4 runner, 8163996 B staging, exact two-byte DT padding and host-only 9849-line capture structure. Scaled 240s UART deadline addresses 111.14s minimum transmission; no board or new timing claim.
+[Scaled loader acceptance and locked cold gate](../docs/M08_6_4_TRACK_B_LOADER_ACCEPTANCE_AND_COLD_GATE_2026_12_16.md) records original153/153 ledger and nested validation, exact nine bundle files, byte-exact pure loader replay and real Tcl definitions-only PASS, actual XSDB no-connect smoke. New distinct locked scaled launcher checks existing trained replay, all15 guards, 2MiB UART cap and 600s host backstop, seals offline preflight before independent review/release. No new hardware.
 
 ### Verification and acceptance
 
 | Boundary | Actual status / reference | Outstanding |
 |---|---|---|
-| PC/source | Original capture independently ACCEPTED offline; new loader/test candidate | Focused tests and full replay |
+| PC/source | Original offline loader independently ACCEPTED; exact derive and Tcl syntax replay PASS; new cold launcher source candidate | Focused tests and exact CI |
 | Actual RTL | Routed revision and frozen trained replay accepted; unchanged | No repeat |
-| CI | Parent 15 successful/2 running at inspection | Exact new HEAD |
-| Owner/native | Original native BL31 and offline capture accepted within stated scope; no rebuild | Original Test4 loader derivation and actual XSDB smoke |
-| Physical | Compact full1024 accepted; 15 consumed guards | Scaled pilot/population not run |
+| CI | Parent host retry dependency installation and targeted M08 passed, full discovery in progress at inspection | Exact new HEAD |
+| Owner/native | BL31/capture/loader originals accepted; prior actual XSDB smoke PASS | Owner cold preflight, live historical guards/fresh smoke |
+| Physical | Compact full1024 accepted; 15 consumed guards; scaled release locked | Scaled pilot/population not run |
 | Measurement | Scaled expected traffic only; service time NOT MEASURED | Separate timing after traced pilot |
 
 ### Outstanding issues and do-not-repeat constraints
 
-Preserve exact uploaded capture and native BL31/FSBL originals, baseline Q4GcFMmx, route KkOMUToz, failed routes MEOXgge3/tgFcBbIS/lrHWM5oE, export Npx7ysVn, Linux q0oYDkRc, weights 9CDxP4fu, all15 consumed guards, original TRAIN pool, frozen twin and sealed TEST. Retain all96 LIVE exchanges. No reroute, bitgen, Linux/baseline/protected FSBL/PMU/BL31 rebuild, repeated accepted replay or capture generation, physical release, allocation release, flash, warm rearm or merge. Assistant lacks actual Test4 original and XSDB; owner-local pack gate required.
+Preserve all original archives including uploaded loader, baseline Q4GcFMmx, route KkOMUToz, failed routes MEOXgge3/tgFcBbIS/lrHWM5oE, export Npx7ysVn, Linux q0oYDkRc, weights 9CDxP4fu, all15 guards, original TRAIN pool, frozen twin and sealed TEST. Retain all96 LIVE exchanges. No reroute, bitgen, Linux/FSBL/PMU/BL31 rebuild, repeated accepted replay/capture/loader generation, physical release, allocation release, flash, warm rearm or merge. Owner-local original guard chain and fresh XSDB unavailable in assistant scratch. Release pin None.
 
 ### Next concrete development task
 
-**Goal:** Verify exact scaled offline loader candidate and receive original package.  
-**Relevant files:** [technical record](../docs/M08_6_4_TRACK_B_CAPTURE_ACCEPTANCE_AND_LOADER_2026_12_16.md), [runner](../scripts/m08_option_b_track_b_native_pack.py), [Tcl gate](../scripts/m08_option_b_track_b_uart_gate.tcl), [tests](../tests/test_m08_option_b_track_b_native_pack.py).  
-**Sequence:** focused tests and exact CI; replay existing capture/native provenance, derive from pinned Test4 loader, definitions-only syntax and XSDB no-connect smoke; independently inspect original pack then distinct cold pilot gate.  
-**Stop:** any source/hash/extent/Tcl/smoke mismatch; preserve failure and inspect; no direct Tcl invocation, no retry or target access.
+**Goal:** Verify distinct locked scaled cold launcher and receive original offline preflight.  
+**Relevant files:** [technical record](../docs/M08_6_4_TRACK_B_LOADER_ACCEPTANCE_AND_COLD_GATE_2026_12_16.md), [launcher](../scripts/m08_option_b_track_b_physical.py), [tests](../tests/test_m08_option_b_track_b_physical.py).  
+**Sequence:** focused tests/exact CI, exact existing pack/replay, board-off verify-only with all15 guards and private-PTY no-connect smoke; independently review sealed receipt and release commit.  
+**Stop:** any source/hash/guard/tool mismatch; preserve failure; no direct Tcl or physical attempt.
 
 ### Owner-local verification (board off)
 
-Follow [exact commands and markers](../docs/M08_6_4_TRACK_B_CAPTURE_ACCEPTANCE_AND_LOADER_2026_12_16.md#owner-local-verification-board-off). Existing capture already supplied; do not regenerate it. Expected M08_OPTION_B_TRACK_B_OFFLINE_LOADER_PREFLIGHT_ONLY. Follow [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Prior checkpoint preserved in Git; no competing active handoff.
+Follow [exact commands and markers](../docs/M08_6_4_TRACK_B_LOADER_ACCEPTANCE_AND_COLD_GATE_2026_12_16.md#owner-local-verification-board-off). Expected M08_OPTION_B_TRACK_B_COLD_GATE_OFFLINE_ONLY. Follow [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Prior checkpoint preserved in Git; no competing active handoff.
 
 ## Accepted engineering foundations
 
