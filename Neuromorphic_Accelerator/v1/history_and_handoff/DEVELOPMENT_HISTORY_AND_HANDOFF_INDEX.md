@@ -6,11 +6,11 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 ## Current handoff
 
-**As of:** 2026-12-15 America/Denver. Development; PR #96 open/draft/unmerged on `agent/neuromorphic-accelerator-v1-phase3-lifetime`. Parent 670be9be99cd2258173ee081955d5907af03a307 CI17/17 PASS. Last accepted physical e1e38c40ecd21b372d3fb4c21ae2d9414f624cfc. M08.6.4 ACTIVE: Track A traced pilot and timed population Linux accepted offline; 14 guards consumed; keep all96. Track B route FAIL (-1.208ns), no unchanged reroute. Frozen twin unchanged, no TEST/retrain/golden input/merge/flash/retry/allocation release.
+**As of:** 2026-12-16 America/Denver. Development; PR #96 open/draft/unmerged on `agent/neuromorphic-accelerator-v1-phase3-lifetime`. Parent 72ce56ca143d401a0c0c6957850c65bad846cc79 CI17/17 PASS. M08.6.4 ACTIVE: Track A traced pilot physical accepted, full1024 oracle and timed Linux accepted, new native BL31 accepted offline. 14 guards consumed; retain all96. Track B WNS -1.208ns FAIL, no unchanged reroute. Frozen twin unchanged, no official TEST/retrain/golden input/merge/flash/retry/allocation release.
 
-[Native population acceptance and binding](../docs/M08_6_4_TRACK_A_POPULATION_LINUX_ACCEPTANCE_AND_BINDING_2026_12_15.md): original Linux SHA 6891980a616f3765bc3faab39e551363368f2c521defe21205c29a4f344fb6b9, all 20 source identities exact, ELF/Image replay and independent full1024 oracle recomputation PASS. Distinct population TF-A native builder implemented, source CI/focused tests pending; exact accepted hardware reuse only. Next new BL31 binding and native inventory, then separate review/loader/physical gate. No repeat pilot or Linux build.
+[Native population BL31 acceptance and offline loader](../docs/M08_6_4_TRACK_A_POPULATION_TFA_ACCEPTANCE_AND_OFFLINE_LOADER_2026_12_16.md): original TF-A SHA 49e0e7b596f60ac7ace3003cc3800e5b6d766c489a9d263dec932a50dd9ce101, 197/197 ledger, 118 source blob identities, 10574 ELF instruction words and two LOADs exact. New offline population loader source implemented; actual derived runner 9925ddc58c6627aa1e081b5cd4db35a2d4b2d9c18f6ebb5f7600b5762fab3180, scratch Tcl definitions and 12 negative structural gate tests PASS. New native source/DT replay, exact-head CI and XSDB smoke pending owner-local. Six DDR extents 6328948 B, 86016 B capture 1344 UART lines, observation timeout1200s, UART cap512KiB, one release and UART only. No physical launch, no rerun old build.
 
-### Owner commands (offline only; board off)
+### Owner commands (offline; board off)
 
 ```bash
 cd ~/Git/Thesis
@@ -21,18 +21,21 @@ git log -1 --oneline
 source ~/Git/Thesis/.venv-p08/bin/activate
 cd Neuromorphic_Accelerator/v1
 export PYTHONDONTWRITEBYTECODE=1
-python3 -m unittest discover -s tests -p 'test_m08_option_b_population_binding.py' -v
+python3 -m unittest discover -s tests -p 'test_m08_option_b_population_native_pack.py' -v
 BASE="$HOME/Thesis_Evidence/M08"
-LINUX="$BASE/m08_option_b_population_linux_NeYYy7ZS/original_option_b_population_linux_build.tar.gz"
-PROTECTED=$(find "$BASE" -type f -name original_option_b_track_a_protected_fsbl.tar.gz -exec sha256sum {} + | awk '$1=="90217dc292a1efd7fa95a8b09c095c654336f9437656ec6290b51d89f105dd36" {sub(/^[^ ]+  /,""); print; exit}')
-sha256sum "$PROTECTED" "$LINUX"
-OUT=$(mktemp -d "$BASE/m08_option_b_population_tfa_native_XXXXXXXX")
-python3 scripts/m08_option_b_population_tfa_native.py --out "$OUT" --protected "$PROTECTED" --linux "$LINUX"
+NATIVE="$BASE/m08_option_b_population_tfa_native_FtAeBAfR/original_option_b_population_tfa_native.tar.gz"
+PILOT="$BASE/m08_option_b_track_a_native_pack_lWoiPXHW/original_option_b_track_a_native_pack.tar.gz"
+sha256sum "$NATIVE" "$PILOT"
+command -v xsdb
+command -v fdtput
+command -v tclsh
+OUT=$(mktemp -d "$BASE/m08_option_b_population_native_pack_XXXXXXXX")
+python3 scripts/m08_option_b_population_native_pack.py --out "$OUT" --native "$NATIVE" --pilot "$PILOT"
 cat "$OUT/receipt/result.json"
-sha256sum "$OUT/original_option_b_population_tfa_native.tar.gz"
+sha256sum "$OUT/original_option_b_population_native_pack.tar.gz"
 ```
 
-Run build only after tests and exact CI pass; stop if source identity differs or protected archive not found. Expected M08_OPTION_B_POPULATION_BL31_NATIVE_PAYLOAD_REVIEW_ONLY, frames1024, trace_cap1/trace_mode0, capture86016, exchanges96, all physical authority false. Upload original archive even if failure, no retry. No board. See [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git.
+Only after focused tests and exact CI pass; source existing Vivado 2025.2 settings if xsdb missing. Expected M08_OPTION_B_POPULATION_OFFLINE_LOADER_PREFLIGHT_ONLY, native_replayed/loader_derived/xsdb_smoke_pass true; all physical authority false. Upload original archive even if failure, do not retry or launch runner. Next independent new pack review and population-specific cold launcher/preflight before fresh release qualification. Preserve accepted original archives and guards. See [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint in Git.
 
 ## Accepted engineering foundations
 
