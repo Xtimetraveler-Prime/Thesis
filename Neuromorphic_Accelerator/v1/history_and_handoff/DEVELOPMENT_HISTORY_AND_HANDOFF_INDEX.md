@@ -6,9 +6,9 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 ## Current handoff
 
-**As of:** 2026-12-16 America/Denver. PR #96 open/draft/unmerged, branch `agent/neuromorphic-accelerator-v1-phase3-lifetime`. M08.6.4 ACTIVE: Track A traced physical pilot accepted, full1024 oracle, timed Linux and BL31 accepted; population owner-local full native replay/loader derived PASS, original sealed missing XSDB only; no board. 14 guards consumed, retain96. Track B WNS -1.208ns FAIL. Frozen twin/applications unchanged, no TEST/retrain/golden input/merge/flash/retry/allocation release.
+**As of:** 2026-12-16 America/Denver. PR #96 open/draft/unmerged on `agent/neuromorphic-accelerator-v1-phase3-lifetime`. Parent 0fb4412e0aea7591c1eba9bfa0d8da5b4e4340e6 CI17/17 PASS. M08.6.4 ACTIVE: traced pilot physical accepted; full1024 oracle, timed Linux, BL31, population offline pack and XSDB completion accepted. 14 guards consumed, retain96. Track B WNS -1.208ns FAIL. Frozen twin/applications unchanged, no TEST/retrain/golden input/merge/flash/retry/allocation release.
 
-[Original offline pack review and missing-XSDB completion](../docs/M08_6_4_TRACK_A_POPULATION_OFFLINE_PACK_XSDB_COMPLETION_2026_12_16.md): exact original f4c51da65ae6a2da09615bda1699733f19367b789844324c84609ee52a62ead3, 156/156 ledger, nested197/143, candidate bundle nine exact, actual runner/manifest/definitions PASS. Owner failed only on PATH. Separate completion CLI source added, local vendor smoke and exact CI pending. Do not regenerate or modify original pack.
+[Population cold launcher record](../docs/M08_6_4_TRACK_A_POPULATION_COLD_LAUNCHER_2026_12_16.md): completion archive SHA 33b3940e4259ea761c1b914bb1bfae5fe8930b0eb73bf4f6e34ffe9b8fc990cf, exact 10/10 ledger and five source blobs, actual offline smoke PASS. New population cold launcher source implemented with 1800s host monotonic backstop, 1200s UART timeout, 512KiB cap. Release LOCKED until owner-local sealed offline preflight and exact-head CI independently accepted. No board access now. No native rebuild or package regeneration. Next owner preflight, independent review, release pin, single cold supervised CLI.
 
 ### Owner commands (offline, board off)
 
@@ -17,22 +17,24 @@ cd ~/Git/Thesis
 git status --short
 git fetch origin
 git pull --ff-only origin agent/neuromorphic-accelerator-v1-phase3-lifetime
+git log -1 --oneline
 source ~/Git/Thesis/.venv-p08/bin/activate
+source "$HOME/Vivado/2025.2/Vivado/settings64.sh"
 cd Neuromorphic_Accelerator/v1
 export PYTHONDONTWRITEBYTECODE=1
-python3 -m unittest discover -s tests -p 'test_m08_option_b_population_xsdb_completion.py' -v
-source "$HOME/Vivado/2025.2/Vivado/settings64.sh"
-command -v xsdb
+python3 -m unittest discover -s tests -p 'test_m08_option_b_population_physical.py' -v
 BASE="$HOME/Thesis_Evidence/M08"
 PACK=$(find "$BASE" -type f -name original_option_b_population_native_pack.tar.gz -exec sha256sum {} + | awk '$1=="f4c51da65ae6a2da09615bda1699733f19367b789844324c84609ee52a62ead3" {sub(/^[^ ]+  /,""); print; exit}')
-sha256sum "$PACK"
-COMP=$(mktemp -d "$BASE/m08_option_b_population_xsdb_completion_XXXXXXXX")
-python3 scripts/m08_option_b_population_xsdb_completion.py --pack "$PACK" --out "$COMP"
-cat "$COMP/receipt/result.json"
-sha256sum "$COMP/original_option_b_population_xsdb_completion.tar.gz"
+COMP=$(find "$BASE" -type f -name original_option_b_population_xsdb_completion.tar.gz -exec sha256sum {} + | awk '$1=="33b3940e4259ea761c1b914bb1bfae5fe8930b0eb73bf4f6e34ffe9b8fc990cf" {sub(/^[^ ]+  /,""); print; exit}')
+ORACLE="$BASE/m08_option_b_track_a_population_oracle_I4LIEx0S/population_oracle.json"
+sha256sum "$PACK" "$COMP" "$ORACLE"
+PRE=$(mktemp -d "$BASE/m08_option_b_population_cold_preflight_XXXXXXXX")
+python3 scripts/m08_option_b_population_physical.py --verify-only --pack "$PACK" --completion "$COMP" --oracle "$ORACLE" --out "$PRE"
+cat "$PRE/receipt/result.json"
+sha256sum "$PRE/original_option_b_population_cold_preflight.tar.gz"
 ```
 
-Stop if settings file absent, XSDB wrong path, exact pack not found, tests/CI fail. Expected M08_OPTION_B_POPULATION_OFFLINE_XSDB_COMPLETION_PASS, original_replayed and xsdb_smoke_pass true, all authority false. Upload original supplement even if failed. Next exact review then distinct physical launcher, not launch generated runner. Preserve prior original and all guards. See [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md).
+Stop if missing exact archive, source/tests/CI fail, or historical guard/smoke fails. Expected M08_OPTION_B_POPULATION_COLD_PREFLIGHT_ONLY, historical_guards_verified14, all physical authority false, release_reviewed=false. Upload original preflight even on failure. Do not run physical mode before reviewed release pin, keep board off. See [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md).
 
 ## Accepted engineering foundations
 
