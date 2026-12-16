@@ -36,7 +36,8 @@ module m08_option_b_accumulator #(
 );
     localparam integer HG=(HIDDEN+15)/16;
     localparam integer GROUPS=HG+1;
-    localparam [2:0] IDLE=0,CLEAR=1,ACCEPT=2,ROW=3,RESULT=4,FAILED=5;
+    localparam [2:0] IDLE=0,CLEAR=1,ACCEPT=2,ROW=3,RESULT=4,FAILED=5,
+                     RMW=6,RESULT_READ=7;
     reg [2:0] state;
     reg [6:0] group_index;
     reg [783:0] seen_input;
@@ -48,10 +49,10 @@ module m08_option_b_accumulator #(
     // Narrow only the scaled bank; keep the compact arithmetic width.
     localparam integer SUM_BITS=(HIDDEN==1000)?18:32;
     reg signed [SUM_BITS-1:0] sums [0:15][0:GROUPS-1];
-    // One validity bit per destination group. The reader always emits the
-    // complete legal lane mask for that group. A fresh tick invalidates all
-    // groups; the first contribution replaces stale contents, never adds
-    // them. No wide bank reset/clear path; CLEAR retains its original timing.
+    // Compact profile retains its accepted validity-qualified implementation.
+    // Scaled storage instead uses an explicit single-port read/commit sequence
+    // with one real clear per group. No asynchronous RAM feedback or validity
+    // mux is used for scaled arithmetic.
     reg [GROUPS-1:0] group_valid;
     wire reader_ready,reader_valid,reader_last,reader_fault,reader_busy;
     wire [127:0] reader_data;
@@ -67,6 +68,21 @@ module m08_option_b_accumulator #(
     wire reader_launch=state==ACCEPT && event_valid && !finish_valid && !unsafe_now;
     wire consume=state==ROW && !unsafe_now;
     wire [6:0] write_group=active_layer ? HG : (reader_dest>>4);
+    reg [6:0] rmw_group;
+    reg [15:0] rmw_mask;
+    reg [127:0] rmw_weights;
+    reg rmw_last;
+    // All scaled reads and writes share ONE address. Read and write are
+    // mutually exclusive; read_q holds through a write and a stalled result.
+    // The reader may begin its next request while the previous beat commits;
+    // it cannot hand off another beat until we return to ROW.
+    wire bank_read=HIDDEN==1000 && cold_resetn && !unsafe_now &&
+                   ((state==ROW && reader_valid) || state==RESULT_READ);
+    wire bank_write=HIDDEN==1000 && cold_resetn && !unsafe_now &&
+                    (state==CLEAR || state==RMW);
+    wire [6:0] bank_addr=state==RMW ? rmw_group :
+                         state==ROW ? write_group : group_index;
+    wire [511:0] scaled_values;
     assign fault=failed || reader_fault;
     assign busy=(state!=IDLE && state!=FAILED) || reader_busy;
     assign start_ready=cold_resetn && state==IDLE && !unsafe_now;
@@ -85,8 +101,11 @@ module m08_option_b_accumulator #(
         result_data=0;
         if(state==RESULT && !unsafe_now)
             for(j=0;j<16;j=j+1)
-                if(result_mask[j] && group_valid[group_index])result_data[32*j+:32]=
-                    {{(32-SUM_BITS){sums[j][group_index][SUM_BITS-1]}},sums[j][group_index]};
+                if(result_mask[j])begin
+                    if(HIDDEN==1000)result_data[32*j+:32]=scaled_values[32*j+:32];
+                    else if(group_valid[group_index])result_data[32*j+:32]=
+                        {{(32-SUM_BITS){sums[j][group_index][SUM_BITS-1]}},sums[j][group_index]};
+                end
     end
 
     m08_option_b_weight_reader #(.HIDDEN(HIDDEN)) reader(
@@ -99,22 +118,45 @@ module m08_option_b_accumulator #(
         .out_mask(reader_mask),.out_dest(reader_dest),.out_last(reader_last),
         .fault(reader_fault),.busy(reader_busy),.debt(debt));
 
-    // Single write purpose for wide storage: a legal, consumed beat.
-    // Keep the immediate unsafe guard even on the first contribution.
-    // Invalid groups read as zero without inspecting stale storage.
-    always @(posedge clk) begin
-        if(cold_resetn && reader_valid && consume)
-            for(i=0;i<16;i=i+1)
-                if(reader_mask[i])
-                    sums[i][write_group]<=
-                        (group_valid[write_group] ? sums[i][write_group] : {SUM_BITS{1'b0}})+
-                        $signed({{(SUM_BITS-8){reader_data[8*i+7]}},reader_data[8*i+:8]});
-    end
+    generate if(HIDDEN==1000)begin: scaled_storage
+        genvar lane;
+        for(lane=0;lane<16;lane=lane+1)begin: bank
+            // Each lane is a 64-word signed18 single-port synchronous RAM.
+            // Clear at tick start using the same write port; no RAM reset.
+            // Prefer BRAM over the former inferred asynchronous LUTRAM RMW.
+            (* ram_style = "block" *) reg signed [SUM_BITS-1:0] mem [0:GROUPS-1];
+            reg signed [SUM_BITS-1:0] read_q;
+            wire signed [SUM_BITS-1:0] delta=
+                $signed({{(SUM_BITS-8){rmw_weights[8*lane+7]}},rmw_weights[8*lane+:8]});
+            wire signed [SUM_BITS-1:0] write_value=state==CLEAR ?
+                {SUM_BITS{1'b0}} : read_q+delta;
+            always @(posedge clk)begin
+                if(bank_write && (state==CLEAR || rmw_mask[lane]))
+                    mem[bank_addr]<=write_value;
+                else if(bank_read)
+                    read_q<=mem[bank_addr];
+            end
+            assign scaled_values[32*lane+:32]=
+                {{(32-SUM_BITS){read_q[SUM_BITS-1]}},read_q};
+        end
+    end else begin: compact_storage
+        assign scaled_values=0;
+        // The accepted compact feedback path remains unchanged.
+        always @(posedge clk) begin
+            if(cold_resetn && reader_valid && consume)
+                for(i=0;i<16;i=i+1)
+                    if(reader_mask[i])
+                        sums[i][write_group]<=
+                            (group_valid[write_group] ? sums[i][write_group] : {SUM_BITS{1'b0}})+
+                            $signed({{(SUM_BITS-8){reader_data[8*i+7]}},reader_data[8*i+:8]});
+        end
+    end endgenerate
 
     always @(posedge clk) begin
         if(!cold_resetn)begin
             state<=IDLE;failed<=0;group_index<=0;seen_input<=0;seen_hidden<=0;active_layer<=0;
-            group_valid<=0; // Raw sums intentionally not reset.
+            group_valid<=0; // Raw storage intentionally not reset.
+            rmw_group<=0;rmw_mask<=0;rmw_weights<=0;rmw_last<=0;
         end else if(unsafe_now)begin
             failed<=1;state<=FAILED;
         end else case(state)
@@ -131,16 +173,33 @@ module m08_option_b_accumulator #(
                     else seen_input[event_axon]<=1;
                     active_layer<=event_layer;state<=ROW;
                 end else if(finish_valid && finish_ready)begin
-                    group_index<=0;state<=RESULT;
+                    group_index<=0;state<=HIDDEN==1000 ? RESULT_READ : RESULT;
                 end
             end
             ROW:if(reader_valid && consume)begin
-                group_valid[write_group]<=1'b1;
-                if(reader_last)state<=ACCEPT;
+                if(HIDDEN==1000)begin
+                    // Read the prior sum on this edge and latch the exact
+                    // beat identity. Commit on a later, separately gated edge.
+                    rmw_group<=write_group;rmw_mask<=reader_mask;
+                    rmw_weights<=reader_data;rmw_last<=reader_last;state<=RMW;
+                end else begin
+                    group_valid[write_group]<=1'b1;
+                    if(reader_last)state<=ACCEPT;
+                end
             end
+            RMW:begin
+                // !unsafe_now is required for both the physical write and
+                // retirement. No stale or fault-cancelled result can escape.
+                if(rmw_last)state<=ACCEPT;
+                else state<=ROW;
+            end
+            RESULT_READ:state<=RESULT;
             RESULT:if(result_valid && result_ready)begin
                 if(result_last)state<=IDLE;
-                else group_index<=group_index+1'b1;
+                else begin
+                    group_index<=group_index+1'b1;
+                    if(HIDDEN==1000)state<=RESULT_READ;
+                end
             end
             default:begin failed<=1;state<=FAILED;end
         endcase

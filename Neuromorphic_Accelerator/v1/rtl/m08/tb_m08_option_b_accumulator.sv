@@ -21,6 +21,14 @@ module tb_m08_option_b_accumulator;
     reg [((HIDDEN==1000)?18:32)-1:0] stale_bank;
     integer actual=0,tick_id,axon,layer,rows=0,beats=0,checks=0,fault_cases=0;
     m08_option_b_accumulator #(.HIDDEN(HIDDEN)) dut(.*);
+    wire [((HIDDEN==1000)?18:32)-1:0] debug_bank0,debug_readout;
+    generate if(HIDDEN==1000)begin
+        assign debug_bank0=dut.scaled_storage.bank[0].mem[0];
+        assign debug_readout=dut.scaled_storage.bank[0].mem[HG];
+    end else begin
+        assign debug_bank0=dut.sums[0][0];
+        assign debug_readout=dut.sums[0][HG];
+    end endgenerate
     task tick;begin @(posedge clk);@(negedge clk);end endtask
     function integer weight;
         input integer l,a,d;
@@ -128,6 +136,10 @@ module tb_m08_option_b_accumulator;
                 if((a+b)%13==0)begin tick();#1;end
                 response(word,0);
                 tick();#1;
+                if(HIDDEN==1000)begin
+                    if(!dut.bank_write||event_ready||result_valid)$fatal(1,"missing staged write");
+                    tick();#1;
+                end
                 if(fault||result_valid)$fatal(1,"early result or fault");
                 if(count_coverage)beats=beats+1;
             end
@@ -148,6 +160,10 @@ module tb_m08_option_b_accumulator;
                 valid=l?10:HIDDEN-d;if(valid>16)valid=16;
                 mask=16'hffff>>(16-valid);
                 want=actual?expected[t*GROUPS+g]:synthetic_result(t,g);
+                if(HIDDEN==1000)begin
+                    if(result_valid)$fatal(1,"result before synchronous read");
+                    tick();#1;
+                end
                 if(!result_valid||result_layer!=l||result_dest!=d||result_mask!==mask||
                     result_last!=l||result_data!==want||fault)$fatal(1,"result t=%0d g=%0d",t,g);
                 tick();#1;
@@ -185,11 +201,13 @@ module tb_m08_option_b_accumulator;
             end
             finish_tick(tick_id);
         end
-        // Explicit populated-to-empty tick: prior raw storage remains, but
-        // no lane may observe stale data. The first fixture is all-zero.
-        stale_bank=dut.sums[0][0];
+        // Populated-to-empty: compact validity hides stale storage; scaled
+        // actual per-group clears initialize the RAM through its write port.
+        stale_bank=debug_bank0;
         start_tick();
-        if(dut.sums[0][0]!==stale_bank)$fatal(1,"wide clear not removed");
+        if(HIDDEN==1000)begin
+            if(debug_bank0!==0||debug_readout!==0)$fatal(1,"scaled RAM clear");
+        end else if(debug_bank0!==stale_bank)$fatal(1,"compact raw bank changed");
         finish_tick(0);
         cold();start_tick();send(0,0,0);event_layer=0;event_axon=0;event_valid=1;
         #1;if(event_ready)$fatal(1,"duplicate accepted");tick();event_valid=0;terminal();
@@ -209,22 +227,37 @@ module tb_m08_option_b_accumulator;
         response(0,0);terminal();
         cold();start_tick();launch(0,0);request();response(0,1);terminal();
         cold();start_tick();finish_valid=1;tick();finish_valid=0;#1;
+        if(HIDDEN==1000)begin tick();#1;end
         if(!result_valid)$fatal(1,"missing provisional result");
         fault_in=1;result_ready=1;#1;if(result_valid)$fatal(1,"fault publication");
         tick();fault_in=0;result_ready=0;terminal();
         // A valid returned beat is waiting to update the bank. Fault on
         // that precise edge must block the internal write, not only result.
         cold();start_tick();launch(0,0);request();response({16{8'h7f}},0);
-        stale_bank=dut.sums[0][0];
+        stale_bank=debug_bank0;
         if(!dut.reader_valid || dut.group_valid[0]!==0)$fatal(1,"bank edge setup");
         fault_in=1;#1;
         if(dut.consume||result_valid||event_ready)$fatal(1,"late bank fault admission");
         tick();fault_in=0;#1;
-        if(dut.sums[0][0]!==stale_bank || dut.group_valid[0]!==0)
+        if(debug_bank0!==stale_bank || dut.group_valid[0]!==0)
             $fatal(1,"fault-edge bank write or validity commit");
         terminal();
+        if(HIDDEN==1000)begin
+            // Last readout beat has been consumed and there is no DDR debt,
+            // but its registered RAM commit has not occurred. Late fault
+            // must cancel the actual write, not just public result_valid.
+            cold();start_tick();launch(1,0);request();response(synthetic_beat(1,0,0),0);
+            stale_bank=debug_readout;
+            tick();#1;
+            if(!dut.bank_write||event_ready||debt||result_valid)$fatal(1,"RMW fault setup");
+            fault_in=1;#1;
+            if(dut.bank_write||result_valid||event_ready)$fatal(1,"faulted staged commit");
+            tick();fault_in=0;#1;
+            if(debug_readout!==stale_bank)$fatal(1,"fault wrote staged RAM");
+            terminal();
+        end
         cold();rsp_valid=1;tick();rsp_valid=0;terminal();
-        if(checks!=5*(HIDDEN+10)||fault_cases!=11)$fatal(1,"coverage");
+        if(checks!=5*(HIDDEN+10)||fault_cases!=(HIDDEN==1000?12:11))$fatal(1,"coverage");
         $display("M08_OPTION_B_ACCUMULATOR_PASS hidden=%0d trained=%0d rows=%0d beats=%0d sums=%0d fault_cases=%0d",
                   HIDDEN,actual,rows,beats,checks,fault_cases);
         $finish;

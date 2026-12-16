@@ -2,12 +2,15 @@
 from pathlib import Path
 import shutil
 import struct
+import subprocess
+import tempfile
 import sys
 import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 import m08_option_b_accumulator_replay as r
+import m08_option_b_bank_native as native
 
 
 class AccumulatorTests(unittest.TestCase):
@@ -22,6 +25,26 @@ class AccumulatorTests(unittest.TestCase):
         self.assertEqual(values(3),(-1,)+(0,)*15)
         self.assertEqual(values(4),(127,-128)+(0,)*14)
         self.assertEqual(values(5),(-128,)+(0,)*15)
+
+    def test_native_marker_fail_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/"sim.log"
+            for bad in ("",native.MARKER+"\n"+native.MARKER+"\n",native.MARKER+"\nERROR: failure\n"):
+                p.write_text(bad)
+                with self.assertRaises(ValueError):native.checked_log(p,native.MARKER)
+            p.write_text(native.MARKER+"\n")
+            native.checked_log(p,native.MARKER)
+
+    @unittest.skipUnless(shutil.which("iverilog") and shutil.which("vvp"),"real Icarus required")
+    def test_scaled_bank_public_port_regression(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            exe=Path(tmp)/"sim"
+            subprocess.run(["iverilog","-g2012","-s","tb_m08_option_b_bank_native","-o",str(exe),
+                *(str(ROOT/n) for n in native.INPUTS if n.startswith("rtl/"))],
+                check=True,timeout=30)
+            run=subprocess.run(["vvp",str(exe)],capture_output=True,text=True,timeout=30)
+            self.assertEqual(run.returncode,0,run.stdout+run.stderr)
+            self.assertIn(native.MARKER,run.stdout)
 
     @unittest.skipUnless(shutil.which("iverilog") and shutil.which("vvp"),"real Icarus required")
     def test_integrated_reader_accumulator(self):

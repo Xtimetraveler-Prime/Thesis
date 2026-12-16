@@ -7,46 +7,44 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-16 America/Denver  
-**Session mode:** development; scaled cold preflight accepted; release candidate pending exact CI; no physical execution  
+**Session mode:** development; scaled physical first attempt FAIL, new source repair; board off  
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
-**Inspected pre-increment HEAD:** `0d2797151fd1d0bbc84f8608b0d30b49cbed7f4c`  
-**Last routed functional revision:** `94c9fbf26278ca9ef2a8a99e00dd28235d30ef7b`  
-**Current milestone:** M08.6.4 ACTIVE; Track A accepted, Track B native/capture/loader accepted offline; cold preflight accepted; release CI pending  
+**Inspected pre-increment HEAD:** `0084bb1fbe0178ca34e5f774b9332a538b387e4d` (17/17 CI and 9/9 local)  
+**Last routed functional revision:** `94c9fbf26278ca9ef2a8a99e00dd28235d30ef7b` (physical numeric FAIL, historical)  
+**Current milestone:** M08.6.4 ACTIVE; compact accepted; scaled repair and new native verification pending  
 **Next milestone:** M08.7 after scaled physical pilot/population
 
 ### Objective and completed work
 
-[Scaled cold preflight acceptance](../docs/M08_6_4_TRACK_B_COLD_PREFLIGHT_ACCEPTANCE_2026_12_16.md) records original165/165 ledger, 15 guards, exact smoke and replay; release candidate pins original and corrects archive name. Both exact CI gates pending at review.
-
-[Scaled loader acceptance and locked cold gate](../docs/M08_6_4_TRACK_B_LOADER_ACCEPTANCE_AND_COLD_GATE_2026_12_16.md) records original153/153 ledger and nested validation, exact nine bundle files, byte-exact pure loader replay and real Tcl definitions-only PASS, actual XSDB no-connect smoke. New distinct locked scaled launcher checks existing trained replay, all15 guards, 2MiB UART cap and 600s host backstop, seals offline preflight before independent review/release. No new hardware.
+[Physical failure analysis and RMW repair](../docs/M08_6_4_TRACK_B_PHYSICAL_LAST_ROW_FAILURE_AND_RMW_REPAIR_2026_12_16.md) records actual original191/191 ledger, 6 DDR readbacks, secure startup and complete UART, numeric FAIL. All25000 injection hidden sums equal last active weight row, zero hidden/output spikes and 5070 input-only bursts. New scaled synchronous single-port RAM read/commit/clear, compact path unchanged, late fault regression and OOC Vivado functional netlist replay gate. Exact primitive cause not proved. No new hardware.
 
 ### Verification and acceptance
 
 | Boundary | Actual status / reference | Outstanding |
 |---|---|---|
-| PC/source | Original offline loader independently ACCEPTED; exact derive and Tcl syntax replay PASS; new cold launcher source candidate | Focused tests and exact CI |
-| Actual RTL | Routed revision and frozen trained replay accepted; unchanged | No repeat |
-| CI | Parent host retry dependency installation and targeted M08 passed, full discovery in progress at inspection | Exact new HEAD |
-| Owner/native | BL31/capture/loader originals accepted; prior actual XSDB smoke PASS | Owner cold preflight, live historical guards/fresh smoke |
-| Physical | Compact full1024 accepted; 15 consumed guards; scaled release candidate pending CI | Scaled pilot/population not run |
-| Measurement | Scaled expected traffic only; service time NOT MEASURED | Separate timing after traced pilot |
+| PC/source | Independent actual trace/last-row reconstruction PASS diagnostic; repair candidate | Focused source tests/exact CI |
+| Actual RTL | Prior routed source CI/replay passed but physical FAIL | New source regression and trained replay |
+| Native | Old route met timing but numeric FAIL | New OOC netlist simulation before full route |
+| Owner/native | Old boot/loader/pack/preflight passed; unchanged originals historical | New native repair gate |
+| Physical | Compact full1024 accepted; scaled physical failed; 16 consumed guards | New exact artifact and physical gates |
+| Measurement | Scaled pilot correctness FAIL, service time NOT MEASURED | Scaled timed population after parity |
 
 ### Outstanding issues and do-not-repeat constraints
 
-Preserve all original archives including uploaded loader, baseline Q4GcFMmx, route KkOMUToz, failed routes MEOXgge3/tgFcBbIS/lrHWM5oE, export Npx7ysVn, Linux q0oYDkRc, weights 9CDxP4fu, all15 guards, original TRAIN pool, frozen twin and sealed TEST. Retain all96 LIVE exchanges. No reroute, bitgen, Linux/FSBL/PMU/BL31 rebuild, repeated accepted replay/capture/loader generation, physical release, allocation release, flash, warm rearm or merge. Owner-local original guard chain and fresh XSDB unavailable in assistant scratch. Exact preflight pinned; physical execution contingent on both CI gates and local tests.
+Preserve original failed physical r0wqwu5G, all16 consumed guards (including failed scaled attempt), original loader/preflight/native/capture, baseline Q4GcFMmx, route KkOMUToz, failed routes MEOXgge3/tgFcBbIS/lrHWM5oE, export Npx7ysVn, Linux q0oYDkRc, weights 9CDxP4fu, original TRAIN pool, frozen twin and sealed TEST. Retain all96 LIVE exchanges. No repeat failed consumed physical run, no guard removal, warm rearm, allocation release, flash, merge, or unrelated rebuild. New route/bit/binding needed only after source and vendor gate; no hardware authority yet.
 
 ### Next concrete development task
 
-**Goal:** Verify release candidate and obtain first scoped physical traced pilot after exact CI.  
-**Relevant files:** [technical record](../docs/M08_6_4_TRACK_B_LOADER_ACCEPTANCE_AND_COLD_GATE_2026_12_16.md), [launcher](../scripts/m08_option_b_track_b_physical.py), [tests](../tests/test_m08_option_b_track_b_physical.py).  
-**Sequence:** focused tests and both exact CI gates; use original accepted pack/replay/preflight, supervised single cold pilot; independent physical original review.  
-**Stop:** any source/hash/guard/tool/CI mismatch; preserve failure; no direct Tcl or retry.
+**Goal:** Qualify scaled explicit RMW bank repair at RTL and actual vendor synthesized functional netlist.  
+**Relevant files:** [technical record](../docs/M08_6_4_TRACK_B_PHYSICAL_LAST_ROW_FAILURE_AND_RMW_REPAIR_2026_12_16.md), [accumulator](../rtl/m08/m08_option_b_accumulator.v), [public-port bench](../rtl/m08/tb_m08_option_b_bank_native.sv), [native runner](../scripts/m08_option_b_bank_native.py).  
+**Sequence:** focused source tests/exact CI; board-off OOC synthesis and actual XSim functional replay; independently review original. Only then plan integrated native route and vendor functional replay, exact new binding and 17th distinct cold guard.  
+**Stop:** any source/hash/functional/netlist/CI mismatch; preserve failure; no physical attempt or unchanged reroute.
 
 ### Owner-local verification (board off)
 
-Follow [release review](../docs/M08_6_4_TRACK_B_COLD_PREFLIGHT_ACCEPTANCE_2026_12_16.md). Expected M08_OPTION_B_TRACK_B_NUMERIC_REVIEW_COMPLETE_INDEPENDENT_ACCEPTANCE_REQUIRED only after exact CI and supervised cold execution. Follow [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Prior checkpoint preserved in Git; no competing active handoff.
+Follow [exact commands](../docs/M08_6_4_TRACK_B_PHYSICAL_LAST_ROW_FAILURE_AND_RMW_REPAIR_2026_12_16.md#owner-local-verification-board-off). Expected M08_OPTION_B_BANK_POST_SYNTH_ONLY_PASS. Follow [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md). Prior checkpoint preserved in Git; no competing active handoff.
 
 ## Accepted engineering foundations
 
