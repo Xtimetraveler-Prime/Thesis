@@ -33,6 +33,22 @@ module tb_m08_option_b_tick_engine;
     reg [127:0] pending_data=0;
     reg accepted_req,accepted_rsp,accepted_trace;
     m08_option_b_tick_engine #(.HIDDEN(HIDDEN)) dut(.*);
+    reg [49:0] arg_counts=0;
+    wire [3:0] arg_prediction;
+    m08_option_b_first_argmax argmax_test(.counts(arg_counts),.prediction(arg_prediction));
+    integer a,b,v,k,expected_class,best_count,arg_cases=0;
+    task check_argmax;
+        begin
+            expected_class=0;best_count=0;
+            for(k=0;k<10;k=k+1)
+                if(arg_counts[5*k+:5]>best_count)begin
+                    best_count=arg_counts[5*k+:5];expected_class=k;
+                end
+            #1;
+            if(arg_prediction!==expected_class[3:0])$fatal(1,"first argmax");
+            arg_cases=arg_cases+1;
+        end
+    endtask
     task tick;begin @(posedge clk);@(negedge clk);end endtask
     task cold;
         begin
@@ -115,6 +131,19 @@ module tb_m08_option_b_tick_engine;
            !$value$plusargs("DROP=%s",droppath))$fatal(1,"fixture missing");
         $readmemh(mempath,memory);$readmemh(eventpath,events);$readmemh(exppath,expected);
         $readmemh(finalpath,final_expected);$readmemh(droppath,dropped_expected);
+        // Check all tied class pairs and unique maxima over the full
+        // five-bit range, including all-zero and all-equal vectors.
+        for(v=0;v<32;v=v+1)begin
+            arg_counts={10{v[4:0]}};check_argmax();
+            for(a=0;a<10;a=a+1)begin
+                arg_counts=0;arg_counts[5*a+:5]=v;check_argmax();
+                for(b=a+1;b<10;b=b+1)begin
+                    arg_counts=0;arg_counts[5*a+:5]=v;arg_counts[5*b+:5]=v;check_argmax();
+                end
+            end
+        end
+        if(arg_cases!=1792)$fatal(1,"argmax coverage");
+        $display("M08_OPTION_B_FIRST_ARGMAX_PASS cases=%0d",arg_cases);
         cold();frame(1);
         for(ti=0;ti<26;ti=ti+1)begin begin_tick(1,ti,events[ti]);pump(ti,1);end
         if(!frame_result_valid||result_frame!=1||
@@ -146,8 +175,16 @@ module tb_m08_option_b_tick_engine;
         fault_in=1;tick();fault_in=0;#1;
         if(!fault||!debt||!rsp_ready||trace_valid)$fatal(1,"retained debt");
         rsp_valid=1;tick();rsp_valid=0;terminal();
+        // A completed empty frame is still provisional. Fault cancels
+        // prediction/count publication before acknowledgement.
+        cold();frame(1);
+        for(ti=0;ti<26;ti=ti+1)begin begin_tick(1,ti,0);pump(ti,0);end
+        if(!frame_result_valid||prediction!==0||result_counts!==0)$fatal(1,"empty final");
+        fault_in=1;frame_result_ready=1;#1;
+        if(frame_result_valid||prediction!==0||result_counts!==0)$fatal(1,"fault final publication");
+        tick();fault_in=0;frame_result_ready=0;terminal();
         cold();rsp_valid=1;tick();rsp_valid=0;terminal();
-        if(checks!=26*(HIDDEN+10)||groups!=26*GROUPS||fault_cases!=7)$fatal(1,"coverage");
+        if(checks!=26*(HIDDEN+10)||groups!=26*GROUPS||fault_cases!=8)$fatal(1,"coverage");
         $display("M08_OPTION_B_CAUSAL_TICK_PASS hidden=%0d ticks=26 groups=%0d neurons=%0d fields=%0d fault_cases=%0d",
             HIDDEN,groups,checks,checks*6,fault_cases);
         $finish;

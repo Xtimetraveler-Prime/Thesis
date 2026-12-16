@@ -89,7 +89,7 @@ def run(hidden,directory=None):
               "m08_application_lif24.v","m08_option_b_tick_engine.v","tb_m08_option_b_tick_engine.sv"))],
             check=True,timeout=30)
         r=subprocess.run(["vvp",str(exe),*args],capture_output=True,text=True,timeout=180)
-        marker=f"M08_OPTION_B_CAUSAL_TICK_PASS hidden={hidden} ticks=26 groups={26*((hidden+15)//16+1)} neurons={26*(hidden+10)} fields={156*(hidden+10)} fault_cases=7"
+        marker=f"M08_OPTION_B_CAUSAL_TICK_PASS hidden={hidden} ticks=26 groups={26*((hidden+15)//16+1)} neurons={26*(hidden+10)} fields={156*(hidden+10)} fault_cases=8"
         if r.returncode or marker not in r.stdout:raise RuntimeError(r.stdout+r.stderr)
         return r.stdout
 

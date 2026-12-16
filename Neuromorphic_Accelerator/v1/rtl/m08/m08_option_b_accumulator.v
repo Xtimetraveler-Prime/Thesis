@@ -48,6 +48,11 @@ module m08_option_b_accumulator #(
     // Narrow only the scaled bank; keep the compact arithmetic width.
     localparam integer SUM_BITS=(HIDDEN==1000)?18:32;
     reg signed [SUM_BITS-1:0] sums [0:15][0:GROUPS-1];
+    // One validity bit per destination group. The reader always emits the
+    // complete legal lane mask for that group. A fresh tick invalidates all
+    // groups; the first contribution replaces stale contents, never adds
+    // them. No wide bank reset/clear path; CLEAR retains its original timing.
+    reg [GROUPS-1:0] group_valid;
     wire reader_ready,reader_valid,reader_last,reader_fault,reader_busy;
     wire [127:0] reader_data;
     wire [15:0] reader_mask;
@@ -80,7 +85,7 @@ module m08_option_b_accumulator #(
         result_data=0;
         if(state==RESULT && !unsafe_now)
             for(j=0;j<16;j=j+1)
-                if(result_mask[j])result_data[32*j+:32]=
+                if(result_mask[j] && group_valid[group_index])result_data[32*j+:32]=
                     {{(32-SUM_BITS){sums[j][group_index][SUM_BITS-1]}},sums[j][group_index]};
     end
 
@@ -94,18 +99,29 @@ module m08_option_b_accumulator #(
         .out_mask(reader_mask),.out_dest(reader_dest),.out_last(reader_last),
         .fault(reader_fault),.busy(reader_busy),.debt(debt));
 
+    // Single write purpose for wide storage: a legal, consumed beat.
+    // Keep the immediate unsafe guard even on the first contribution.
+    // Invalid groups read as zero without inspecting stale storage.
+    always @(posedge clk) begin
+        if(cold_resetn && reader_valid && consume)
+            for(i=0;i<16;i=i+1)
+                if(reader_mask[i])
+                    sums[i][write_group]<=
+                        (group_valid[write_group] ? sums[i][write_group] : {SUM_BITS{1'b0}})+
+                        $signed({{(SUM_BITS-8){reader_data[8*i+7]}},reader_data[8*i+:8]});
+    end
+
     always @(posedge clk) begin
         if(!cold_resetn)begin
             state<=IDLE;failed<=0;group_index<=0;seen_input<=0;seen_hidden<=0;active_layer<=0;
-            // Bank contents not trusted until the explicit group clear.
+            group_valid<=0; // Raw sums intentionally not reset.
         end else if(unsafe_now)begin
             failed<=1;state<=FAILED;
         end else case(state)
             IDLE:if(start_valid && start_ready)begin
-                seen_input<=0;seen_hidden<=0;group_index<=0;state<=CLEAR;
+                seen_input<=0;seen_hidden<=0;group_index<=0;group_valid<=0;state<=CLEAR;
             end
             CLEAR:begin
-                for(i=0;i<16;i=i+1)sums[i][group_index]<=0;
                 if(group_index==GROUPS-1)begin group_index<=0;state<=ACCEPT;end
                 else group_index<=group_index+1'b1;
             end
@@ -119,10 +135,7 @@ module m08_option_b_accumulator #(
                 end
             end
             ROW:if(reader_valid && consume)begin
-                for(i=0;i<16;i=i+1)
-                    if(reader_mask[i])
-                        sums[i][write_group]<=sums[i][write_group]+
-                            $signed({{(SUM_BITS-8){reader_data[8*i+7]}},reader_data[8*i+:8]});
+                group_valid[write_group]<=1'b1;
                 if(reader_last)state<=ACCEPT;
             end
             RESULT:if(result_valid && result_ready)begin

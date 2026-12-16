@@ -7,38 +7,38 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-16 America/Denver  
-**Session mode:** development; second native route reviewed FAIL; targeted source repair implemented  
+**Session mode:** development; third native route FAIL, new source repair implemented  
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
-**Inspected parent HEAD / last verified functional revision:** `1953c6768b15f7488703926c8eba00c0e71b4647`, CI17/17 PASS; new functional commit introduces status snapshot (verify live HEAD)  
+**Inspected parent / last verified functional revision:** `c2e8836fe54fe6d255d4a2c7809fe55b13afe8ed`, CI17/17 PASS; new functional commit introduces prediction/bank validity (verify live HEAD)  
 **Current milestone:** M08.6.4 ACTIVE, Option B Track A complete; Track B remaining  
 **Next milestone:** M08.7 formal matched evaluation only after M08.6.4 gates
 
 ### Objective and completed work
 
-[Second Track B route and status snapshot repair](../docs/M08_6_4_TRACK_B_STATUS_PIPELINE_2026_12_16.md) independently reviews exact original archive, 85/85 ledger and 19/19 source match. Native WNS -0.213ns, four failing CSR endpoints, versus -1.208ns and 49349 originally. Targeted new status-only capture stage, late denial and retained-response tests, no changed compute/AXI/ownership or physical release. [Track A full1024 acceptance](../docs/M08_6_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_AND_COMPARISON_2026_12_16.md) remains accepted and unchanged.
+[Third Track B route and source repair](../docs/M08_6_4_TRACK_B_PREDICTION_AND_BANK_VALIDITY_2026_12_16.md) independently verifies 85/85 ledger and 19/19 source identities. Native WNS -1.283ns, TNS -1397.327ns, 6362 setup endpoints, regressed vs second route. Detailed worst path traverses core_prediction; next failing paths target wide accumulator reset. New balanced first-argmax registered on final count commit, validity-qualified banks without wide clear, same-edge fault gating preserved. [Track A full1024 acceptance](../docs/M08_6_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_AND_COMPARISON_2026_12_16.md) unchanged.
 
 ### Verification and acceptance
 
 | Boundary | Actual status / reference |
 |---|---|
-| CI/RTL | Parent 17/17 PASS; actual M08 host and real RTL logs checked; new status-only tests and exact CI pending at preparation |
-| Owner-local | New previous route archive independently reviewed; prior trained replay/transcript not provided, reuse if already run |
-| Native | Track A accepted +0.116/+0.012ns; Track B second route FAIL -0.213/+0.004ns, four failing endpoints; new candidate not routed |
+| CI/RTL | Parent 17/17 PASS; actual host/real RTL logs checked; new candidate RTL and CI pending at preparation |
+| Owner-local | Third route original independently reviewed; fresh changed-DUT frozen replay required |
+| Native | Track A accepted +0.116/+0.012ns; Track B third route FAIL -1.283/+0.012ns, 6362 setup endpoints; new candidate not routed |
 | Physical | Track A original 194/194 ledger and 10240 counts/1024 predictions exact, fifteenth guard consumed; no new physical action |
-| Comparison | Prior accepted results unchanged; no new speedup, energy or latency measurement |
+| Comparison | Accepted results unchanged; no new timing/energy/performance claims |
 
 ### Outstanding issues and do-not-repeat constraints
 
-Track B not timing closed. Keep both original failed routes (first MEOXgge3, second tgFcBbIS) and their owner-local DCPs, accepted compact bit/physical artifacts and all fifteen guards including fifteenth SHA e87b72d129c2b98c4fac06e8f49d671131dd9645e8b8e735358d78427ce4bee3. All 96 exchanges/LIVE, frozen twin, sealed TEST, no retrain, no merge, no new physical release or allocation release. No compact reroute, repeat physical run or duplicate trained replay if existing unchanged report available.
+Preserve all three failed originals (MEOXgge3, tgFcBbIS, lrHWM5oE) and their owner-local DCPs, accepted compact artifacts and fifteen guards including fifteenth SHA e87b72d129c2b98c4fac06e8f49d671131dd9645e8b8e735358d78427ce4bee3. All96 exchanges/LIVE, frozen twin, sealed TEST, no retrain, merge, allocation release, flash, warm rearm, new physical action or Track A reroute. No unchanged route repetition.
 
 ### Next concrete development task
 
-**Goal:** Verify status snapshot and close Track B native timing at 100MHz.  
-**Relevant files:** [technical record and commands](../docs/M08_6_4_TRACK_B_STATUS_PIPELINE_2026_12_16.md), frame_control, status/HPM benches, protected-frame test, route-only runner.  
-**Sequence:** exact-head CI/logs, focused owner real RTL both geometries and native top elaboration, review existing previous timing-cone frozen replay (run once only if absent); then fresh isolated Track B route, preserve original archive.  
-**Acceptance/stop:** parity and late fault tests pass, no invalid publication, 100MHz WNS/WHS >=0 and TNS/THS zero, no loop/critical DRC, exact source and clock coverage, review warnings. Stop on failure; no export/binding/board until independently reviewed route. Do not change clock or repeat unchanged route.
+**Goal:** Verify registered prediction and validity-qualified banks; close Track B timing at 100MHz.  
+**Relevant files:** [technical record](../docs/M08_6_4_TRACK_B_PREDICTION_AND_BANK_VALIDITY_2026_12_16.md), accumulator and tick engine, corresponding benches and replay scripts.  
+**Sequence:** exact CI/logs, owner real RTL both geometries, fresh original-weight/pixel ordinal0 AXI replay, fresh isolated Track B route.  
+**Acceptance/stop:** exact trained parity/fault/debt tests, timing WNS/WHS >=0, TNS/THS zero, no critical DRC/loops, review clocks and exact source identities. Stop on failure; no export/binding/board until accepted.
 
 ### Owner-local verification (board off)
 
@@ -53,11 +53,10 @@ source ~/Git/Thesis/.venv-p08/bin/activate
 cd Neuromorphic_Accelerator/v1
 export PYTHONDONTWRITEBYTECODE=1
 command -v iverilog && command -v vvp
-python3 -m unittest discover -s tests -p 'test_m08_option_b_protected_frame.py' -v
-python3 -m unittest discover -s tests -p 'test_m08_option_b_native_route.py' -v
+python3 -m unittest discover -s tests -p 'test_m08_option_b*.py' -v
 ```
 
-See [technical record](../docs/M08_6_4_TRACK_B_STATUS_PIPELINE_2026_12_16.md) for replay dependency, conditional route and markers. Follow [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) and [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git.
+See [technical record](../docs/M08_6_4_TRACK_B_PREDICTION_AND_BANK_VALIDITY_2026_12_16.md) for fresh replay and conditional route, exact markers and stop rules. Follow [AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) and [handoff protocol](../development/HANDOFF_PROTOCOL.md). Previous checkpoint preserved in Git.
 
 ## Accepted engineering foundations
 

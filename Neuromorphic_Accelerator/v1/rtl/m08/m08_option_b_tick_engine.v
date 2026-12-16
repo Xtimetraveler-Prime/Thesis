@@ -35,7 +35,7 @@ module m08_option_b_tick_engine #(
     input wire frame_result_ready,
     output wire [31:0] result_frame,
     output wire [49:0] result_counts,
-    output reg [3:0] prediction,
+    output wire [3:0] prediction,
     output wire [HIDDEN-1:0] dropped_hidden,
     output wire fault,busy,debt
 );
@@ -121,21 +121,20 @@ module m08_option_b_tick_engine #(
         assign trace_calc[128*lane+:128]=trace_mask[lane] ?
             {7'd0,spike,3'd0,count,16'd0,{{8{v[23]}},v},32'd0,received} : 128'd0;
     end endgenerate
-    integer i,best;
-    always @* begin
-        prediction=0;best=0;
-        if(frame_result_valid)begin
-            for(i=0;i<10;i=i+1)
-                if(result_counts[5*i+:5]>best)begin best=result_counts[5*i+:5];prediction=i;end
-        end
-    end
+    // Compute from the already registered, unmasked final group counts.
+    // Capture on the same accepted final readout update as counts[HG].
+    // Fault only gates publication/commit, not the comparator tree inputs.
+    reg [3:0] prediction_q;
+    wire [3:0] prediction_calc;
+    m08_option_b_first_argmax argmax(.counts(counts_q[49:0]),.prediction(prediction_calc));
+    assign prediction=frame_result_valid ? prediction_q : 4'd0;
     integer j;
     always @(posedge clk)begin
         if(!cold_resetn)begin
             state<=IDLE;epoch<=0;next_tick<=0;clear_group<=0;scan<=0;
             external_saved<=0;previous_hidden<=0;next_hidden<=0;failed<=0;
             currents<=0;layer_q<=0;last_q<=0;dest_q<=0;mask_q<=0;
-            trace_q<=0;counts_q<=0;fired_q<=0;
+            trace_q<=0;counts_q<=0;fired_q<=0;prediction_q<=0;
         end else if(unsafe_now)begin
             failed<=1;state<=FAILED;
         end else case(state)
@@ -179,7 +178,7 @@ module m08_option_b_tick_engine #(
                 if(trace_last)begin
                     previous_hidden<=next_hidden;
                     next_tick<=next_tick+1'b1;
-                    if(next_tick==25)state<=FINAL;
+                    if(next_tick==25)begin prediction_q<=prediction_calc;state<=FINAL;end
                     else state<=WAIT_TICK;
                 end else state<=CAPTURE;
             end
@@ -204,4 +203,23 @@ module m08_option_b_full_decay_lif(
                             received< -32'sd8388608 ? 24'sh800000 : received[23:0];
     assign spike=$signed(work)>(readout ? 24'sd8 : 24'sd32);
     assign voltage=spike ? 24'sd0 : work;
+endmodule
+
+// Balanced first-argmax of ten unsigned five-bit counts. Left subtree
+// always contains lower class indices; ties deliberately choose the left.
+module m08_option_b_first_argmax(input wire [49:0] counts,output wire [3:0] prediction);
+    function [8:0] pick;
+        input [8:0] a,b;
+        begin pick=a[8:4]>=b[8:4]?a:b;end
+    endfunction
+    wire [8:0] p01=pick({counts[4:0],4'd0},{counts[9:5],4'd1});
+    wire [8:0] p23=pick({counts[14:10],4'd2},{counts[19:15],4'd3});
+    wire [8:0] p45=pick({counts[24:20],4'd4},{counts[29:25],4'd5});
+    wire [8:0] p67=pick({counts[34:30],4'd6},{counts[39:35],4'd7});
+    wire [8:0] p89=pick({counts[44:40],4'd8},{counts[49:45],4'd9});
+    wire [8:0] p03=pick(p01,p23);
+    wire [8:0] p47=pick(p45,p67);
+    wire [8:0] p07=pick(p03,p47);
+    wire [8:0] p09=pick(p07,p89);
+    assign prediction=p09[3:0];
 endmodule

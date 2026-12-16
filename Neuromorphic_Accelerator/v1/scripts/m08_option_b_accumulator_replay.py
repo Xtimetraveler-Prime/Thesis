@@ -82,7 +82,7 @@ def run(hidden,directory=None):
             raise RuntimeError(r.stdout+r.stderr)
         rows=784+hidden+len(active(2,0,784))+len(active(2,1,hidden))+2
         beats=(784+len(active(2,0,784))+1)*((hidden+15)//16)+hidden+len(active(2,1,hidden))+1
-        marker=f"M08_OPTION_B_ACCUMULATOR_PASS hidden={hidden} trained={int(directory is not None)} rows={rows} beats={beats} sums={4*(hidden+10)} fault_cases=11"
+        marker=f"M08_OPTION_B_ACCUMULATOR_PASS hidden={hidden} trained={int(directory is not None)} rows={rows} beats={beats} sums={5*(hidden+10)} fault_cases=11"
         if marker not in r.stdout:raise ValueError(r.stdout+r.stderr)
         return r.stdout
 
