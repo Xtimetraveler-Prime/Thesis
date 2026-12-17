@@ -7,55 +7,41 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-17 America/Denver  
-**Session mode:** development/source only; next verify exact CI and owner PC  
+**Session mode:** development; source verification and new offline route candidate only  
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
-**Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged; preserve #93–95  
-**Inspected pre-handoff HEAD / last functional revision:** `1aeb580c827f8047677eb517432f44564b74e2aa`  
+**Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
+**Inspected pre-handoff HEAD / last functional revision:** `a4eb5f69002f063e9db6493e4005e4d45d901636`  
 **Last physical release:** `566404127ba9186c86b0cca2873c95dfacfa81f5`  
 **Last routed RTL revision:** `1e0d8cbe45bc350ab7446f461c94ce68bf738132`  
-**Current milestone:** M08.7.1 CLOSED; .2A source verified; .2B host scope CLOSED; .2C passive and guarded readout owner RTL ACCEPTED; combined owner/capture implemented, PC/CI verification PENDING; .2 ACTIVE  
-**Next milestone:** .2 source acceptance then native/physical attribution/calibration; .3/.4/.5 afterward, then M09
+**Current milestone:** M08.7.2C owner/capture owner-local PASS; guarded native route candidate source implemented, verification pending; .2 ACTIVE  
+**Next milestone:** .2 native integration and target attribution, then .3/.4/.5 and M09
 
 ### Objective and completed work
 
-[Combined guarded owner/capture source record](../docs/M08_7_2C_GUARDED_OWNER_CAPTURE_SOURCE_2026_12_17.md): four additions only, version-pinned alternate compact/scaled owners; guarded 33 reads before ACK, independent phase/work/traffic validation, 344 B capture and separate PS wall bucket, unchanged full96 LIVE and private population publication. Nine original source pins and 28 reversible edit anchors checked against actual Git sources; portable C model and independent reviewer tests added, not yet observed to pass. Prior [guarded RTL acceptance](../docs/M08_7_2C_GUARDED_PL_READOUT_2026_12_17.md) remains accepted; original matched evidence and host calibration unchanged.
+Owner transcript at 983b1958: two tests OK, portable C both geometries, four frames, twenty negatives. [Guarded native candidate record](../docs/M08_7_2C_GUARDED_NATIVE_ROUTE_CANDIDATE_2026_12_17.md): two new files, exact guarded RTL and native route projection, paired owner/PID1 sources and distinct route-only receipt. No Linux build integration yet.
 
 ### Verification and acceptance
 
 | Boundary | Actual status / outstanding |
 | --- | --- |
-| PC/source | Connector pin/anchor/reverse and Git diff checks PASS; new C and Python unittest NOT RUN by assistant (no checkout/DNS); owner PC pending |
-| CI | Functional SHA above: 12/17 success, 5 in progress, no observed failure; [M08 PR 50077096439](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/50077096439), [RTL PR 50077096742](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/50077096742), [RTL push 50077078284](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/50077078284) in test discovery, log download 404 while running. Inspect exact final logs/counts before acceptance |
-| Actual RTL | Prior guarded RTL accepted; no new RTL modifications or assistant RTL execution |
-| Native/physical | Unchanged [Option B closeout](../docs/M08_6_4_TRACK_B_FULL1024_PHYSICAL_ACCEPTANCE_AND_CLOSEOUT_2026_12_16.md); no instrumented native route, package or board access |
-| Measurement | New schema/validation only; no actual target capture or target clock/overhead/attribution; no isolated DDR service or power claim |
+| PC/source | Prior owner/capture owner reported PASS; new Tcl/PID1 eight reversible anchors checked by connector; new unittest/actual enabled wrapper pending |
+| CI | Prior functional 1aeb580c 14/17 successful, three M08 pending at inspection; new revision CI pending |
+| Actual RTL | Prior guarded readout accepted, new enabled wrapper elaboration pending |
+| Native/physical | No new build or board; accepted originals unchanged |
+| Measurement | No target counters, calibration, resource/timing result or release |
 
 ### Outstanding and do-not-repeat
 
-Keep all 18 consumed guards, original failures and accepted baseline/pilot/population evidence, frozen twin, exact model/weights and TRAIN order, TEST seal. Do not repeat accepted .1/.2B/passive or guarded RTL reports merely to resume. No transfer of native route or physical acceptance to instrumented candidate. Keep full96 LIVE, no warm rearm/allocation release, no new hardware or merge. No timing inference from simulation, no host-overhead subtraction from target. .7.3 architectural characterization, .7.4 [parameter sensitivity](../docs/M08_7_DESIGN_SPACE_EXPERIMENT_PLAN_2026_12_16.md), .7.5 final benchmarking remain planned.
+All 18 guards and prior accepted/failed originals, frozen twin, TRAIN order/weights, TEST seal unchanged. Keep full96 LIVE, no warm rearm/free/merge. Do not repeat accepted passive/guarded RTL or baseline native routes. No target timing inference from simulation.
 
 ### Next concrete development task
 
-**Goal:** close source verification of combined guarded owner/capture integration. Inspect exact functional CI jobs and actual logs, run new owner-local command below; if any failure repair before native. Success requires actual portable C both geometry callback-order, numeric/traffic, fault/extent/ACK cases and independent capture reviewer PASS, source staging pinned. Once verified, next authorized engineering boundary is native integration planning/review for the alternate owner and accepted guarded RTL, not new board launch. Exact new candidate source/route/DRC/clock/resource, payload/binding/package and cold gate precede target overhead/attribution; preserve all previous originals.
+Verify new [candidate tests and exact CI](../docs/M08_7_2C_GUARDED_NATIVE_ROUTE_CANDIDATE_2026_12_17.md), stage both geometries, then new compact offline route only after source gate. Review actual original archive including failure evidence, no bitstream/XSA or board. Linux build integration and exact capture/payload binding remain distinct outstanding work. Native timing/DRC/resource perturbation and target calibration remain unmeasured.
 
 ### Owner-local verification
 
-Clean checkout; stop if local uncommitted changes would be affected. Python 3 and cc required. No hardware.
-```bash
-cd ~/Git/Thesis
-git status --short
-git fetch origin
-git switch agent/neuromorphic-accelerator-v1-phase3-lifetime
-git pull --ff-only origin agent/neuromorphic-accelerator-v1-phase3-lifetime
-git log -1 --oneline
-git merge-base --is-ancestor 1aeb580c827f8047677eb517432f44564b74e2aa HEAD
-cd Neuromorphic_Accelerator/v1
-export PYTHONDONTWRITEBYTECODE=1
-command -v cc
-python3 -m unittest discover -s tests -p 'test_m08_option_b_guarded_owner.py' -v
-```
-Expected (not observed): two unittest methods OK; `M08_OPTION_B_GUARDED_OWNER_C_PASS geometries=2 frames=4 negatives=20`. Preserve any failure output, do not proceed to native or physical. [Source record](../docs/M08_7_2C_GUARDED_OWNER_CAPTURE_SOURCE_2026_12_17.md) has format and scope.
+Follow exact commands in [native candidate record](../docs/M08_7_2C_GUARDED_NATIVE_ROUTE_CANDIDATE_2026_12_17.md). Clean checkout, real Icarus, three tests and two enabled wrapper markers; no skip accepted. Both source stages must pass. Stop on any failure; no native build until source gate, no hardware.
 
 ## Accepted engineering foundations
 
