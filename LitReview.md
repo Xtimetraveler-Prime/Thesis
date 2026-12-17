@@ -625,6 +625,104 @@ NeuroBench provides methodological support for publishing **classification corre
 
 ---
 
+# H. Option B synaptic storage and recovered implementation references (2026-12-15)
+
+This supplement records the sources underlying the current accelerator, without rewriting the historical v3/v4 research notes. **Provenance categories:** *development evidence* denotes a source or artifact demonstrably used in the repository; *retrospective prior art* denotes literature reviewed for this supplement after NWB1 was implemented; *technical reference* denotes a standard or manual that documents a mechanism, not proof of the project's implementation. Do not cite retrospectively reviewed material as if it had been consulted before the design. The source audit is targeted, not an exhaustive reconstruction of all historical conversations.
+
+## H.1 NWB1 — axon-major weight storage, exact precision and memory layout
+
+**Development evidence (project-specific):** [M08.6.1A design record](Neuromorphic_Accelerator/v1/docs/M08_6_1_AXON_MAJOR_WEIGHT_FORMAT_2026_12_15.md), [NWB1 implementation](Neuromorphic_Accelerator/v1/src/neuromorphic_accelerator_v1/m08_option_b_weights.py), [original dense and CSR reference](Neuromorphic_Accelerator/v1/src/neuromorphic_accelerator_v1/m08_application_model.py), [Option A host runtime](Neuromorphic_Accelerator/v1/src/neuromorphic_accelerator_v1/m08_application_host.py), [Track B frozen source admission](Neuromorphic_Accelerator/v1/scripts/m08_application_track_b_source.py), and [application comparison contract](Neuromorphic_Accelerator/v1/docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md). NWB1 was first implemented at functional revision [9dd87994806c768005b7e146ac9ce48369ad01a3](https://github.com/Xtimetraveler-Prime/Thesis/commit/9dd87994806c768005b7e146ac9ce48369ad01a3). No external paper, binary specification or third-party code was documented as the direct source of the NWB1 format. It is a project-local representation built from the existing integer workload, ordinary matrix transposition, signed-width arithmetic and the observed density of the frozen model.
+
+**How these sources were used:** The existing destination-major matrix defines the numerical contract. At a tick, each distinct active source contributes its entire destination vector; transposing storage preserves the same sums without changing weights. The existing axon-indexed CSR reference supplies an alternative against which to assess storage costs. The accepted Track B workload header (SHA256 a2af0c79a5932bee0d13e8e2ed1dfe4f1aae27012afd5454bdbb3f8402bb7b2e) and selected-trace Linux original (SHA256 415acf7316723e06eb7c0973f268166ea44c0e9427b5beda7b90b3b794b8f1a6) support the recorded weight range and density: input-to-hidden 720493/784000 nonzero, range -25..18; hidden-to-readout 8878/10000 nonzero, range -15..12. Thus signed8 storage is lossless for those weights; no retraining or quantization. The worst-case per-destination subset sums were -2078..1762 and -1849..1237 respectively, fitting signed13 and signed12. The general signed24 neuron behavior and signed64 accumulation reference remain preserved. Track A trained admission remains pending.
+
+For a layer with S source axons, D destinations, N nonzero weights and w bytes per weight, the candidate dense payload costs S × round_up(Dw,16) bytes. An unpadded source-indexed CSR alternative with 32-bit row offsets and 16-bit destinations would cost 4(S+1)+(2+w)N bytes, excluding headers. This is an explicit format-specific accounting comparison, not a universal CSR storage formula. NWB1's 64-byte header, zero padding, little-endian signed 1/2/4-byte values, 16-byte row and 256-byte layer alignment are local engineering choices, not requirements borrowed from a paper or AMD standard. Its SHA256 payload digest detects corruption relative to a trusted expected digest; it is not an authenticated package binding. The calculated Track B aligned weights-only footprint of 806656 bytes versus 3176000 raw signed32 bytes does not establish integrated DDR fit, achieved bandwidth, synthesis utilization, latency or energy. No PL accumulation or physical Option B test was yet accepted at this checkpoint.
+
+### H.1.1 Rhodes et al. (2018) — sPyNNaker: presynaptic-indexed synaptic retrieval (bibliography 24)
+
+**Full title:** *sPyNNaker: A Software Package for Running PyNN Simulations on SpiNNaker.*  
+**Venue:** Frontiers in Neuroscience 12, 816. **DOI:** [10.3389/fnins.2018.00816](https://doi.org/10.3389/fnins.2018.00816). [Open article](https://pmc.ncbi.nlm.nih.gov/articles/PMC6257411/).
+
+**Retrospective prior art:** The paper describes presynaptic-indexed connectivity, synaptic-row lookup and transfer from SDRAM to local memory, followed by processing of postsynaptic inputs. It provides a direct precedent for the general organization of weights around incoming spike events rather than repeated destination-major scans.
+
+**Use in this review:** Contextualize the source-axon row lookup and prospective DDR-to-local-memory path in Option B. NWB1 stores dense fixed-stride rows with implicit destination indices for the admitted workload; sPyNNaker's synaptic representation, delay support and execution platform differ. The paper was reviewed after NWB1 implementation and no sPyNNaker storage format or code was ported.
+
+### H.1.2 Han et al. (2016) — EIE: sparse activation-driven weight access (bibliography 25)
+
+**Full title:** *EIE: Efficient Inference Engine on Compressed Deep Neural Network.*  
+**Venue:** 43rd ACM/IEEE International Symposium on Computer Architecture (ISCA). **DOI:** [10.1109/ISCA.2016.30](https://doi.org/10.1109/ISCA.2016.30). [Author research page](https://hanlab.mit.edu/projects/eie); [preprint](https://arxiv.org/abs/1602.01528).
+
+**Retrospective prior art:** EIE exploits compressed neural-network weights and sparse activations for matrix-vector multiplication. It motivates distinguishing skipping inactive sources from compressing sparse weights. NWB1 chooses the former and uses lossless narrow dense rows because the admitted Track B weights are mostly nonzero; it does not implement EIE's weight sharing, pruning or compressed matrix engine.
+
+**Use in this review:** Explain why the choice between dense and indexed sparse layouts should depend on weight density, index overhead and access pattern. No EIE performance figures are treated as matched measurements for this FPGA.
+
+### H.1.3 Cross-reference to literature already present
+
+Existing YANA (4), RANC (2), FireFly v2 (18), SENECA (21) and HiAER-Spike (22) supply context for event-driven execution, parallel processing, time multiplexing and on-chip/off-chip memory hierarchies. HiAER-Spike is especially relevant to proposed external synaptic storage with hot neuron state kept local. These sources were already reviewed in this repository; their precise influence on NWB1's byte layout is not established. Do not duplicate them in the bibliography or claim that source-indexed rows, narrow weights, or event-driven storage are novel by themselves.
+
+### H.1.4 SHA-256 — FIPS 180-4 (bibliography 26)
+
+**Technical reference added retrospectively:** NIST, *Secure Hash Standard (SHS)*, FIPS PUB 180-4 (August 2015), [DOI](https://doi.org/10.6028/NIST.FIPS.180-4).
+
+**Use:** Identify the standard algorithm underlying the Python SHA256 integrity checks used by NWB1 and prior artifact ledgers. The standard is added as a citation for the algorithm already used, not as evidence that the repository implements its own hash core, secure boot, authentication or a new cryptographic scheme.
+
+## H.2 AMD platform protection and firmware documentation — recovered development sources
+
+### H.2.1 AMD UG1085 — Zynq UltraScale+ Device Technical Reference Manual (bibliography 27)
+
+[UG1085, revision 2.6, 2026-10-28](https://docs.amd.com/r/en-US/ug1085-zynq-ultrascale-trm/Introduction-to-the-UltraScale-Architecture). Relevant [ATB instances](https://docs.amd.com/r/en-US/ug1085-zynq-ultrascale-trm/Instances?contentId=ZVwvfrhYNsa6uwvpZGJFOw), [AIB instances](https://docs.amd.com/r/en-US/ug1085-zynq-ultrascale-trm/Instances?contentId=0AQgBby0rplaLkOjKRLYMA), and [DDR XMPU programming](https://docs.amd.com/r/en-US/ug1085-zynq-ultrascale-trm/Program-the-DDR-XMPUs).
+
+**Actual use:** The [D3.2 protected AXI design](Neuromorphic_Accelerator/v1/docs/M08_D3B_PROTECTED_AXI_DESIGN_AND_EVIDENCE_GATES_2026_11_12.md) cites upstream timeout/isolation facilities and their ordering requirements. The [XMPU correction](Neuromorphic_Accelerator/v1/docs/M08_5_TEST3_XMPU_ADDRESS_CORRECTION_2026_12_02.md) records a discrepancy with a programming example; the design was corrected using the register-field definition and independent evidence. The manual informed hardware constraints and review obligations, not proof of safe drain or live board configuration. Preserve the documented revision-dependent timeout-expression discrepancy.
+
+### H.2.2 AMD UG1087 — Zynq UltraScale+ Devices Register Reference (bibliography 28)
+
+[UG1087, revision 1.11, 2025-06-20](https://docs.amd.com/r/en-US/ug1087-zynq-ultrascale-registers). Relevant [R06_START](https://docs.amd.com/r/en-US/ug1087-zynq-ultrascale-registers/R06_START-XMPU_DDR-Register), [R08_END](https://docs.amd.com/r/en-US/ug1087-zynq-ultrascale-registers/R08_END-XMPU_DDR-Register), [APU_OBS](https://docs.amd.com/r/en-US/ug1087-zynq-ultrascale-registers/APU_OBS-IPI-Register) and [APU_ISR](https://docs.amd.com/r/en-US/ug1087-zynq-ultrascale-registers/APU_ISR-IPI-Register).
+
+**Actual use:** The [XMPU address correction](Neuromorphic_Accelerator/v1/docs/M08_5_TEST3_XMPU_ADDRESS_CORRECTION_2026_12_02.md) cites the register field placement underlying protection-region address encoding. The [Phase 2D.2 source gate](Neuromorphic_Accelerator/v1/docs/M08_5_4_PHASE2D2_OBR_ONLY_SOURCE_AND_NATIVE_GATE_2026_12_14.md) cites sender observation and interrupt-status semantics in reviewing removal of a redundant polling read. This optimization did not remove lifetime exchanges. Register documentation does not establish that an omitted access could observe its own bus fault.
+
+### H.2.3 AMD UG1400 — Vitis Embedded Software Development (bibliography 29)
+
+[UG1400, 2025.2, Creating a Platform Component from XSA](https://docs.amd.com/r/2025.2-English/ug1400-vitis-embedded/Creating-a-Platform-Component-from-XSA).
+
+**Actual use:** The [native boot review](Neuromorphic_Accelerator/v1/docs/M08_5_NATIVE_BOOT_REVIEW_2026_11_30.md) cites automatic generation of standalone FSBL and PMU firmware from an exported XSA. It motivated a reproducible native-build pipeline with source, generated configuration and ELF identity checks. The guide describes tool behavior, not evidence of a particular successful build or boot.
+
+### H.2.4 AMD/Xilinx embeddedsw — FSBL/PMU source (bibliography 30)
+
+[Upstream pinned source revision 145cea8fcf98268c8b163f732c181f008e887e53](https://github.com/Xilinx/embeddedsw/tree/145cea8fcf98268c8b163f732c181f008e887e53). The earlier source review pins individual blobs; the exact generated/modified native sources are independently recorded in the owner receipts, not inferred from the upstream tag.
+
+**Actual use:** [Native boot review](Neuromorphic_Accelerator/v1/docs/M08_5_NATIVE_BOOT_REVIEW_2026_11_30.md), [boot integration](Neuromorphic_Accelerator/v1/docs/M08_5_BOOT_INTEGRATION_INCREMENT_2026_11_30.md), [Phase 2C IRQ audit](Neuromorphic_Accelerator/v1/docs/M08_5_4_PHASE2C_IRQ_FAST_PATH_2026_12_11.md) and [Phase 3B source audit](Neuromorphic_Accelerator/v1/docs/M08_PHASE3B_PMU_SOURCE_AND_IRQ_ORDER_AUDIT_2026_12_15.md). Vendor configuration, IPI, interrupt dispatch, error and readiness code was inspected to develop and qualify the custom lifetime protocol and IRQ optimization. The accepted 155-file source capture is the authority for actual variant behavior. The source audit exposed observation gaps and helped justify retaining all 96 exchanges. Neither upstream code nor lexical audit alone proves comprehensive fault coverage.
+
+### H.2.5 AMD/Xilinx Trusted Firmware-A 2025.2 (bibliography 31)
+
+[Upstream source revision 894ecd0737173617c91748dfbcfa1deca7971439](https://github.com/Xilinx/arm-trusted-firmware/tree/894ecd0737173617c91748dfbcfa1deca7971439), tag xlnx_rebase_v2.12_2025.2.
+
+**Actual use:** The [TF-A native review builder](Neuromorphic_Accelerator/v1/scripts/m08_m085_build_tfa_review.py) pins the SiP and standard-service dispatchers, platform startup and ZynqMP PM service definitions. These sources underlie the restricted EL3/BL31 lifecycle service, boot handoff, owner binding, and later IPI polling optimization. Exact patched source and linked disassembly in the accepted native receipts, not the unmodified upstream repository, establish the experimental firmware identity. The project-local modifications are not an upstream TF-A security certification.
+
+### H.2.6 AMD/Xilinx QEMU XMPU model (bibliography 32)
+
+[Source at revision 51b3f81a0b37d382aef642015ae83973fdf06b1d, hw/misc/xlnx-zynqmp-xmpu.c](https://github.com/Xilinx/qemu/blob/51b3f81a0b37d382aef642015ae83973fdf06b1d/hw/misc/xlnx-zynqmp-xmpu.c#L277-L327).
+
+**Actual use:** The [XMPU address correction](Neuromorphic_Accelerator/v1/docs/M08_5_TEST3_XMPU_ADDRESS_CORRECTION_2026_12_02.md) independently inspected this implementation (blob b5afbbf25c7969b81765d9ec728bec55159fd0ef) to corroborate address-field positioning. Its special handling of equal region endpoints was explicitly not accepted as silicon authority. Physical acceptance and native register checks remain distinct evidence.
+
+## H.3 DMA ownership and interface standards
+
+### H.3.1 Linux v6.8 DMA coherent-pool implementation and documentation (bibliography 33–34)
+
+[Linux v6.8 kernel/dma/coherent.c](https://github.com/torvalds/linux/blob/v6.8/kernel/dma/coherent.c); [v6.8 Dynamic DMA Mapping Guide](https://kernel.org/doc/html/v6.8/core-api/dma-api-howto.html).
+
+**Actual use of source:** [Reservation and containment](Neuromorphic_Accelerator/v1/docs/M08_5_RESERVATION_BOOT_AND_CONTAINMENT_2026_11_29.md) explicitly cites coherent.c to interpret early reserved-pool logs; [boot pool and kernel build](Neuromorphic_Accelerator/v1/docs/M08_5_BOOT_POOL_AND_KERNEL_BUILD_2026_11_29.md) discusses DMA handle derivation and independent applied-DT/translation evidence. The [AXI drain and DMA lifetime contract](Neuromorphic_Accelerator/v1/docs/M08_5_AXI_DRAIN_LIFETIME_CONTRACT_2026_11_29.md) documents allocation ownership and retention after possible device access.
+
+**Technical documentation added in this pass:** The versioned DMA guide supplies citation context for CPU versus device addresses, coherent allocations and DMA masks. It is not proof that the deployed Xilinx kernel behaves identically to upstream Linux v6.8, that a particular mapping is coherent, or that a timed-out device transaction permits freeing memory.
+
+### H.3.2 Arm AMBA AXI and ACE Protocol Specification (bibliography 35)
+
+[Arm IHI 0022H, official specification](https://developer.arm.com/documentation/ihi0022/latest).
+
+**Technical reference added retrospectively:** AXI channel handshakes, independent address/data/response obligations, and completion semantics provide the standard context for the [M08.5 drain contract](Neuromorphic_Accelerator/v1/docs/M08_5_AXI_DRAIN_LIFETIME_CONTRACT_2026_11_29.md) and retained fault interlock. The project contract tracks bounded outstanding obligations rather than treating a timeout, reset or local idle flag as global completion. The standard is a reference for interface semantics, not evidence that the standalone Phase 3 prototype implements a complete AXI controller or that all hidden interconnect queues are drained.
+
+**Cross-reference:** The existing platform table above already contains DS987, PG201, UG1399 and Arm Generic Timer references; they remain applicable and are not duplicated here. The Phase 3 synchronous and cross-clock fault-retention prototypes are project-local designs; no external CDC implementation was documented as their direct source. Future native CDC constraints and clock/reset qualification need their own versioned technical evidence.
+
+---
+
 # F. Consolidated bibliography
 
 1. Michaelis, C., Lehr, A. B., Oed, W., & Tetzlaff, C. (2022). *Brian2Loihi: An emulator for the neuromorphic chip Loihi using the spiking neural network simulator Brian.* Frontiers in Neuroinformatics, 16, 1015624. https://doi.org/10.3389/fninf.2022.1015624
@@ -653,6 +751,22 @@ NeuroBench provides methodological support for publishing **classification corre
 21. Tang, G., Vadivel, K., Xu, Y., et al. (2023). *SENECA: building a fully digital neuromorphic processor, design trade-offs and challenges.* Frontiers in Neuroscience, 17, 1187252. https://doi.org/10.3389/fnins.2023.1187252
 22. Frank, G., Hota, G., Wang, K., et al. (2026). *HiAER-spike software-hardware reconfigurable platform for event-driven neuromorphic computing at scale.* npj Unconventional Computing, 3, 22. https://doi.org/10.1038/s44335-026-00062-8 ; https://arxiv.org/abs/2602.18072
 23. Ansari, R., & Wielgosz, M. (2026). *A Time-Multiplexed Spiking Neural Network Accelerator with Pipelined Readout for FPGA Inference.* arXiv preprint arXiv:2608.00595. https://arxiv.org/abs/2608.00595
+
+24. Rhodes, O., Bogdan, P. A., Brenninkmeijer, C., et al. (2018). *sPyNNaker: A Software Package for Running PyNN Simulations on SpiNNaker.* Frontiers in Neuroscience, 12, 816. https://doi.org/10.3389/fnins.2018.00816
+25. Han, S., Liu, X., Mao, H., et al. (2016). *EIE: Efficient Inference Engine on Compressed Deep Neural Network.* 43rd ACM/IEEE International Symposium on Computer Architecture (ISCA). https://doi.org/10.1109/ISCA.2016.30 ; https://arxiv.org/abs/1602.01528
+
+**Technical standards, vendor documentation and versioned source repositories (not additional peer-reviewed research papers):**
+
+26. National Institute of Standards and Technology. (2015). *Secure Hash Standard (SHS).* FIPS PUB 180-4. https://doi.org/10.6028/NIST.FIPS.180-4
+27. AMD. (2026). *Zynq UltraScale+ Device Technical Reference Manual.* UG1085, revision 2.6, 2026-10-28. https://docs.amd.com/r/en-US/ug1085-zynq-ultrascale-trm/Introduction-to-the-UltraScale-Architecture
+28. AMD. (2025). *Zynq UltraScale+ Devices Register Reference.* UG1087, revision 1.11, 2025-06-20. https://docs.amd.com/r/en-US/ug1087-zynq-ultrascale-registers
+29. AMD. (2025). *Vitis Unified Software Platform Documentation: Embedded Software Development.* UG1400, 2025.2. https://docs.amd.com/r/2025.2-English/ug1400-vitis-embedded
+30. AMD/Xilinx. *embeddedsw* [source code]. Revision 145cea8fcf98268c8b163f732c181f008e887e53. https://github.com/Xilinx/embeddedsw/tree/145cea8fcf98268c8b163f732c181f008e887e53
+31. AMD/Xilinx. *Arm Trusted Firmware-A* [source code]. Tag xlnx_rebase_v2.12_2025.2, revision 894ecd0737173617c91748dfbcfa1deca7971439. https://github.com/Xilinx/arm-trusted-firmware/tree/894ecd0737173617c91748dfbcfa1deca7971439
+32. AMD/Xilinx. *QEMU ZynqMP XMPU model* [source code]. Revision 51b3f81a0b37d382aef642015ae83973fdf06b1d. https://github.com/Xilinx/qemu/blob/51b3f81a0b37d382aef642015ae83973fdf06b1d/hw/misc/xlnx-zynqmp-xmpu.c
+33. Linux kernel contributors. (2024). *Linux v6.8: kernel/dma/coherent.c* [source code]. https://github.com/torvalds/linux/blob/v6.8/kernel/dma/coherent.c
+34. Linux kernel contributors. (2024). *Dynamic DMA Mapping Guide*, Linux v6.8 documentation. https://kernel.org/doc/html/v6.8/core-api/dma-api-howto.html
+35. Arm. (2020). *AMBA AXI and ACE Protocol Specification.* Arm IHI 0022H. https://developer.arm.com/documentation/ihi0022/latest
 
 **Existing related references retained:** YANA (item 4), Neuromorphic Intermediate Representation (item 19), and NeuroBench (item 20) were already present on the main branch before this pivot addition and are not duplicate bibliographic entries.
 

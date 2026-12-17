@@ -1,0 +1,268 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* Dedicated built-in Option B owner, not a general accelerator driver.
+ * No user command/mmap/module/unbind/release path. Native package review
+ * must establish exact DT, kernel, boot, secure service and PL identity.
+ */
+#include <linux/arm-smccc.h>
+#include <linux/init.h>
+#include <linux/mutex.h>
+#include <linux/platform_device.h>
+#include <linux/of.h>
+#include <linux/of_reserved_mem.h>
+#include <linux/dma-mapping.h>
+#include <linux/dma-direct.h>
+#include <linux/dma-map-ops.h>
+#include <linux/pm_runtime.h>
+#include <linux/io.h>
+#include <linux/ioport.h>
+#include <linux/ktime.h>
+#include <linux/sysfs.h>
+#include <linux/sched.h>
+#include "m08_option_b_scaled_timed.h"
+#include "m08_option_b_workload.h" /* generated, actual admitted model & pixels */
+
+#ifndef CONFIG_ARM64
+#error "AArch64 only"
+#endif
+#if defined(CONFIG_MODULES) || defined(CONFIG_OF_DYNAMIC) || defined(CONFIG_OF_OVERLAY) || defined(CONFIG_KEXEC) || defined(CONFIG_KEXEC_FILE) || defined(CONFIG_DEVMEM) || defined(CONFIG_DEVPORT) || defined(CONFIG_UIO) || defined(CONFIG_VFIO) || defined(CONFIG_FPGA) || defined(CONFIG_REMOTEPROC) || defined(CONFIG_BPF_SYSCALL) || defined(CONFIG_HOTPLUG_CPU) || defined(CONFIG_SUSPEND) || defined(CONFIG_HIBERNATION) || defined(CONFIG_CPU_IDLE) || defined(CONFIG_CPU_FREQ)
+#error "dedicated static kernel required"
+#endif
+#define APP_BASE 0x7fe00000ULL
+#define APP_BYTES 0x100000UL
+#define APP_FID 0xc2002002UL
+#define APP_CLAIM 1U
+#define APP_LIVE 2U
+#define APP_ARM 3U
+#define APP_CSR 0xa4000000ULL
+#define APP_NODE "/axi/nbc1@a4000000"
+#define APP_POOL "/reserved-memory/nbo1-ddr@7fe00000"
+#define APP_COMPAT "thesis,m08-nbc1-static-owner"
+#define APP_MAX_FRAMES 1024U
+#define APP_WINDOW ((APP_HIDDEN==32)?26112U:806656U)
+static_assert(APP_HIDDEN==32 || APP_HIDDEN==1000);
+static_assert(APP_LANES==16);
+static_assert(APP_FRAMES>=1 && APP_FRAMES<=APP_MAX_FRAMES);
+static_assert(APP_FIRST+APP_FRAMES<=1024U);
+static_assert(APP_HIDDEN==1000 && APP_TRACE==0 && APP_FIRST==0 && APP_FRAMES==1024);
+/* Accepted bitstream retains trace capability, independently of frame mode. */
+#define APP_TRACE_CAP 1U
+static_assert(sizeof(app_pixels)==APP_FRAMES*784U);
+static_assert(sizeof(app_weight_image)==APP_WINDOW);
+static_assert(APP_WINDOW<APP_BYTES);
+static DEFINE_MUTEX(app_lock);
+static struct platform_driver app_driver;
+static struct nb_session session;
+static struct device *owner;
+static struct device_node *owner_node;
+static struct dma_coherent_mem *attachment;
+static struct resource *region;
+static void __iomem *csr;
+static void *pool_cpu;
+static dma_addr_t pool_bus;
+static ktime_t deadline;
+static bool attempted,armed,terminal;
+/* Private completed result snapshots, no live DDR exported. Capture wire
+ * words are explicitly little-endian. A failed population is not published. */
+#define APP_FRAME_BYTES NB_TIMED_BYTES
+static unsigned char capture[APP_FRAMES*APP_FRAME_BYTES];
+
+static unsigned long app_smc(unsigned op,unsigned long a,unsigned long b)
+{
+    struct arm_smccc_res r;
+    arm_smccc_smc(APP_FID,op,a,b,0,0,0,0,&r);
+    return r.a0;
+}
+static bool sole_consumer(struct device_node *node,struct device_node *pool)
+{
+    struct device_node *n,*target;
+    int i,count,seen=0;
+    for_each_node_with_property(n,"memory-region"){
+        count=of_property_count_u32_elems(n,"memory-region");
+        if(count<=0){of_node_put(n);return false;}
+        for(i=0;i<count;i++){
+            target=of_parse_phandle(n,"memory-region",i);
+            if(!target){of_node_put(n);return false;}
+            if(target==pool && (++seen!=1 || n!=node)){
+                of_node_put(target);of_node_put(n);return false;
+            }
+            of_node_put(target);
+        }
+    }
+    return seen==1;
+}
+static bool app_device_valid(struct platform_device *pdev)
+{
+    struct device *d=&pdev->dev;
+    struct device_node *exact,*pool,*wanted;
+    struct reserved_mem *rmem;
+    struct resource *res;
+    bool ok;
+    exact=of_find_node_by_path(APP_NODE);
+    ok=exact && exact==d->of_node && of_device_is_available(exact) &&
+       of_machine_is_compatible("xlnx,zynqmp-sk-kv260-rev2") &&
+       of_device_is_compatible(exact,APP_COMPAT);
+    of_node_put(exact);
+    if(!ok || d->driver!=&app_driver.driver || !device_is_registered(d) ||
+       !d->dma_mask || d->dma_mem || device_iommu_mapped(d) ||
+       dev_is_dma_coherent(d) || d->dma_range_map || pm_runtime_enabled(d) ||
+       of_property_read_bool(d->of_node,"iommus") ||
+       of_property_read_bool(d->of_node,"dma-coherent") ||
+       of_property_count_u32_elems(d->of_node,"memory-region")!=1)return false;
+    res=platform_get_resource(pdev,IORESOURCE_MEM,0);
+    if(!res || res->start!=APP_CSR || resource_size(res)!=0x1000 ||
+       platform_get_resource(pdev,IORESOURCE_MEM,1))return false;
+    pool=of_parse_phandle(d->of_node,"memory-region",0);
+    wanted=of_find_node_by_path(APP_POOL);
+    rmem=pool?of_reserved_mem_lookup(pool):NULL;
+    ok=pool && pool==wanted && rmem && rmem->base==APP_BASE &&
+       rmem->size==APP_BYTES && of_device_is_compatible(pool,"shared-dma-pool") &&
+       of_property_read_bool(pool,"no-map") && of_find_property(pool,"reg",NULL) &&
+       !of_property_read_bool(pool,"reusable") &&
+       !of_property_read_bool(pool,"linux,cma-default") &&
+       !of_property_read_bool(pool,"linux,dma-default") && sole_consumer(d->of_node,pool);
+    of_node_put(wanted);of_node_put(pool);
+    return ok && phys_to_dma(d,(phys_addr_t)APP_BASE)==APP_BASE &&
+       phys_to_dma(d,(phys_addr_t)(APP_BASE+APP_BYTES-1))==APP_BASE+APP_BYTES-1 &&
+       (!d->bus_dma_limit || d->bus_dma_limit>=APP_BASE+APP_BYTES-1);
+}
+static int app_expired(void *ctx)
+{
+    (void)ctx;
+    return terminal || ktime_compare(ktime_get(),deadline)>=0;
+}
+static bool app_local_live(void)
+{
+    return !app_expired(NULL) && owner && owner->of_node==owner_node &&
+        owner->driver==&app_driver.driver && device_is_registered(owner) &&
+        !device_iommu_mapped(owner) && !owner->dma_range_map &&
+        !dev_is_dma_coherent(owner) && !pm_runtime_enabled(owner) &&
+        owner->dma_mask && *owner->dma_mask==DMA_BIT_MASK(32) &&
+        owner->coherent_dma_mask==DMA_BIT_MASK(32) && attachment &&
+        owner->dma_mem==attachment && pool_cpu && pool_bus==APP_BASE && csr;
+}
+/* Full secure health check at each ownership/command boundary. Polling
+ * uses the local guard and hardware status; a later acquire rechecks
+ * lifetime before any result bytes. Not atomic with an asynchronous
+ * physical failure; supervised power-off remains mandatory. */
+static bool app_live(void)
+{
+    return armed && app_local_live() && app_smc(APP_LIVE,0,0)==1UL && app_local_live();
+}
+static void app_quarantine(void *ctx)
+{
+    (void)ctx;terminal=true;
+}
+static int app_read(void *ctx,na_u32 off,na_u32 *v)
+{
+    (void)ctx;
+    if(!armed || !app_local_live() || !v)return -EIO;
+    switch(off){
+    case 0:case 4:case 8:case 12:case 16:case 20:case 24:case 28:
+    case 0x34:case 0x40:case 0x44:case 0x48:case 0x78:case 0x80:break;
+    default:if(!((off>=0x50&&off<=0x74&&!(off&3))||
+                 (off>=0x100&&off<0x180&&!(off&3))))return -EIO;
+    }
+    *v=readl((u8 __iomem *)csr+off);
+    return app_local_live()?0:-EIO;
+}
+static int app_write(void *ctx,na_u32 off,na_u32 v)
+{
+    (void)ctx;
+    if(!armed||!app_local_live())return -EIO;
+    if(off!=0x20&&off!=0x24&&off!=0x30&&off!=0x7c)return -EIO;
+    writel(v,(u8 __iomem *)csr+off);
+    return app_local_live()?0:-EIO;
+}
+static int app_guard(void *ctx){(void)ctx;return !armed||!app_local_live();}
+static int app_full_live(void *ctx){(void)ctx;return app_live()?1:0;}
+static const struct nb_io io={app_read,app_write,app_guard,app_full_live,app_quarantine};
+static na_u64 app_raw_ns(void *ctx)
+{
+    (void)ctx;return ktime_get_raw_ns();
+}
+static void app_deadline(void *ctx)
+{
+    (void)ctx;deadline=ktime_add_ms(ktime_get(),5000);
+}
+static const struct nb_meter meter={app_raw_ns,app_deadline};
+static bool capture_valid;
+static ssize_t app_capture_read(struct file *file,struct kobject *kobj,
+    struct bin_attribute *attr,char *buf,loff_t off,size_t count)
+{
+    ssize_t rc=-EIO;
+    (void)file;(void)attr;
+    if(off<0)return -EINVAL;
+    mutex_lock(&app_lock);
+    if(capture_valid && owner && kobj==&owner->kobj){
+        if((u64)off>=sizeof(capture))rc=0;
+        else{count=min_t(size_t,count,sizeof(capture)-(size_t)off);
+            memcpy(buf,capture+(size_t)off,count);rc=count;}
+    }
+    mutex_unlock(&app_lock);return rc;
+}
+static struct bin_attribute capture_attr={
+    .attr={.name="option_b_capture",.mode=0400},
+    .size=sizeof(capture),.read=app_capture_read,
+};
+static int app_probe(struct platform_device *pdev)
+{
+    struct device *d=&pdev->dev;
+    unsigned i;
+    int rc=-EIO;
+    if(!mutex_trylock(&app_lock))return -EBUSY;
+    if(attempted){mutex_unlock(&app_lock);return -EPERM;}
+    attempted=true;
+    if(!app_device_valid(pdev))goto done;
+    /* A single static owner, actual allocation checked before ARM.
+     * All resources retained on every path, including uncertain CLAIM. */
+    owner=get_device(d);owner_node=of_node_get(d->of_node);
+    if(!owner || !owner_node || app_smc(APP_CLAIM,0,0)!=0UL)goto done;
+    region=request_mem_region(APP_CSR,0x1000,"nbc1-static-owner");
+    if(!region)goto done;
+    csr=ioremap(APP_CSR,0x1000);
+    if(!csr || dma_set_mask_and_coherent(d,DMA_BIT_MASK(32)) ||
+       of_reserved_mem_device_init_by_idx(d,owner_node,0))goto done;
+    attachment=d->dma_mem;
+    if(!attachment)goto done;
+    pool_cpu=dma_alloc_coherent(d,APP_BYTES,&pool_bus,GFP_KERNEL);
+    if(!pool_cpu || pool_bus!=APP_BASE)goto done;
+    /* No writes outside the exact reservation; untouched tail sentinel is
+     * checked after the entire reviewed run, not a claim of global drain. */
+    memset(pool_cpu,0xa5,APP_BYTES);
+    memcpy(pool_cpu,app_weight_image,sizeof(app_weight_image));
+    dma_wmb();dma_rmb();
+    if(memcmp(pool_cpu,app_weight_image,sizeof(app_weight_image)))goto done;
+    deadline=ktime_add_ms(ktime_get(),5000);
+    if(!app_local_live() || app_smc(APP_ARM,pool_bus,APP_BYTES)!=0UL)goto done;
+    armed=true;
+    if(!app_live() || nb_init(&session,&io,NULL,APP_HIDDEN,APP_TRACE_CAP,1000000))goto done;
+    for(i=0;i<APP_FRAMES;i++){
+        /* Absolute per-image deadline; bounded total by immutable frame count.
+         * SMC/MMIO exceptions or hangs require supervised power-off. */
+        if(nb_timed_frame(&session,app_pixels+784U*i,i,
+             capture+i*APP_FRAME_BYTES,&meter,NULL))goto done;
+        /* Outside per-frame service; included in population span. */
+        cond_resched();
+    }
+    dma_rmb();
+    if(memcmp(pool_cpu,app_weight_image,sizeof(app_weight_image)))goto done;
+    for(i=APP_WINDOW;i<APP_BYTES;i++)
+        if(((u8 *)pool_cpu)[i]!=0xa5)goto done;
+    if(!app_live())goto done;
+    rc=sysfs_create_bin_file(&d->kobj,&capture_attr);
+    if(!rc){capture_valid=true;
+        dev_info(d,"M08_OPTION_B_TIMING LINUX_KTIME_GET_RAW_NS frame_bytes=84 trace_cap=1 trace_mode=0\n");
+    }
+done:
+    if(rc){app_quarantine(NULL);memset(capture,0,sizeof(capture));}
+    dev_info(d,"M08_OPTION_B_OWNER terminal rc=%d frames=%u capture=%u retained=1\n",
+             rc,session.frame,capture_valid);
+    /* No cleanup or retry. Return bound even on failure. */
+    mutex_unlock(&app_lock);return 0;
+}
+static const struct of_device_id app_match[]={{.compatible=APP_COMPAT},{}};
+static struct platform_driver app_driver={
+    .probe=app_probe,.driver={.name="nbc1-static-owner",.of_match_table=app_match,
+        .suppress_bind_attrs=true,.probe_type=PROBE_FORCE_SYNCHRONOUS},
+};
+builtin_platform_driver(app_driver);
