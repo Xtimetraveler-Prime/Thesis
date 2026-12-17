@@ -7,14 +7,15 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-16 America/Denver  
-**Session mode:** documentation-only closeout and handoff; no implementation of next milestone in this increment  
+**Session mode:** documentation-only roadmap refinement; no implementation of next milestone in this increment  
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged; preserve #93–95  
-**Inspected pre-handoff HEAD and physical release:** `566404127ba9186c86b0cca2873c95dfacfa81f5`  
+**Inspected pre-update HEAD:** `64e3bf1fcdd440355384af3a6a5f53df517aa116`  
+**Last physical release:** `566404127ba9186c86b0cca2873c95dfacfa81f5`  
 **Last routed RTL revision:** `1e0d8cbe45bc350ab7446f461c94ce68bf738132`  
-**Current milestone:** M08.6.4 and M08.6 CLOSED for admitted implementation; M08.7 next  
-**Next milestone:** M09 after matched evaluation
+**Current milestone:** M08.6.4 and M08.6 CLOSED for admitted implementation; M08.7.1 next  
+**Next milestone:** M09 after M08.7.1–5
 
 ### Objective and completed work
 
@@ -35,7 +36,7 @@ Preserve all 18 consumed guards and original failures, frozen twin, weights, ori
 
 ### Next concrete development task
 
-**Goal:** M08.7.1 working objective (not a new roadmap gate): PC-only matched evidence and timing boundary audit. Read [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), the two Option B acceptance records, optimized Option A compact and scaled acceptance, and frozen v3 referenced compact/scale timing records and actual timing source. Establish a six-cell A/B/twin × compact/scaled matrix with exact workload/pixel IDs, trace modes, clock and start/end boundaries, 1023 ordinary vs 1024 full population treatment, protection/control, resources, traffic, timing and availability of raw records. Identify unavailable quantities without inventing data; distinguish historical descriptive ratios from controlled comparisons. Derive matched per-frame summaries where raw records actually available; request existing twin originals only if required. Assess repeatability, component/PL timing, placement/sparsity controls and defensible energy measurement feasibility, prioritize minimal additional instrumentation/test plan. Stop after documented audit and proposed next measurement increment; no native rebuild or physical launch in initial audit. M09 figures, limitations and conclusions after evaluation.
+**Goal:** M08.7.1 (owner-approved roadmap sub-milestone): PC-only matched evidence and timing boundary audit. Read [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), the two Option B acceptance records, optimized Option A compact and scaled acceptance, and frozen v3 referenced compact/scale timing records and actual timing source. Establish a six-cell A/B/twin × compact/scaled matrix with exact workload/pixel IDs, trace modes, clock and start/end boundaries, 1023 ordinary vs 1024 full population treatment, protection/control, resources, traffic, timing and availability of raw records. Identify unavailable quantities without inventing data; distinguish historical descriptive ratios from controlled comparisons. Derive matched per-frame summaries where raw records actually available; request existing twin originals only if required. Assess repeatability, component/PL timing, placement/sparsity controls and defensible energy measurement feasibility, prioritize minimal additional instrumentation/test plan. Stop after documented audit and proposed next measurement increment; no native rebuild or physical launch in initial audit. The owner approved M08.7.2 attribution, .3 architectural characterization, .4 dedicated [parameter sensitivity study](../docs/M08_7_DESIGN_SPACE_EXPERIMENT_PLAN_2026_12_16.md), and .5 final benchmarking (formerly proposed .4). In .1 identify existing parameter couplings, measurable boundaries and constraints for that later study; do not start parameterization, synthesis or physical sweeps yet. M09 figures, limitations and conclusions after evaluation.
 
 ### Owner-local verification
 
@@ -49,7 +50,7 @@ git pull --ff-only origin agent/neuromorphic-accelerator-v1-phase3-lifetime
 git log -1 --oneline
 ```
 
-Expected: closeout commit, no source changes; stop on divergence or local conflicts. Resume using [stable continuation prompt](../development/templates/CONTINUATION_PROMPT.md).
+Expected: roadmap refinement commit, no source changes; stop on divergence or local conflicts. Resume using [stable continuation prompt](../development/templates/CONTINUATION_PROMPT.md).
 
 ## Accepted engineering foundations
 
