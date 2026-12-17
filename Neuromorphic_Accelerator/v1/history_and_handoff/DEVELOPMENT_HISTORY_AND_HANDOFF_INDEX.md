@@ -7,40 +7,41 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-17 America/Denver  
-**Session mode:** PC-only M08.7.2C source/RTL attribution development; no native/physical work  
+**Session mode:** documentation-only owner RTL acceptance and handoff; next development PC/source-only  
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
-**Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged, preserve #93–95  
-**Inspected pre-increment HEAD:** `e88e6072b1d095a8e138bf200aacf4c621291e01`  
+**Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged; preserve #93–95  
+**Inspected pre-handoff HEAD / last functional revision:** `3c52a396ac5827e0068ce10b4a3c75e1b67c35d8`  
 **Last physical release:** `566404127ba9186c86b0cca2873c95dfacfa81f5`  
 **Last routed RTL revision:** `1e0d8cbe45bc350ab7446f461c94ce68bf738132`  
-**Current milestone:** M08.7.1 CLOSED, .2A source verified, .2B host scope CLOSED; .2C passive PL observer actual RTL PASS; guarded readout candidate pending  
-**Next milestone:** guarded snapshot readout RTL verification, then owner/capture integration and target calibration before .2 closure
+**Current milestone:** M08.7.1 CLOSED; .2A source verified; .2B host scope CLOSED; .2C passive and guarded readout owner RTL ACCEPTED; .2 ACTIVE  
+**Next milestone:** .2 owner/capture source integration then native/physical attribution/calibration; .3/.4/.5 afterward, then M09
 
 ### Objective and completed work
 
-[PL attribution technical record](../docs/M08_7_2C_PASSIVE_PL_PERFORMANCE_ATTRIBUTION_SOURCE_2026_12_17.md) pins and independently checks owner overhead report SHA, all 256 pairs, all prior source hashes; median 33.370/34.704 µs (not KV260). [Passive counter RTL](../rtl/m08/m08_option_b_pl_profile.v), [source projection and replay](../scripts/m08_option_b_pl_profile.py), [unit bench](../rtl/m08/tb_m08_option_b_pl_profile.sv) and [tests](../tests/test_m08_option_b_pl_profile.py) added. 18 exclusive phase and 12 overlapping counters; independent cycle/AXI scoreboard and scalar oracle. Snapshot fault/epoch/saturation gated, no counter feedback, source-only output, no accepted code changes.
+Six commits since previous handoff `11502fa15eaebe67132888fb44d7c6df2e746a84`: [matched evidence audit](../docs/M08_7_1_MATCHED_EVIDENCE_AND_TIMING_BOUNDARY_AUDIT_2026_12_17.md), [software attribution](../docs/M08_7_2A_OPTION_B_SOFTWARE_ATTRIBUTION_SOURCE_2026_12_17.md), [ordinal reconciliation/host calibration](../docs/M08_7_2B_INSTRUMENTATION_OVERHEAD_AND_ORDINAL_CLOSEOUT_2026_12_17.md), [passive PL](../docs/M08_7_2C_PASSIVE_PL_PERFORMANCE_ATTRIBUTION_SOURCE_2026_12_17.md), [guarded readout and actual acceptance](../docs/M08_7_2C_GUARDED_PL_READOUT_2026_12_17.md). Original 8 sessions/10 ordinal comparisons closed at existing report-linked scope; x86 host calibration 256 pairs accepted (not target correction); passive observer six-frame actual RTL parity, 32 fault cases; corrected neuron-clear reviewer retained. New uploaded 6834 B guarded readout JSON independently reviewed, 18 original pins checked, 8 added candidate hashes reconstructed, 12 prior projection hashes matched. Both geometries 12 new CSR cases, 31 counter words, protected-frame regression, default deny and wrapper elaboration PASS. Original accepted physical sources unchanged; generated alternate configuration only.
 
 ### Verification and acceptance
 
-| Boundary | Status / outstanding |
+| Boundary | Actual status / outstanding |
 | --- | --- |
-| PC/source | 10 exact original blobs, 15 reversible insertions independently checked in connector; decoder excerpt test 1 PASS (14 count negatives and unknown); full source test suite pending; corrected reviewer regression covers both geometries |
-| CI | Prior corrected revision 11/17 completed success, 6 in progress at check (M08 PR 50069551157); new revision pending |
-| Owner-local | Passive observer actual Icarus PASS, 6 frames/32 fault cases; exact report verified; guarded readout pending |
-| RTL simulation | Passive observer owner actual PASS; new guarded CSR/HPM candidate NOT RUN in assistant |
-| Native/physical | Unchanged [Option B closeout](../docs/M08_6_4_TRACK_B_FULL1024_PHYSICAL_ACCEPTANCE_AND_CLOSEOUT_2026_12_16.md); no route/release |
-| Measurement | Synthetic phase data accepted; target overhead and physical PL cycles unmeasured; guarded HPM candidate pending, owner not integrated |
+| PC/source | .2A source/model owner pass per existing records; .2B host report verified; .2C pins/projection and exact owner report reviewed; no new C/RTL test execution by assistant this handoff |
+| CI | Exact functional revision 12/17 success, five in progress; [M08 PR 50072432163](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/50072432163), real RTL push 50072411408 and PR 50072432345; check actual final jobs/logs on resume |
+| Actual RTL | Passive report accepted; guarded owner JSON `m08_option_b_pl_readout_rtl_20261217T141248Z.json` SHA in acceptance record; five benches pass; actual wrapper elaboration only, no native synthesis/route |
+| Native/physical | Unchanged [Option B closeout](../docs/M08_6_4_TRACK_B_FULL1024_PHYSICAL_ACCEPTANCE_AND_CLOSEOUT_2026_12_16.md); no instrumented bit/package or board access |
+| Measurement | Synthetic PL phase partitions and guarded transport verified, HPM fixture totals 51775/64509 not populated replay or physical time; no raw vectors in new JSON; target readout cost, clock calibration, attribution, resource/timing perturbation and repeatability unmeasured |
 
 ### Outstanding and do-not-repeat
 
-Preserve all 18 consumed guards, original evidence and failures, frozen twin, TRAIN order/model, TEST seal, full96 LIVE, no allocation release/warm rearm, no new hardware operation or merge. No inference of physical timing from synthetic simulation. Original twin/accelerator timing comparison boundaries and resource gaps unchanged.
+Keep all 18 consumed guards, original failures and accepted baseline/pilot/population evidence, frozen twin, exact model/weights and TRAIN order, TEST seal. Do not repeat accepted .1/.2B/passive or guarded RTL reports merely to resume. No transfer of native route or physical acceptance to instrumented candidate. Keep full96 LIVE, no warm rearm/allocation release, no new hardware or merge in handoff. No timing inference from simulation; no host-overhead subtraction from target. .7.3 architectural characterization, .7.4 [parameter sensitivity](../docs/M08_7_DESIGN_SPACE_EXPERIMENT_PLAN_2026_12_16.md), .7.5 final benchmarking remain planned, no early optimization.
 
 ### Next concrete development task
 
-**Goal:** verify [guarded snapshot readout](../docs/M08_7_2C_GUARDED_PL_READOUT_2026_12_17.md) with actual CSR/HPM replay, then explicit owner ABI/capture integration and actual target calibration. Preserve no feedback and clock evidence.
+**Goal:** M08.7.2C combined guarded owner ABI/capture source integration (PC-only). Follow acceptance record's next development boundary. Inspect `kernel/m08_option_b_runtime.h` (old ABI 0x10000), `kernel/m08_option_b_profile.h` (200 B record, ACK before return), `scripts/m08_option_b_profile_source.py` (owner projection/reviewer) and `scripts/m08_option_b_pl_readout.py` (new ABI 0x20000, epoch + 31 words held until ACK). Add distinct version-pinned projections for both owners, read/recheck snapshot before ACK with unchanged full96 LIVE protocol and guard/fail-closed behavior, versioned measurement capture, private publication and independent reviewer. Separate added readout wall-time from existing PS buckets, preserve numeric/traffic prefix, prove accounting/extent/order and negative stale/fault/ABI/deadline cases. Run relevant source/portable C tests and exact CI, provide owner commands for new source tests; no native build or board until a later exact reviewed candidate. Stop at verified PC/source increment; if CI failure, inspect/repair first. After that native timing/resource perturbation, exact binding/package and cold gate, target clock/overhead/attribution. No new implementation in this handoff.
 
 ### Owner-local verification
+
+Documentation only; pull and inspect. No repeat simulation, Vivado or hardware operation needed for this handoff.
 
 ```bash
 cd ~/Git/Thesis
@@ -48,21 +49,13 @@ git status --short
 git branch --show-current
 git pull --ff-only origin agent/neuromorphic-accelerator-v1-phase3-lifetime
 git log -1 --oneline
-cd Neuromorphic_Accelerator/v1
-export PYTHONDONTWRITEBYTECODE=1
-command -v iverilog
-command -v vvp
-python3 -m unittest discover -s tests -p 'test_m08_option_b_pl_readout.py' -k GuardedSourceTests -v
-OUT="$HOME/Thesis_Evidence/M08/m08_pl_readout_rtl_$(date -u +%Y%m%dT%H%M%SZ).json"
-python3 scripts/m08_option_b_pl_readout.py --out "$OUT"
-sha256sum "$OUT"
 ```
 
-Expected source test OK, M08_7_2C_GUARDED_PL_READOUT_PASS csr_geometries=2 hpm_executions=3. Actual Icarus required, no board. Stop on any failure and share report.
+Expected: guarded readout acceptance/handoff commit, no source changes; stop on divergence/conflicts. Original owner JSON remains under existing evidence directory, not committed. Use [stable continuation prompt](../development/templates/CONTINUATION_PROMPT.md).
 
 ### References for resumption
 
-[Roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [M08.7.2A source](../docs/M08_7_2A_OPTION_B_SOFTWARE_ATTRIBUTION_SOURCE_2026_12_17.md), [M08.7.2B closeout](../docs/M08_7_2B_INSTRUMENTATION_OVERHEAD_AND_ORDINAL_CLOSEOUT_2026_12_17.md), [M08.7.2C source](../docs/M08_7_2C_PASSIVE_PL_PERFORMANCE_ATTRIBUTION_SOURCE_2026_12_17.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md).
+[Roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [guarded RTL acceptance](../docs/M08_7_2C_GUARDED_PL_READOUT_2026_12_17.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md).
 
 ## Accepted engineering foundations
 
