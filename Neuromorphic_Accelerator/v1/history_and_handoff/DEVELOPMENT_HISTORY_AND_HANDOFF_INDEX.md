@@ -11,11 +11,11 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged, preserve #93–95  
-**Inspected pre-increment HEAD:** `bb35f2cc2cea8143afd2cd9de404b9c8b94129e6`  
+**Inspected pre-increment HEAD:** `e88e6072b1d095a8e138bf200aacf4c621291e01`  
 **Last physical release:** `566404127ba9186c86b0cca2873c95dfacfa81f5`  
 **Last routed RTL revision:** `1e0d8cbe45bc350ab7446f461c94ce68bf738132`  
-**Current milestone:** M08.7.1 CLOSED, .2A source verified, .2B host scope CLOSED; .2C passive PL observer source implemented, real simulation pending  
-**Next milestone:** .2C verification, then guarded snapshot readout / actual target calibration before .2 closure
+**Current milestone:** M08.7.1 CLOSED, .2A source verified, .2B host scope CLOSED; .2C passive PL observer actual RTL PASS; guarded readout candidate pending  
+**Next milestone:** guarded snapshot readout RTL verification, then owner/capture integration and target calibration before .2 closure
 
 ### Objective and completed work
 
@@ -26,11 +26,11 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 | Boundary | Status / outstanding |
 | --- | --- |
 | PC/source | 10 exact original blobs, 15 reversible insertions independently checked in connector; decoder excerpt test 1 PASS (14 count negatives and unknown); full source test suite pending; corrected reviewer regression covers both geometries |
-| CI | Parent 14/17 success; M08 PR 50064319950 and two push workflows in progress; exact new revision separate pending |
-| Owner-local | .2B actual CLI PASS uploaded exact report independently checked;  .2C owner counter unit PASS; compact frame reviewer rejected incorrect neuron-clear expectation; reviewer corrected (3/64 per frame vs 78/1664 accumulator clears); corrected actual replay pending |
-| RTL simulation | NOT RUN in assistant; no Icarus installed, apt DNS failure; owner/CI real Icarus required, no skip counted as pass |
+| CI | Prior corrected revision 11/17 completed success, 6 in progress at check (M08 PR 50069551157); new revision pending |
+| Owner-local | Passive observer actual Icarus PASS, 6 frames/32 fault cases; exact report verified; guarded readout pending |
+| RTL simulation | Passive observer owner actual PASS; new guarded CSR/HPM candidate NOT RUN in assistant |
 | Native/physical | Unchanged [Option B closeout](../docs/M08_6_4_TRACK_B_FULL1024_PHYSICAL_ACCEPTANCE_AND_CLOSEOUT_2026_12_16.md); no route/release |
-| Measurement | No target overhead, physical PL cycles, actual DDR/SMC attribution; source candidate ends at AXI-frame sideband, no HPM/CSR/owner integration |
+| Measurement | Synthetic phase data accepted; target overhead and physical PL cycles unmeasured; guarded HPM candidate pending, owner not integrated |
 
 ### Outstanding and do-not-repeat
 
@@ -38,7 +38,7 @@ Preserve all 18 consumed guards, original evidence and failures, frozen twin, TR
 
 ### Next concrete development task
 
-**Goal:** run actual owner/CI simulation with complete conservation and original baseline parity, inspect JSON; fix failures against same test. Then guarded snapshot readout at result boundary, distinct ABI, exact HPM/owner/source integration, native route and physical calibration only if justified. Preserve no feedback and actual clock evidence; never add overlapping PL counters to PS elapsed spans. See [technical record](../docs/M08_7_2C_PASSIVE_PL_PERFORMANCE_ATTRIBUTION_SOURCE_2026_12_17.md).
+**Goal:** verify [guarded snapshot readout](../docs/M08_7_2C_GUARDED_PL_READOUT_2026_12_17.md) with actual CSR/HPM replay, then explicit owner ABI/capture integration and actual target calibration. Preserve no feedback and clock evidence.
 
 ### Owner-local verification
 
@@ -52,13 +52,13 @@ cd Neuromorphic_Accelerator/v1
 export PYTHONDONTWRITEBYTECODE=1
 command -v iverilog
 command -v vvp
-python3 -m unittest discover -s tests -p 'test_m08_option_b_pl_profile.py' -k PLSourceTests -v
-OUT="$HOME/Thesis_Evidence/M08/m08_pl_profile_rtl_$(date -u +%Y%m%dT%H%M%SZ).json"
-python3 scripts/m08_option_b_pl_profile.py --out "$OUT"
+python3 -m unittest discover -s tests -p 'test_m08_option_b_pl_readout.py' -k GuardedSourceTests -v
+OUT="$HOME/Thesis_Evidence/M08/m08_pl_readout_rtl_$(date -u +%Y%m%dT%H%M%SZ).json"
+python3 scripts/m08_option_b_pl_readout.py --out "$OUT"
 sha256sum "$OUT"
 ```
 
-Expected source tests OK, M08_OPTION_B_PL_COUNTER_UNIT_PASS, M08_7_2C_PL_PROFILE_RTL_PASS geometries=2 frames=6 fault_cases=32. CLI already runs both unit and replay, actual Icarus required; no board. Stop on any refusal or timeout and preserve exact output, share report.
+Expected source test OK, M08_7_2C_GUARDED_PL_READOUT_PASS csr_geometries=2 hpm_executions=3. Actual Icarus required, no board. Stop on any failure and share report.
 
 ### References for resumption
 
