@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-17 (America/Denver)  
 **Current gate:** M08.5 CLOSED (physical Option A); Phase 3 CLOSED (keep 96; no equivalent reduction); M08.6.1–3 CLOSED for admitted implementation and offline studies; M08.6.4 CLOSED — both Option B full1024 populations independently accepted (Track A 84.282338 ms median / 11.862109 images/s; Track B 93.6314565 ms / 10.655188 images/s). M08.6 development CLOSED; M08.7 matched evaluation next.
-**Next gate:** M08.7.1 ACTIVE — [six-cell evidence/timing boundary audit](docs/M08_7_1_MATCHED_EVIDENCE_AND_TIMING_BOUNDARY_AUDIT_2026_12_17.md) complete at committed-record scope; reconcile existing raw ordinal evidence or record owner-accepted unavailable scope before M08.7.2 attribution. No new native or physical work in .1; preserve all 18 guards.
+**Next gate:** M08.7.1 ACTIVE — [six-cell audit](docs/M08_7_1_MATCHED_EVIDENCE_AND_TIMING_BOUNDARY_AUDIT_2026_12_17.md) complete at committed-record scope; owner located originals, offline reconciliation tool implemented and original-byte execution pending. Owner directed next increment: M08.7.2A [software attribution source](docs/M08_7_2A_OPTION_B_SOFTWARE_ATTRIBUTION_SOURCE_2026_12_17.md) implemented, source/CI verification pending. No new native or physical work; preserve all 18 guards.
 
 This is the authoritative current research plan, not a chronological lab notebook. Read the [architecture and comparison contract](docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) for terminology and design decisions and the [development history and handoff index](history_and_handoff/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md) for implementation details, original evidence, troubleshooting and resumption instructions. Dated records are historical unless the current roadmap explicitly identifies them as active.
 
@@ -48,7 +48,7 @@ These are separate dimensions: Option A is not Track A, Option B is not Track B,
 | M08.1–M08.4 | KV260 bring-up, physical neural/event execution and host-paged virtualization | Physically accepted |
 | M08.5 | DDR-backed application capability, optimized neural profiles and Option A Track A/B | Closed (physical Option A) |
 | M08.6 | Option B: FPGA-side synaptic processing and autonomous execution | Closed (physical Option B) |
-| M08.7 | Matched digital twin comparisons, performance characterization and accelerator design-space exploration | Active (.1) |
+| M08.7 | Matched digital twin comparisons, performance characterization and accelerator design-space exploration | Active (.1 reconciliation / .2A source) |
 | M09 | Analysis, figures, limitations and thesis conclusions | Planned |
 
 <a id="4-m07--schedulingcache-policy-variants-and-ablation-controls"></a>
@@ -83,8 +83,8 @@ The owner approved the following five ordered research sub-milestones on 2026-12
 
 | Sub-milestone | Deliverable / acceptance | Status |
 | --- | --- | --- |
-| M08.7.1 — Matched comparison audit | Six-cell twin/Option A/Option B × compact/scaled evidence matrix; pin model, original ordered pixels, timing boundaries, ordinary1023/full1024 scope, trace, clocks, security, resources, counters and raw data availability. Recompute comparable metrics where possible; label differences and missing evidence. Produce prioritized measurement plan before new native work. | Active (PC-only); [committed-record audit](docs/M08_7_1_MATCHED_EVIDENCE_AND_TIMING_BOUNDARY_AUDIT_2026_12_17.md) complete, raw ordinal reconciliation outstanding |
-| M08.7.2 — Performance attribution | Establish nonoverlapping service accounting or explicitly labeled nested spans: PS encoding/reset/management, PL computation, memory/AXI stalls, synchronization/command/lifetime checks and readout/commit. Measure instrumentation overhead and reconcile to service interval; report uninstrumentable spans as such. Preserve full96 LIVE protocol and fault behavior. | Planned |
+| M08.7.1 — Matched comparison audit | Six-cell twin/Option A/Option B × compact/scaled evidence matrix; pin model, original ordered pixels, timing boundaries, ordinary1023/full1024 scope, trace, clocks, security, resources, counters and raw data availability. Recompute comparable metrics where possible; label differences and missing evidence. Produce prioritized measurement plan before new native work. | Active (PC-only); [committed-record audit](docs/M08_7_1_MATCHED_EVIDENCE_AND_TIMING_BOUNDARY_AUDIT_2026_12_17.md) complete, owner-local raw reconciliation tool implemented; execution pending |
+| M08.7.2 — Performance attribution | Establish nonoverlapping service accounting or explicitly labeled nested spans: PS encoding/reset/management, PL computation, memory/AXI stalls, synchronization/command/lifetime checks and readout/commit. Measure instrumentation overhead and reconcile to service interval; report uninstrumentable spans as such. Preserve full96 LIVE protocol and fault behavior. | Active (.2A source implemented; verification pending) |
 | M08.7.3 — Virtualization and architectural characterization | Use matched controls to characterize residency/paging, working-set/locality, active events, synaptic versus neuron-update sparsity, caching and memory traffic; distinguish architectural effects from fixed overhead. Reuse existing evidence, test feasible controls, document negative and unavailable cases. | Planned |
 | M08.7.4 — Accelerator parameter sensitivity / design-space exploration | Controlled lane-count, block/tile-size and memory/parallelism sweeps on the fixed frozen Track A/B workloads. Source/RTL screen, native timing/resource tradeoffs, then representative physical measurements of service latency/throughput and PL cycles; compare with admitted 16-lane Option B baseline, report infeasible points and Pareto tradeoffs. See [experiment plan](docs/M08_7_DESIGN_SPACE_EXPERIMENT_PLAN_2026_12_16.md). | Planned |
 | M08.7.5 — Final benchmarking and repeatability | Consolidate baseline and selected feasible tuned configurations, same-boundary latency distributions, throughput, resource use and activity/traffic; independent parity, session-level repeatability, uncertainty, energy only if metered defensibly. Identify final configurations and hand off reproducible tables, figures and limits to M09. | Planned |
@@ -112,7 +112,7 @@ M08.5 and combined M08.6–7 remain the two broad parent acceptance gates. Detai
 
 Test4 and all nine accepted full1024 Track A originals must not be repeated. Native application route and physical MNIST established for reviewed configurations including trace-off and packed-live; packed device-reported traffic reduction physically confirmed. Externally instrumented DDR traffic, substantial/repeatable latency speedup, component timing attribution, global drain and general safe warm reuse not established. Accepted controls are not the final optimized implementation.
 
-**Next development action:** M08.7.1 offline raw ordinal reconciliation or explicit unavailable-scope disposition; see [audit and proposed attribution plan](docs/M08_7_1_MATCHED_EVIDENCE_AND_TIMING_BOUNDARY_AUDIT_2026_12_17.md). No new board operation until the missing measurement plan is justified.
+**Next development action:** verify [offline reconciliation and Option B software attribution source](docs/M08_7_2A_OPTION_B_SOFTWARE_ATTRIBUTION_SOURCE_2026_12_17.md) on exact originals and portable C tests, then assess instrumentation perturbation before PL attribution/native admission. No new board operation until justified.
 
 ## 6. Documentation and working method
 
