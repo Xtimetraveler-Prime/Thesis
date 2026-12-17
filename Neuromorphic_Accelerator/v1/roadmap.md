@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-17 (America/Denver)  
 **Current gate:** M08.5 CLOSED (physical Option A); Phase 3 CLOSED (keep 96; no equivalent reduction); M08.6.1–3 CLOSED for admitted implementation and offline studies; M08.6.4 CLOSED — both Option B full1024 populations independently accepted (Track A 84.282338 ms median / 11.862109 images/s; Track B 93.6314565 ms / 10.655188 images/s). M08.6 development CLOSED; M08.7 matched evaluation next.
-**Next gate:** M08.7.1 CLOSED (owner-local original timing reconciliation, uploaded report independently recomputed); M08.7.2A source verified; M08.7.2B [host overhead](docs/M08_7_2B_INSTRUMENTATION_OVERHEAD_AND_ORDINAL_CLOSEOUT_2026_12_17.md) exact source/model experiment PASS, owner replication and CI pending; .2C passive PL attribution next. Actual target overhead unmeasured. Preserve all 18 guards; no new native/physical work until justified.
+**Next gate:** M08.7.1 CLOSED; M08.7.2A source verified; M08.7.2B host scope CLOSED (owner report verified); M08.7.2C [passive PL attribution](docs/M08_7_2C_PASSIVE_PL_PERFORMANCE_ATTRIBUTION_SOURCE_2026_12_17.md) source implemented, actual RTL verification pending. Actual target overhead unmeasured. Preserve all 18 guards; no native/physical work until justified.
 
 This is the authoritative current research plan, not a chronological lab notebook. Read the [architecture and comparison contract](docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) for terminology and design decisions and the [development history and handoff index](history_and_handoff/DEVELOPMENT_HISTORY_AND_HANDOFF_INDEX.md) for implementation details, original evidence, troubleshooting and resumption instructions. Dated records are historical unless the current roadmap explicitly identifies them as active.
 
@@ -48,7 +48,7 @@ These are separate dimensions: Option A is not Track A, Option B is not Track B,
 | M08.1–M08.4 | KV260 bring-up, physical neural/event execution and host-paged virtualization | Physically accepted |
 | M08.5 | DDR-backed application capability, optimized neural profiles and Option A Track A/B | Closed (physical Option A) |
 | M08.6 | Option B: FPGA-side synaptic processing and autonomous execution | Closed (physical Option B) |
-| M08.7 | Matched digital twin comparisons, performance characterization and accelerator design-space exploration | Active (.2B host verified / .2C next) |
+| M08.7 | Matched digital twin comparisons, performance characterization and accelerator design-space exploration | Active (.2C PL attribution source / RTL verification) |
 | M09 | Analysis, figures, limitations and thesis conclusions | Planned |
 
 <a id="4-m07--schedulingcache-policy-variants-and-ablation-controls"></a>
@@ -84,7 +84,7 @@ The owner approved the following five ordered research sub-milestones on 2026-12
 | Sub-milestone | Deliverable / acceptance | Status |
 | --- | --- | --- |
 | M08.7.1 — Matched comparison audit | Six-cell twin/Option A/Option B × compact/scaled evidence matrix; pin model, original ordered pixels, timing boundaries, ordinary1023/full1024 scope, trace, clocks, security, resources, counters and raw data availability. Recompute comparable metrics where possible; label differences and missing evidence. Produce prioritized measurement plan before new native work. | Closed — [ordinal reconciliation closeout](docs/M08_7_2B_INSTRUMENTATION_OVERHEAD_AND_ORDINAL_CLOSEOUT_2026_12_17.md), prior acceptance and resource limits retained |
-| M08.7.2 — Performance attribution | Establish nonoverlapping service accounting or explicitly labeled nested spans: PS encoding/reset/management, PL computation, memory/AXI stalls, synchronization/command/lifetime checks and readout/commit. Measure instrumentation overhead and reconcile to service interval; report uninstrumentable spans as such. Preserve full96 LIVE protocol and fault behavior. | Active — .2A source owner PASS; .2B host/model PASS, owner replication and CI pending; actual PL/target attribution outstanding |
+| M08.7.2 — Performance attribution | Establish nonoverlapping service accounting or explicitly labeled nested spans: PS encoding/reset/management, PL computation, memory/AXI stalls, synchronization/command/lifetime checks and readout/commit. Measure instrumentation overhead and reconcile to service interval; report uninstrumentable spans as such. Preserve full96 LIVE protocol and fault behavior. | Active — .2A source owner PASS; .2B host scope closed; .2C passive counter source implemented, actual RTL verification and target attribution outstanding |
 | M08.7.3 — Virtualization and architectural characterization | Use matched controls to characterize residency/paging, working-set/locality, active events, synaptic versus neuron-update sparsity, caching and memory traffic; distinguish architectural effects from fixed overhead. Reuse existing evidence, test feasible controls, document negative and unavailable cases. | Planned |
 | M08.7.4 — Accelerator parameter sensitivity / design-space exploration | Controlled lane-count, block/tile-size and memory/parallelism sweeps on the fixed frozen Track A/B workloads. Source/RTL screen, native timing/resource tradeoffs, then representative physical measurements of service latency/throughput and PL cycles; compare with admitted 16-lane Option B baseline, report infeasible points and Pareto tradeoffs. See [experiment plan](docs/M08_7_DESIGN_SPACE_EXPERIMENT_PLAN_2026_12_16.md). | Planned |
 | M08.7.5 — Final benchmarking and repeatability | Consolidate baseline and selected feasible tuned configurations, same-boundary latency distributions, throughput, resource use and activity/traffic; independent parity, session-level repeatability, uncertainty, energy only if metered defensibly. Identify final configurations and hand off reproducible tables, figures and limits to M09. | Planned |
@@ -112,7 +112,7 @@ M08.5 and combined M08.6–7 remain the two broad parent acceptance gates. Detai
 
 Test4 and all nine accepted full1024 Track A originals must not be repeated. Native application route and physical MNIST established for reviewed configurations including trace-off and packed-live; packed device-reported traffic reduction physically confirmed. Externally instrumented DDR traffic, substantial/repeatable latency speedup, component timing attribution, global drain and general safe warm reuse not established. Accepted controls are not the final optimized implementation.
 
-**Next development action:** verify owner-local replication of [host overhead characterization](docs/M08_7_2B_INSTRUMENTATION_OVERHEAD_AND_ORDINAL_CLOSEOUT_2026_12_17.md) and exact CI, then .2C passive PL counters and actual RTL verification, target calibration/admission only where justified. No new board operation or correction from PC results.
+**Next development action:** run actual Icarus [PL attribution replay](docs/M08_7_2C_PASSIVE_PL_PERFORMANCE_ATTRIBUTION_SOURCE_2026_12_17.md) and inspect exact CI, then guarded snapshot transport/native top integration and target calibration only where justified. No new board operation or correction from PC results.
 
 ## 6. Documentation and working method
 
