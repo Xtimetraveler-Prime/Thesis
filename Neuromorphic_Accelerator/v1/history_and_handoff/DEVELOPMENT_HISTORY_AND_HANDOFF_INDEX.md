@@ -7,55 +7,55 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-17 America/Denver  
-**Session mode:** documentation-only owner RTL acceptance and handoff; next development PC/source-only  
+**Session mode:** development/source only; next verify exact CI and owner PC  
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged; preserve #93–95  
-**Inspected pre-handoff HEAD / last functional revision:** `3c52a396ac5827e0068ce10b4a3c75e1b67c35d8`  
+**Inspected pre-handoff HEAD / last functional revision:** `1aeb580c827f8047677eb517432f44564b74e2aa`  
 **Last physical release:** `566404127ba9186c86b0cca2873c95dfacfa81f5`  
 **Last routed RTL revision:** `1e0d8cbe45bc350ab7446f461c94ce68bf738132`  
-**Current milestone:** M08.7.1 CLOSED; .2A source verified; .2B host scope CLOSED; .2C passive and guarded readout owner RTL ACCEPTED; .2 ACTIVE  
-**Next milestone:** .2 owner/capture source integration then native/physical attribution/calibration; .3/.4/.5 afterward, then M09
+**Current milestone:** M08.7.1 CLOSED; .2A source verified; .2B host scope CLOSED; .2C passive and guarded readout owner RTL ACCEPTED; combined owner/capture implemented, PC/CI verification PENDING; .2 ACTIVE  
+**Next milestone:** .2 source acceptance then native/physical attribution/calibration; .3/.4/.5 afterward, then M09
 
 ### Objective and completed work
 
-Six commits since previous handoff `11502fa15eaebe67132888fb44d7c6df2e746a84`: [matched evidence audit](../docs/M08_7_1_MATCHED_EVIDENCE_AND_TIMING_BOUNDARY_AUDIT_2026_12_17.md), [software attribution](../docs/M08_7_2A_OPTION_B_SOFTWARE_ATTRIBUTION_SOURCE_2026_12_17.md), [ordinal reconciliation/host calibration](../docs/M08_7_2B_INSTRUMENTATION_OVERHEAD_AND_ORDINAL_CLOSEOUT_2026_12_17.md), [passive PL](../docs/M08_7_2C_PASSIVE_PL_PERFORMANCE_ATTRIBUTION_SOURCE_2026_12_17.md), [guarded readout and actual acceptance](../docs/M08_7_2C_GUARDED_PL_READOUT_2026_12_17.md). Original 8 sessions/10 ordinal comparisons closed at existing report-linked scope; x86 host calibration 256 pairs accepted (not target correction); passive observer six-frame actual RTL parity, 32 fault cases; corrected neuron-clear reviewer retained. New uploaded 6834 B guarded readout JSON independently reviewed, 18 original pins checked, 8 added candidate hashes reconstructed, 12 prior projection hashes matched. Both geometries 12 new CSR cases, 31 counter words, protected-frame regression, default deny and wrapper elaboration PASS. Original accepted physical sources unchanged; generated alternate configuration only.
+[Combined guarded owner/capture source record](../docs/M08_7_2C_GUARDED_OWNER_CAPTURE_SOURCE_2026_12_17.md): four additions only, version-pinned alternate compact/scaled owners; guarded 33 reads before ACK, independent phase/work/traffic validation, 344 B capture and separate PS wall bucket, unchanged full96 LIVE and private population publication. Nine original source pins and 28 reversible edit anchors checked against actual Git sources; portable C model and independent reviewer tests added, not yet observed to pass. Prior [guarded RTL acceptance](../docs/M08_7_2C_GUARDED_PL_READOUT_2026_12_17.md) remains accepted; original matched evidence and host calibration unchanged.
 
 ### Verification and acceptance
 
 | Boundary | Actual status / outstanding |
 | --- | --- |
-| PC/source | .2A source/model owner pass per existing records; .2B host report verified; .2C pins/projection and exact owner report reviewed; no new C/RTL test execution by assistant this handoff |
-| CI | Exact functional revision 12/17 success, five in progress; [M08 PR 50072432163](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/50072432163), real RTL push 50072411408 and PR 50072432345; check actual final jobs/logs on resume |
-| Actual RTL | Passive report accepted; guarded owner JSON `m08_option_b_pl_readout_rtl_20261217T141248Z.json` SHA in acceptance record; five benches pass; actual wrapper elaboration only, no native synthesis/route |
-| Native/physical | Unchanged [Option B closeout](../docs/M08_6_4_TRACK_B_FULL1024_PHYSICAL_ACCEPTANCE_AND_CLOSEOUT_2026_12_16.md); no instrumented bit/package or board access |
-| Measurement | Synthetic PL phase partitions and guarded transport verified, HPM fixture totals 51775/64509 not populated replay or physical time; no raw vectors in new JSON; target readout cost, clock calibration, attribution, resource/timing perturbation and repeatability unmeasured |
+| PC/source | Connector pin/anchor/reverse and Git diff checks PASS; new C and Python unittest NOT RUN by assistant (no checkout/DNS); owner PC pending |
+| CI | Functional SHA above: 12/17 success, 5 in progress, no observed failure; [M08 PR 50077096439](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/50077096439), [RTL PR 50077096742](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/50077096742), [RTL push 50077078284](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/50077078284) in test discovery, log download 404 while running. Inspect exact final logs/counts before acceptance |
+| Actual RTL | Prior guarded RTL accepted; no new RTL modifications or assistant RTL execution |
+| Native/physical | Unchanged [Option B closeout](../docs/M08_6_4_TRACK_B_FULL1024_PHYSICAL_ACCEPTANCE_AND_CLOSEOUT_2026_12_16.md); no instrumented native route, package or board access |
+| Measurement | New schema/validation only; no actual target capture or target clock/overhead/attribution; no isolated DDR service or power claim |
 
 ### Outstanding and do-not-repeat
 
-Keep all 18 consumed guards, original failures and accepted baseline/pilot/population evidence, frozen twin, exact model/weights and TRAIN order, TEST seal. Do not repeat accepted .1/.2B/passive or guarded RTL reports merely to resume. No transfer of native route or physical acceptance to instrumented candidate. Keep full96 LIVE, no warm rearm/allocation release, no new hardware or merge in handoff. No timing inference from simulation; no host-overhead subtraction from target. .7.3 architectural characterization, .7.4 [parameter sensitivity](../docs/M08_7_DESIGN_SPACE_EXPERIMENT_PLAN_2026_12_16.md), .7.5 final benchmarking remain planned, no early optimization.
+Keep all 18 consumed guards, original failures and accepted baseline/pilot/population evidence, frozen twin, exact model/weights and TRAIN order, TEST seal. Do not repeat accepted .1/.2B/passive or guarded RTL reports merely to resume. No transfer of native route or physical acceptance to instrumented candidate. Keep full96 LIVE, no warm rearm/allocation release, no new hardware or merge. No timing inference from simulation, no host-overhead subtraction from target. .7.3 architectural characterization, .7.4 [parameter sensitivity](../docs/M08_7_DESIGN_SPACE_EXPERIMENT_PLAN_2026_12_16.md), .7.5 final benchmarking remain planned.
 
 ### Next concrete development task
 
-**Goal:** M08.7.2C combined guarded owner ABI/capture source integration (PC-only). Follow acceptance record's next development boundary. Inspect `kernel/m08_option_b_runtime.h` (old ABI 0x10000), `kernel/m08_option_b_profile.h` (200 B record, ACK before return), `scripts/m08_option_b_profile_source.py` (owner projection/reviewer) and `scripts/m08_option_b_pl_readout.py` (new ABI 0x20000, epoch + 31 words held until ACK). Add distinct version-pinned projections for both owners, read/recheck snapshot before ACK with unchanged full96 LIVE protocol and guard/fail-closed behavior, versioned measurement capture, private publication and independent reviewer. Separate added readout wall-time from existing PS buckets, preserve numeric/traffic prefix, prove accounting/extent/order and negative stale/fault/ABI/deadline cases. Run relevant source/portable C tests and exact CI, provide owner commands for new source tests; no native build or board until a later exact reviewed candidate. Stop at verified PC/source increment; if CI failure, inspect/repair first. After that native timing/resource perturbation, exact binding/package and cold gate, target clock/overhead/attribution. No new implementation in this handoff.
+**Goal:** close source verification of combined guarded owner/capture integration. Inspect exact functional CI jobs and actual logs, run new owner-local command below; if any failure repair before native. Success requires actual portable C both geometry callback-order, numeric/traffic, fault/extent/ACK cases and independent capture reviewer PASS, source staging pinned. Once verified, next authorized engineering boundary is native integration planning/review for the alternate owner and accepted guarded RTL, not new board launch. Exact new candidate source/route/DRC/clock/resource, payload/binding/package and cold gate precede target overhead/attribution; preserve all previous originals.
 
 ### Owner-local verification
 
-Documentation only; pull and inspect. No repeat simulation, Vivado or hardware operation needed for this handoff.
-
+Clean checkout; stop if local uncommitted changes would be affected. Python 3 and cc required. No hardware.
 ```bash
 cd ~/Git/Thesis
 git status --short
-git branch --show-current
+git fetch origin
+git switch agent/neuromorphic-accelerator-v1-phase3-lifetime
 git pull --ff-only origin agent/neuromorphic-accelerator-v1-phase3-lifetime
 git log -1 --oneline
+git merge-base --is-ancestor 1aeb580c827f8047677eb517432f44564b74e2aa HEAD
+cd Neuromorphic_Accelerator/v1
+export PYTHONDONTWRITEBYTECODE=1
+command -v cc
+python3 -m unittest discover -s tests -p 'test_m08_option_b_guarded_owner.py' -v
 ```
-
-Expected: guarded readout acceptance/handoff commit, no source changes; stop on divergence/conflicts. Original owner JSON remains under existing evidence directory, not committed. Use [stable continuation prompt](../development/templates/CONTINUATION_PROMPT.md).
-
-### References for resumption
-
-[Roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [guarded RTL acceptance](../docs/M08_7_2C_GUARDED_PL_READOUT_2026_12_17.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md).
+Expected (not observed): two unittest methods OK; `M08_OPTION_B_GUARDED_OWNER_C_PASS geometries=2 frames=4 negatives=20`. Preserve any failure output, do not proceed to native or physical. [Source record](../docs/M08_7_2C_GUARDED_OWNER_CAPTURE_SOURCE_2026_12_17.md) has format and scope.
 
 ## Accepted engineering foundations
 
