@@ -7,23 +7,49 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-16 America/Denver  
-**Session mode:** scaled population cold preflight accepted; release pinned pending CI; board off
+**Session mode:** documentation-only closeout and handoff; no implementation of next milestone in this increment  
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
-**Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
-**Inspected pre-increment HEAD:** `47e5607b31a582fc42a79ac722dc7712b8df7c2f` (native scaled Linux original verified)
-**Last routed functional revision:** `1e0d8cbe45bc350ab7446f461c94ce68bf738132` (+0.237/+0.011ns; physical pending)
-**Current milestone:** M08.6.4 ACTIVE; population cold preflight
-**Next milestone:** M08.7 after scaled physical pilot/population
+**Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged; preserve #93–95  
+**Inspected pre-handoff HEAD and physical release:** `566404127ba9186c86b0cca2873c95dfacfa81f5`  
+**Last routed RTL revision:** `1e0d8cbe45bc350ab7446f461c94ce68bf738132`  
+**Current milestone:** M08.6.4 and M08.6 CLOSED for admitted implementation; M08.7 next  
+**Next milestone:** M09 after matched evaluation
 
 ### Objective and completed work
 
-[Scaled population preparation](../docs/M08_6_4_TRACK_B_SCALED_POPULATION_PREPARATION_2026_12_16.md) records verified Linux original, independently calculated compact oracle and offline BL31/loader candidate. Repaired physical pilot accepted; no FPGA rebuild.
+[Scaled population acceptance and closeout](../docs/M08_6_4_TRACK_B_FULL1024_PHYSICAL_ACCEPTANCE_AND_CLOSEOUT_2026_12_16.md) records exact original, independent numerical recurrence, raw timestamps and scoped physical acceptance. Both Option B populations complete; retain original repaired pilot and failed first scaled run. [Track A population acceptance](../docs/M08_6_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_AND_COMPARISON_2026_12_16.md) and [scaled Option A](../docs/M08_5_5_TRACK_B_FULL1024_PHYSICAL_ACCEPTANCE_AND_COMPARISON_2026_12_15.md) are comparison starting points. No new implementation, hardware run or merge.
 
-### Verification and next task
+### Verification and acceptance
 
-Owner offline preflight accepted (186 ledger entries); exact release pinned. Run focused tests and exact-head CI before cold physical execution. See [cold gate](../docs/M08_6_4_SCALED_POPULATION_COLD_GATE_2026_12_16.md).
+| Boundary | Status / outstanding |
+| --- | --- |
+| CI release | 17/17 successful; [M08 actual job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49928399164/job/153885166331) 2359 tests, 2356 PASS / 3 skipped; owner-local focused test transcript not separately supplied |
+| Native | Repaired route +0.237/+0.011 ns, exact reused bit, native population Linux/BL31 accepted; integrated vendor functional sim skipped by owner, not a pass |
+| Physical | Both full1024 Option B runs accepted; scaled 214/214 ledger, 1024 predictions and 10240 counts exact, median93.6314565ms, span10.655188 images/s |
+| Measurement | Single-session service distributions; no component/PL attribution, external DDR meter, repeatability or energy measured here; twin raw timing original not reopened |
 
+### Outstanding and do-not-repeat
+
+Preserve all 18 consumed guards and original failures, frozen twin, weights, original TRAIN order and sealed TEST. No repeat of accepted runs/builds, no new release without exact gate, no allocation release/warm rearm, no changes to 96 LIVE exchanges without proof. Do not interpret historical compact and scaled latency ratios as matched across tracks. No merge/branch transition without owner direction.
+
+### Next concrete development task
+
+**Goal:** M08.7.1 working objective (not a new roadmap gate): PC-only matched evidence and timing boundary audit. Read [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), the two Option B acceptance records, optimized Option A compact and scaled acceptance, and frozen v3 referenced compact/scale timing records and actual timing source. Establish a six-cell A/B/twin × compact/scaled matrix with exact workload/pixel IDs, trace modes, clock and start/end boundaries, 1023 ordinary vs 1024 full population treatment, protection/control, resources, traffic, timing and availability of raw records. Identify unavailable quantities without inventing data; distinguish historical descriptive ratios from controlled comparisons. Derive matched per-frame summaries where raw records actually available; request existing twin originals only if required. Assess repeatability, component/PL timing, placement/sparsity controls and defensible energy measurement feasibility, prioritize minimal additional instrumentation/test plan. Stop after documented audit and proposed next measurement increment; no native rebuild or physical launch in initial audit. M09 figures, limitations and conclusions after evaluation.
+
+### Owner-local verification
+
+Documentation-only; no tests/builds/board operation required to pull this checkpoint. Preserve originals.
+
+```bash
+cd ~/Git/Thesis
+git status --short
+git branch --show-current
+git pull --ff-only origin agent/neuromorphic-accelerator-v1-phase3-lifetime
+git log -1 --oneline
+```
+
+Expected: closeout commit, no source changes; stop on divergence or local conflicts. Resume using [stable continuation prompt](../development/templates/CONTINUATION_PROMPT.md).
 
 ## Accepted engineering foundations
 
@@ -36,6 +62,7 @@ Owner offline preflight accepted (186 ledger entries); exact release pinned. Run
 | M08.5 protected real DDR | [Kernel ownership strategy](../docs/M08_5_KERNEL_DMA_OWNERSHIP_STRATEGY_2026_11_20.md), [secure authority](../docs/M08_5_SECURE_AUTHORITY_2026_11_30.md), [volatile boot and route acceptance](../docs/M08_5_VOLATILE_BOOT_AND_ROUTE_ACCEPTANCE_2026_11_30.md), [Test2 and provider](../docs/M08_5_PHYSICAL_TEST2_ACCEPTANCE_AND_TEST3_PROVIDER_2026_12_01.md), [Test3 accepted](../docs/M08_5_TEST3_PASS_TEST4_FULL_INFERENCE_2026_12_02.md), [Test4 full original acceptance](../docs/M08_5_TEST4_FULL_PHYSICAL_ACCEPTANCE_2026_12_02.md) |
 | M08.5.4 physical MNIST | [One-image full trace](../docs/M08_5_4_TRACK_A_PHYSICAL_ACCEPTANCE_2026_12_10.md), [four-image full trace](../docs/M08_5_4_TRACK_A_POPULATION_2026_12_10.md), [accepted full1024 timed baseline](../docs/M08_5_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_2026_12_10.md) |
 | M08.5.5 scaled Track B | [Trace-one physical acceptance](../docs/M08_5_5_TRACK_B_TRACE1_PHYSICAL_ACCEPTANCE_2026_12_14.md), [distinct source/native geometry](../docs/M08_5_5_TRACK_B_NATIVE_GEOMETRY_SOURCE_2026_12_14.md) — one- and three-image scoped acceptance; full1024 pending |
+| M08.6 Option B | [Compact full1024](../docs/M08_6_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_AND_COMPARISON_2026_12_16.md), [scaled full1024 and closeout](../docs/M08_6_4_TRACK_B_FULL1024_PHYSICAL_ACCEPTANCE_AND_CLOSEOUT_2026_12_16.md) — both physically accepted |
 | Measurement candidates | [Original six-cell experiment contract](../docs/M08_5_MATCHED_EXPERIMENT_CONTRACT.md), [activity baseline and passive monitor](../docs/M08_5_MEASUREMENT_BASELINE_2026_12_02.md). Source monitor test repaired at 643c86a, not deployed; detailed measurements deferred to M08.7 |
 
 **Original Test4:** archive path and SHA256, 169/169 ledger, 135/135 source identities, 75 commands/25 captures, 71,936B, 512/512 and 63,744 sentinel checks are in its acceptance document. 128 input-current checks were host-coalesced, 384 neural checks PL-computed. Original recorded false pre-review flags are immutable; independent acceptance scoped to the tested retained single-use workload. Expected 19,200 DDR bytes are not measured traffic; 5,427,972 debugger staging bytes are not workload traffic. No new physical test is needed.
