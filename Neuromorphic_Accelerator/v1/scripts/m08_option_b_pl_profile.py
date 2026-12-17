@@ -194,15 +194,20 @@ def decode(value,hidden,frame,metric,external,prior):
     words=[(v>>(32*i))&0xffffffff for i in range(31)]
     total=words[0];p=dict(zip(PHASES,words[1:19]));e=dict(zip(EVENTS,words[19:]))
     logical=((hidden+15)//16)*external+prior
-    groups=26*((hidden+15)//16+1)
+    frame_groups=(hidden+15)//16+1
+    groups=26*frame_groups
     need(hidden in (32,1000) and frame in (1,2,3) and total>0 and
          total==metric["cycles"]+p["load_wait"]+p["load_accept"] and
          total==sum(p.values()) and all(x<=total for x in e.values()),
          "elapsed partition or nested bound")
-    need(p["load_accept"]==25 and p["frame_launch"]==1 and p["neuron_clear"]==groups and
-         p["accumulator_clear"]==groups and p["group_capture_accept"]==groups and
-         p["neuron_calculate"]==groups and p["group_commit"]==groups and
-         e["tick_accept"]==26,"frame/tick/group conservation")
+    # Neuron counts persist across ticks; only accumulator sums clear per tick.
+    expected={"load_accept":25,"frame_launch":1,"neuron_clear":frame_groups,
+              "accumulator_clear":groups,"group_capture_accept":groups,
+              "neuron_calculate":groups,"group_commit":groups,"tick_accept":26}
+    observed={k:(p[k] if k in p else e[k]) for k in expected}
+    need(observed==expected,
+         f"frame/tick/group conservation hidden={hidden} frame={frame}: "
+         f"observed={observed} expected={expected}")
     need(e["external_event"]==external and e["hidden_event"]==prior and
          e["logical_read"]==logical==metric["logical"]==metric["beats"]==e["axi_r_accept"] and
          e["axi_ar_accept"]==metric["backing"] and e["weight_beat_consume"]==logical==p["weight_beat_consume"],
@@ -278,7 +283,13 @@ def compare(hidden):
                 need(len(matches)==3,"snapshot extent")
                 for i,(h,f,v) in enumerate(matches,1):
                     need((int(h),int(f))==(hidden,i),"snapshot order")
-                    report.append(decode(v,hidden,i,rows[i-1],external if i<3 else 0,prior if i<3 else 0))
+                    try:
+                        report.append(decode(v,hidden,i,rows[i-1],external if i<3 else 0,prior if i<3 else 0))
+                    except ValueError as exc:
+                        # Preserve the exact failed snapshot in terminal evidence,
+                        # without producing an accepted report.
+                        raise ValueError(f"hidden={hidden} frame={i} metric={rows[i-1]} "
+                                         f"raw_counts={v}: {exc}") from exc
     return dict(hidden=hidden,frames=report,baseline_candidate_metrics_equal=True,
                 candidate_source_sha256=manifest["source_sha256"],
                 fixture_sha256={k:hashlib.sha256(v.encode("ascii")).hexdigest() for k,v in data.items()},

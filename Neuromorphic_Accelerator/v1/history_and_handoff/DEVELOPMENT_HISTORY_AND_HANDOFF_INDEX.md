@@ -11,7 +11,7 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged, preserve #93–95  
-**Inspected pre-increment HEAD:** `ba5959e6f785f6a24cd762f80ca6086eac579e40`  
+**Inspected pre-increment HEAD:** `bb35f2cc2cea8143afd2cd9de404b9c8b94129e6`  
 **Last physical release:** `566404127ba9186c86b0cca2873c95dfacfa81f5`  
 **Last routed RTL revision:** `1e0d8cbe45bc350ab7446f461c94ce68bf738132`  
 **Current milestone:** M08.7.1 CLOSED, .2A source verified, .2B host scope CLOSED; .2C passive PL observer source implemented, real simulation pending  
@@ -25,9 +25,9 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 | Boundary | Status / outstanding |
 | --- | --- |
-| PC/source | 10 exact original blobs, 15 reversible insertions independently checked in connector; decoder excerpt test 1 PASS (14 count negatives and unknown); full source test suite pending |
+| PC/source | 10 exact original blobs, 15 reversible insertions independently checked in connector; decoder excerpt test 1 PASS (14 count negatives and unknown); full source test suite pending; corrected reviewer regression covers both geometries |
 | CI | Parent 14/17 success; M08 PR 50064319950 and two push workflows in progress; exact new revision separate pending |
-| Owner-local | .2B actual CLI PASS uploaded exact report independently checked; new .2C actual RTL report pending |
+| Owner-local | .2B actual CLI PASS uploaded exact report independently checked;  .2C owner counter unit PASS; compact frame reviewer rejected incorrect neuron-clear expectation; reviewer corrected (3/64 per frame vs 78/1664 accumulator clears); corrected actual replay pending |
 | RTL simulation | NOT RUN in assistant; no Icarus installed, apt DNS failure; owner/CI real Icarus required, no skip counted as pass |
 | Native/physical | Unchanged [Option B closeout](../docs/M08_6_4_TRACK_B_FULL1024_PHYSICAL_ACCEPTANCE_AND_CLOSEOUT_2026_12_16.md); no route/release |
 | Measurement | No target overhead, physical PL cycles, actual DDR/SMC attribution; source candidate ends at AXI-frame sideband, no HPM/CSR/owner integration |
