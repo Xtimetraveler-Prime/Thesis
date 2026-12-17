@@ -6,51 +6,64 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 ## Current handoff
 
-**As of:** 2026-12-16 America/Denver  
-**Session mode:** documentation-only roadmap refinement; no implementation of next milestone in this increment  
+**As of:** 2026-12-17 America/Denver  
+**Session mode:** M08.7.1 PC-only evidence/source audit; no source implementation, native build or physical release  
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged; preserve #93–95  
-**Inspected pre-update HEAD:** `64e3bf1fcdd440355384af3a6a5f53df517aa116`  
+**Inspected pre-audit HEAD:** `11502fa15eaebe67132888fb44d7c6df2e746a84`  
 **Last physical release:** `566404127ba9186c86b0cca2873c95dfacfa81f5`  
 **Last routed RTL revision:** `1e0d8cbe45bc350ab7446f461c94ce68bf738132`  
-**Current milestone:** M08.6.4 and M08.6 CLOSED for admitted implementation; M08.7.1 next  
-**Next milestone:** M09 after M08.7.1–5
+**Current milestone:** M08.7.1 ACTIVE — six-cell committed-record audit complete, raw ordinal reconciliation outstanding  
+**Next milestone:** M08.7.2 attribution after audit disposition; M08.7.3–5, then M09
 
 ### Objective and completed work
 
-[Scaled population acceptance and closeout](../docs/M08_6_4_TRACK_B_FULL1024_PHYSICAL_ACCEPTANCE_AND_CLOSEOUT_2026_12_16.md) records exact original, independent numerical recurrence, raw timestamps and scoped physical acceptance. Both Option B populations complete; retain original repaired pilot and failed first scaled run. [Track A population acceptance](../docs/M08_6_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_AND_COMPARISON_2026_12_16.md) and [scaled Option A](../docs/M08_5_5_TRACK_B_FULL1024_PHYSICAL_ACCEPTANCE_AND_COMPARISON_2026_12_15.md) are comparison starting points. No new implementation, hardware run or merge.
+[Matched evidence and timing boundary audit](../docs/M08_7_1_MATCHED_EVIDENCE_AND_TIMING_BOUNDARY_AUDIT_2026_12_17.md) pins models/pixels, six-cell service matrix, actual timer source cuts, trace/security/clock differences, resources/traffic, parameter couplings, recomputed descriptive summary ratios and a prioritized attribution/measurement plan. No new source, tests, build or hardware work. Existing Option A/B populations remain accepted. Compact A ordinary1023 and scaled A full1024 statistics and cross-option/twin ordinal pairs require the original raw captures; no inferred distributions or equal-security speedup. Original twin compact six-session evidence remains user-attested; scaled auth-once owner-attested synthesis. No raw archives mounted or located by project/library title search.
 
 ### Verification and acceptance
 
 | Boundary | Status / outstanding |
 | --- | --- |
-| CI release | 17/17 successful; [M08 actual job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49928399164/job/153885166331) 2359 tests, 2356 PASS / 3 skipped; owner-local focused test transcript not separately supplied |
-| Native | Repaired route +0.237/+0.011 ns, exact reused bit, native population Linux/BL31 accepted; integrated vendor functional sim skipped by owner, not a pass |
-| Physical | Both full1024 Option B runs accepted; scaled 214/214 ledger, 1024 predictions and 10240 counts exact, median93.6314565ms, span10.655188 images/s |
-| Measurement | Single-session service distributions; no component/PL attribution, external DDR meter, repeatability or energy measured here; twin raw timing original not reopened |
+| PC / source | Actual timing source, overlays, relevant tests/RTL and CI inspected at parent; aggregate arithmetic recomputed; no fresh raw reanalysis |
+| CI | Parent 17/17 completed success (8 push/9 PR); [actual M08 job](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/49940114232/job/153925656061) full discovery 2359 tests / 2356 pass / 3 skipped. New documentation commit CI must be checked separately |
+| Native / physical | Unchanged accepted [Option B closeout](../docs/M08_6_4_TRACK_B_FULL1024_PHYSICAL_ACCEPTANCE_AND_CLOSEOUT_2026_12_16.md); vendor integrated simulation skipped by owner, not pass; no repeat |
+| Owner local | Existing raw captures/sidecars and exact utilization receipts not accessible; see audit section 5 for exact identities |
+| Measurement | Single-session descriptive ratios, unequal protection/trace and no new PL-only, bandwidth, energy or repeatability measurement |
 
-### Outstanding and do-not-repeat
+### Outstanding issues and do-not-repeat
 
-Preserve all 18 consumed guards and original failures, frozen twin, weights, original TRAIN order and sealed TEST. No repeat of accepted runs/builds, no new release without exact gate, no allocation release/warm rearm, no changes to 96 LIVE exchanges without proof. Do not interpret historical compact and scaled latency ratios as matched across tracks. No merge/branch transition without owner direction.
+Preserve all 18 guards and original failures, frozen twin, weights, original TRAIN order and sealed TEST. No repeat of accepted runs/builds, no release/warm rearm/allocation free, retain96 LIVE exchanges. No merge/branch transition without owner direction. No parameterization or physical sweep in .1. Missing original data remain unavailable rather than zero.
 
 ### Next concrete development task
 
-**Goal:** M08.7.1 (owner-approved roadmap sub-milestone): PC-only matched evidence and timing boundary audit. Read [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), the two Option B acceptance records, optimized Option A compact and scaled acceptance, and frozen v3 referenced compact/scale timing records and actual timing source. Establish a six-cell A/B/twin × compact/scaled matrix with exact workload/pixel IDs, trace modes, clock and start/end boundaries, 1023 ordinary vs 1024 full population treatment, protection/control, resources, traffic, timing and availability of raw records. Identify unavailable quantities without inventing data; distinguish historical descriptive ratios from controlled comparisons. Derive matched per-frame summaries where raw records actually available; request existing twin originals only if required. Assess repeatability, component/PL timing, placement/sparsity controls and defensible energy measurement feasibility, prioritize minimal additional instrumentation/test plan. Stop after documented audit and proposed next measurement increment; no native rebuild or physical launch in initial audit. The owner approved M08.7.2 attribution, .3 architectural characterization, .4 dedicated [parameter sensitivity study](../docs/M08_7_DESIGN_SPACE_EXPERIMENT_PLAN_2026_12_16.md), and .5 final benchmarking (formerly proposed .4). In .1 identify existing parameter couplings, measurable boundaries and constraints for that later study; do not start parameterization, synthesis or physical sweeps yet. M09 figures, limitations and conclusions after evaluation.
+**Goal:** Finish M08.7.1 offline raw ordinal reconciliation using existing originals only, or explicitly record unavailable scope with owner acceptance. See [audit §5](../docs/M08_7_1_MATCHED_EVIDENCE_AND_TIMING_BOUNDARY_AUDIT_2026_12_17.md#5-missing-raw-records-and-smallest-next-evidence-action) for exact archive and sidecar pins. Check actual clocks, trace flags, numerical/ordinal identity, ordinary1023 vs full1024 nearest-rank summaries, span and descriptive paired differences. If original unavailable, retain matrix NA. Then M08.7.2 source-first protected Option B attribution following [audit §6](../docs/M08_7_1_MATCHED_EVIDENCE_AND_TIMING_BOUNDARY_AUDIT_2026_12_17.md#6-prioritized-proposed-m0872-increment-not-implemented), with exclusive/nested accounting, perturbation assessment and negative cases; no native or physical work until justified and exact gates. Keep all established safety and numerical boundaries.
 
 ### Owner-local verification
 
-Documentation-only; no tests/builds/board operation required to pull this checkpoint. Preserve originals.
+Documentation-only; no tests/builds/board operation needed to pull. From a clean/conflict-free checkout:
 
 ```bash
 cd ~/Git/Thesis
 git status --short
+git fetch origin
 git branch --show-current
+# If clean and not already on the verified branch:
+git switch agent/neuromorphic-accelerator-v1-phase3-lifetime
 git pull --ff-only origin agent/neuromorphic-accelerator-v1-phase3-lifetime
 git log -1 --oneline
+git diff --check 11502fa15eaebe67132888fb44d7c6df2e746a84 HEAD
+git diff --name-only 11502fa15eaebe67132888fb44d7c6df2e746a84 HEAD
+# Read-only locate existing evidence, never create or consume a guard:
+find "$HOME/Thesis_Evidence" -maxdepth 3 -type f \( -name 'original_control_phase2d2_physical.tar.gz' -o -name 'original_application_track_b_full1024_physical.tar.gz' -o -name 'original_option_b_population_physical.tar.gz' -o -name 'original_option_b_scaled_population_physical.tar.gz' -o -name 'p08_a3_2_pair*.json' -o -name 'p08_b45_perf_once_full1024_V2_verified_20261106T005213Z.json' \) -print
+find "$HOME/Thesis_Evidence" -maxdepth 1 -type d -name 'p08_b45_perf_once_full1024_V2_physical_*' -print
 ```
 
-Expected: roadmap refinement commit, no source changes; stop on divergence or local conflicts. Resume using [stable continuation prompt](../development/templates/CONTINUATION_PROMPT.md).
+Expected three documentation paths and no whitespace errors; stop on divergence/local conflicts or identity mismatch. Hash existing originals against the audit; supply existing pinned captures/reports or original archives if available, not fresh board outputs. See [stable continuation prompt](../development/templates/CONTINUATION_PROMPT.md).
+
+### References for resumption
+
+[Roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [M08.7.1 audit](../docs/M08_7_1_MATCHED_EVIDENCE_AND_TIMING_BOUNDARY_AUDIT_2026_12_17.md), [M08.7.4 plan](../docs/M08_7_DESIGN_SPACE_EXPERIMENT_PLAN_2026_12_16.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md).
 
 ## Accepted engineering foundations
 
