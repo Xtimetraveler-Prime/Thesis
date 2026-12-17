@@ -7,64 +7,59 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-17 America/Denver  
-**Session mode:** PC-only development, .1 original evidence tooling and .2A software attribution source; no native/physical work  
+**Session mode:** PC-only M08.7.2B characterization, no native/physical work  
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged, preserve #93–95  
-**Inspected pre-increment HEAD:** `9047ac5e6703e9fa50e462917e7b217e4201d5f3`  
+**Inspected pre-increment HEAD:** `3b06e3c497110ca6509f378eddc23586d92d7189`  
 **Last physical release:** `566404127ba9186c86b0cca2873c95dfacfa81f5`  
 **Last routed RTL revision:** `1e0d8cbe45bc350ab7446f461c94ce68bf738132`  
-**Current milestone:** M08.7.1 raw reconciliation owner-local pending; owner requested advancement, M08.7.2A source candidate implemented / verification pending  
-**Next milestone:** M08.7.2 attribution verification and integration; then .3–5 and M09
+**Current milestone:** M08.7.1 CLOSED (available original timing evidence reconciled); M08.7.2A PC source PASS; .2B host/model overhead experiment PASS, owner replication and exact CI pending  
+**Next milestone:** M08.7.2C passive PL/source attribution; actual target instrumentation overhead remains unmeasured
 
 ### Objective and completed work
 
-[Technical increment](../docs/M08_7_2A_OPTION_B_SOFTWARE_ATTRIBUTION_SOURCE_2026_12_17.md) records exact owner-local evidence paths and source/capture interfaces, [offline reconciler](../scripts/m08_matched_ordinal_reconcile.py), [distinct profile runtime](../kernel/m08_option_b_profile.h) and [owner source projection/reviewer](../scripts/m08_option_b_profile_source.py). Reuse accepted originals only; no raw owner file contents accessed by assistant. Profile partitions exclusive software wall time; mixed polls not PL computation, full LIVE not isolated SMC. Existing accepted owners, RTL, runtime and frozen twin unchanged. No release.
+[Ordinal closeout and overhead record](../docs/M08_7_2B_INSTRUMENTATION_OVERHEAD_AND_ORDINAL_CLOSEOUT_2026_12_17.md) pins owner report SHA and independently recomputed distributions/pairs; original owner-local raw timing tool PASS, original twin acceptance limits retained. Owner .2A tests 4/4 plus .1 tests 2/2 PASS. [Host overhead runner](../scripts/m08_option_b_overhead.py) and [actual timed C harness](../tests/m08_option_b_overhead_runtime_test.c) compare baseline/profile under identical callbacks; exact deterministic callback sequence, 1688 extra clock reads, fail-closed tight model deadline, 128 alternating-order measured pairs per geometry. Assistant executed exact blob-matched files, two focused tests PASS plus CLI report. Median paired host overhead 42.734/42.5085 µs; not target timing. No accepted source/runtime/RTL changed.
 
 ### Verification and acceptance
 
 | Boundary | Status / outstanding |
 | --- | --- |
-| PC/source | New profile and reconciliation tests added, actual execution pending; no assistant local checkout |
-| CI | Pre-increment HEAD 12/17 successful, five in progress on last check; exact new CI pending. Prior accepted functional results unchanged |
-| Owner-local | Found four original archives, three pair JSONs, once report and once folder; exact byte reconciliation pending |
-| Native/physical | Unchanged, no new build/run; existing [Option B closeout](../docs/M08_6_4_TRACK_B_FULL1024_PHYSICAL_ACCEPTANCE_AND_CLOSEOUT_2026_12_16.md) remains accepted |
-| Measurement | No new physical component timing, clock overhead, PL-only time or energy; candidate software accounting not deployed |
+| PC/source | New C and Python tests PASS on exact candidate blob-matched source subset, 256 host pairs and 2 deadline negatives; not actual checkout or RTL |
+| CI | Parent 16/17 success at check, full M08 PR 50060507508 in progress; new exact revision CI separate pending |
+| Owner-local | Parent six tests and original reconciler PASS; uploaded report SHA matched, 16 distributions/10 pairs/8 spans recomputed; new overhead replication pending |
+| Native/physical | Unchanged [Option B closeout](../docs/M08_6_4_TRACK_B_FULL1024_PHYSICAL_ACCEPTANCE_AND_CLOSEOUT_2026_12_16.md); no build/release |
+| Measurement | Host perturbation only, no target correction; actual PL/DDR/SMC and actual instrumentation cost not measured |
 
 ### Outstanding and do-not-repeat
 
-Preserve all 18 consumed guards, failures, original weights/pixels, frozen twin, TEST seal, full96 LIVE; no allocation release/warm reuse, no new board operation or merge. Raw owner inputs unavailable here; report missing/mismatched originals explicitly, no physical rerun. .1 not falsely closed. Exact new tests and CI must pass before further functional admission.
+Keep all 18 consumed guards, failure originals, frozen twin, exact model/pixels and TEST seal; full96 LIVE, no allocation release/warm reuse, no board operation until new exact gate, no merge. Original raw archive bytes owner-local; compact twin user-attested provenance and scaled unprotected scope remain, exact utilization receipt gaps for final tables. No new neural-oracle or physical provenance claim. No repeat accepted hardware/native.
 
 ### Next concrete development task
 
-**Goal:** verify the new offline reconciler on exact originals and source profile on both geometries, inspect new report and exact CI. After source verification, quantify profiling perturbation in controlled disabled/enabled callback/RTL execution; integrate reviewed counters and separate PL timing only where needed. Preserve exclusive/nested denominators, all fault and publication checks, no new native/physical work until actual source/RTL and exact admission justified. See [technical record](../docs/M08_7_2A_OPTION_B_SOFTWARE_ATTRIBUTION_SOURCE_2026_12_17.md) for precise scope/stop conditions.
+**Goal:** owner replicates .2B host experiment and return report; inspect exact CI. Then .2C passive PL counters source/actual RTL tests, explicit phase/overlap accounting and overflow/epoch/fault safety. Do not conflate polling with compute. Plan target timer/perturbation calibration distinct from real inference, assess profile vs control scope without subtracting host overhead or assuming equal-security. Native/physical only if justified under exact new package review; no premature .2 close. See [technical record](../docs/M08_7_2B_INSTRUMENTATION_OVERHEAD_AND_ORDINAL_CLOSEOUT_2026_12_17.md).
 
 ### Owner-local verification
-
-From clean/conflict-free checkout on verified branch, use existing .venv-p08 and cc:
 
 ```bash
 cd ~/Git/Thesis
 git status --short
-git fetch origin
 git branch --show-current
 git pull --ff-only origin agent/neuromorphic-accelerator-v1-phase3-lifetime
 git log -1 --oneline
 cd Neuromorphic_Accelerator/v1
 export PYTHONDONTWRITEBYTECODE=1
-python3 -m unittest discover -s tests -p 'test_m08_option_b_profile*.py' -v
-python3 -m unittest discover -s tests -p 'test_m08_matched_ordinal_reconcile.py' -v
-BASE="$HOME/Thesis_Evidence"
-OUT="$BASE/M08/m08_matched_ordinal_$(date -u +%Y%m%dT%H%M%SZ).json"
-python3 scripts/m08_matched_ordinal_reconcile.py --base "$BASE" --out "$OUT"
+python3 -m unittest discover -s tests -p 'test_m08_option_b_overhead.py' -v
+OUT="$HOME/Thesis_Evidence/M08/m08_option_b_overhead_host_$(date -u +%Y%m%dT%H%M%SZ).json"
+python3 scripts/m08_option_b_overhead.py --out "$OUT"
 sha256sum "$OUT"
 ```
 
-Expected (not observed) four profile tests, two reconcile tests, C marker M08_OPTION_B_PROFILE_RUNTIME_PASS and report marker M08_7_1_EXISTING_ORDINAL_RECONCILIATION_PASS sessions=8 comparisons=10. Stop on divergence, test failure or original identity mismatch; share exact error or new JSON. No physical or native command.
+Expected two tests OK, M08_7_2B_HOST_OVERHEAD_PASS geometries=2 pairs=256 model_deadline_negatives=2. Host timing variable, no threshold. Stop on failure or divergence; share JSON and terminal. No board.
 
 ### References for resumption
 
-[Roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [M08.7.1 audit](../docs/M08_7_1_MATCHED_EVIDENCE_AND_TIMING_BOUNDARY_AUDIT_2026_12_17.md), [M08.7.2A source](../docs/M08_7_2A_OPTION_B_SOFTWARE_ATTRIBUTION_SOURCE_2026_12_17.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md).
+[Roadmap](../roadmap.md), [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [M08.7.1 audit](../docs/M08_7_1_MATCHED_EVIDENCE_AND_TIMING_BOUNDARY_AUDIT_2026_12_17.md), [M08.7.2A source](../docs/M08_7_2A_OPTION_B_SOFTWARE_ATTRIBUTION_SOURCE_2026_12_17.md), [M08.7.2B closeout](../docs/M08_7_2B_INSTRUMENTATION_OVERHEAD_AND_ORDINAL_CLOSEOUT_2026_12_17.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md).
 
 ## Accepted engineering foundations
 
