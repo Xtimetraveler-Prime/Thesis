@@ -7,42 +7,42 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-21 America/Denver  
-**Session mode:** development; guarded compact offline Linux build only  
+**Session mode:** development; guarded compact exact offline export only  
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
-**Inspected pre-handoff HEAD / last functional revision:** `31c9c1e1c0d176210bd01d47c4e75c6e2060a12a`  
+**Inspected pre-handoff HEAD / last functional revision:** `48f0b3ad0991620826980caab52780505999af3d`  
 **Last physical release:** `566404127ba9186c86b0cca2873c95dfacfa81f5`  
 **Last routed RTL revision (accepted physical baseline):** `1e0d8cbe45bc350ab7446f461c94ce68bf738132`  
 **New guarded compact route revision (offline only):** `66b13a6557939a925ab6575dd9ee256c8f6f06c6`  
-**Current milestone:** M08.7.2C compact guarded route ACCEPTED offline; guarded Linux build source implemented, verification/build pending; .2 ACTIVE  
+**Current milestone:** M08.7.2C compact guarded route and Linux ACCEPTED offline; exact export source implemented, local verification/export pending; .2 ACTIVE  
 **Next milestone:** .2 native integration and target attribution, then .3/.4/.5 and M09
 
 ### Objective and completed work
 
-[Route acceptance and guarded Linux build record](../docs/M08_7_2C_GUARDED_LINUX_BUILD_2026_12_21.md): owner archive exact SHA 19b71337a77e1c01df581880b5ac5aa235ae0f432bcc58801ad45281614b25f5, 133/133 ledger, independently reprojection byte-exact, setup +0.973/hold +0.011 ns. New guarded stage/build/test source ties accepted route to isolated disabled Linux with exact frozen workload and 352256 B capture. Prior sources unchanged.
+[Guarded Linux acceptance and exact export](../docs/M08_7_2C_GUARDED_LINUX_ACCEPTANCE_AND_EXPORT_2026_12_21.md). Owner four tests PASS, Linux original SHA f4b3c288e525674d6cef42b601d6c0e5f95f9ec20c3fc7fbf0d00b24259e7a53, 124/124 ledger, all55 source identities, AArch64 actual weights/pixels/capture, independent exact Image reconstruction and PID1 cpio. New separate exact export checks original route/project/DCP, Linux, bit/XSA and PS init provenance; no reroute.
 
 ### Verification and acceptance
 
 | Boundary | Actual status / outstanding |
 | --- | --- |
-| PC/source | Prior owner portable C PASS; new stage/builder 14 reversible anchors checked; archived PID1 AArch64 Clang compile and symbols PASS; new focused tests pending |
-| CI | 1aeb580c and a4eb5f69 each exact 17/17 success; new functional CI pending |
-| Actual RTL | Prior guarded readout accepted; compact native route accepted offline, scaled route pending |
-| Native/physical | Guarded compact route accepted; new GCC Linux build pending; no bitstream/XSA/board; accepted physical originals unchanged |
-| Measurement | Implementation resource/timing delta only; no target counters or physical instrumentation overhead |
+| PC/source | Guarded Linux 4/4 owner PASS; Linux binary/archive audited; new export tests pending |
+| CI | 31c9c1e1 16/17 success, M08 PR pending at inspection; new revision CI pending |
+| Actual RTL | Compact guarded route accepted offline; scaled route pending |
+| Native/physical | Compact guarded Linux accepted offline; bit/XSA export pending; no board |
+| Measurement | Implementation resource/timing delta only; no target instrumentation overhead |
 
 ### Outstanding and do-not-repeat
 
-All 18 guards and prior accepted/failed originals, frozen twin, TRAIN order/weights, TEST seal unchanged. Keep full96 LIVE, no warm rearm/free/merge. Do not repeat accepted RTL, baseline or guarded compact routes. Preserve exact owner-local DCP, digest recorded; no target timing inference from simulation.
+Preserve exact original route project and DCP, accepted Linux and all18 guards. Frozen twin, TRAIN order/weights, TEST seal unchanged. Full96 LIVE, no warm rearm/free/merge. Do not repeat accepted RTL, baseline or guarded compact routes or Linux. No physical release.
 
 ### Next concrete development task
 
-Run [guarded Linux source tests and compact native Linux build](../docs/M08_7_2C_GUARDED_LINUX_BUILD_2026_12_21.md); audit exact original Linux archive even on failure. Later exact guarded export, FSBL/PMU/TF-A binding, UART capture oracle and new one-shot release gate. Separate scaled route/Linux; no board now.
+Verify [exact export source and run copied-project export](../docs/M08_7_2C_GUARDED_LINUX_ACCEPTANCE_AND_EXPORT_2026_12_21.md). Audit original export archive, then offline console DT/BSP and exact protected FSBL/PMU/TF-A binding, structural UART capture gate and new release qualification. Track B separate. No board.
 
 ### Owner-local verification
 
-Commands in [new build record](../docs/M08_7_2C_GUARDED_LINUX_BUILD_2026_12_21.md), original route path required; four focused tests OK without skips locally, then fresh isolated native GCC build. No Vivado reroute, programming or boot.
+Commands in [new export record](../docs/M08_7_2C_GUARDED_LINUX_ACCEPTANCE_AND_EXPORT_2026_12_21.md), five tests no local skips, exact originals marker, then Vivado2025.2 export only after source gate. Preserve failure receipt.
 
 ## Accepted engineering foundations
 
