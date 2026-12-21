@@ -5,6 +5,7 @@ import tempfile
 import unittest
 import sys
 import struct
+from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 import m08_option_b_guarded_cold_preflight as g
@@ -62,9 +63,41 @@ class GuardedPreflightTests(unittest.TestCase):
             changed=bytearray(raw);changed[offset]^=1
             with self.assertRaises(ValueError):g.compare(bytes(changed),accepted,pixels)
 
+    def test_historical_sources_distinct_from_current_rtl(self):
+        # Historical DUT RTL may differ. The archived bytes and executable
+        # transport helpers must still be exact. No working-tree substitution.
+        rtl="rtl/m08/m08_option_b_accumulator.v"
+        helpers=g.HISTORICAL_REPLAY_HELPERS
+        historical={rtl:b"old accumulator",**{n:n.encode() for n in helpers}}
+        historical.update({f"fixtures/source{i}":str(i).encode() for i in range(131)})
+        current=dict(historical,**{rtl:b"repaired accumulator"})
+        d={"inputs/"+k:v for k,v in historical.items()}
+        self.assertEqual(len(d),134)
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            for k in (rtl,*helpers):
+                file=root/k;file.parent.mkdir(parents=True,exist_ok=True)
+                file.write_bytes(current[k])
+            def git(rev,name):
+                if rev==g.completion.PACK_REV:return historical[name]
+                if rev=="current":return current[name]
+                raise AssertionError(rev)
+            with patch.object(g.q,"ROOT",root),patch.object(g.q,"git_bytes",side_effect=git):
+                g.historical_pack_sources(d,"current")
+                with self.assertRaisesRegex(ValueError,"historical pack source drift"):
+                    g.historical_pack_sources(dict(d,**{"inputs/"+rtl:b"tampered"}),"current")
+                current[helpers[0]]=b"changed committed helper"
+                with self.assertRaisesRegex(ValueError,"historical loader helper drift"):
+                    g.historical_pack_sources(d,"current")
+                current[helpers[0]]=historical[helpers[0]]
+                (root/helpers[1]).write_bytes(b"dirty helper")
+                with self.assertRaisesRegex(ValueError,"historical loader helper drift"):
+                    g.historical_pack_sources(d,"current")
+
     def test_wrong_original(self):
         with self.assertRaises(ValueError):g.accepted_native(b"wrong",g.NATIVE_REV)
         with self.assertRaises(ValueError):g.reference(b"wrong",{})
+        with self.assertRaises(ValueError):g.historical_pack(b"wrong",g.NATIVE_REV)
 
     def test_optional_originals(self):
         path=os.environ.get("M08_GUARDED_TFA_ARCHIVE")
@@ -72,7 +105,7 @@ class GuardedPreflightTests(unittest.TestCase):
         rev=g.q.current_revision()
         base=Path.home()/"Thesis_Evidence/M08"
         values,inv,boot=g.accepted_native(Path(path).read_bytes(),rev)
-        old,_=g.completion.review(g.find_archive(base,g.completion.PACK_ARCHIVE,
+        old,_=g.historical_pack(g.find_archive(base,g.completion.PACK_ARCHIVE,
             g.completion.PACK_SHA).read_bytes(),rev)
         runner,rows,gate,bundle=g.derive(old[g.q.RUNNER],old["manifest.json"],values,inv)
         self.assertEqual(len(bundle),9)

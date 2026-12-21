@@ -103,6 +103,60 @@ def accepted_native(raw,rev):
 
 
 
+# Historical loader reuse is not current-DUT source reuse. The old compact
+# pack predates the accepted scaled RMW repair; its RTL must match PACK_REV,
+# not the guarded experiment's current revision. Keep the actual replay
+# helpers on their exact reviewed bytes.
+HISTORICAL_REPLAY_HELPERS=(
+    "scripts/m08_m085_qualified_physical_session.py",
+    "scripts/m08_option_b_population_loader.py",
+)
+
+
+def historical_pack_sources(d,rev):
+    sources={k[7:]:v for k,v in d.items() if k.startswith("inputs/")}
+    need(len(sources)==134,"historical pack source count")
+    for name,v in sources.items():
+        need(v==q.git_bytes(completion.PACK_REV,name),"historical pack source drift "+name)
+    for name in HISTORICAL_REPLAY_HELPERS:
+        need(name in sources and sources[name]==q.git_bytes(rev,name)==(q.ROOT/name).read_bytes(),
+             "historical loader helper drift "+name)
+
+
+def historical_pack(raw,rev):
+    """Replay the exact historical transport without requiring old DUT RTL today."""
+    d=q.records(q.exact(raw,completion.PACK_SHA,"original missing-XSDB population pack",completion.PACK_BYTES))
+    if len(d)!=156 or d["owner_revision.txt"].decode().strip()!=completion.PACK_REV:
+        raise ValueError("original population pack identity")
+    completion.check_result(json.loads(d["result.json"]))
+    historical_pack_sources(d,rev)
+    native=q.records(q.exact(d["accepted_original_population_tfa_native.tar.gz"],completion.NATIVE_SHA,"native original",31774712))
+    pilot=q.records(q.exact(d["accepted_original_pilot_pack.tar.gz"],completion.PILOT_SHA,"pilot original",27835097))
+    if len(native)!=197 or len(pilot)!=143:raise ValueError("nested ledger count")
+    values={k[9:]:v for k,v in native.items() if k.startswith("payloads/")}
+    aligned=loader.aligned_values(values,json.loads(native["payload_inventory.json"]))
+    original,oldmanifest=pilot[q.RUNNER],pilot["manifest.json"]
+    runner,rows,gate=loader.derive(original,oldmanifest,aligned)
+    q.exact(runner,completion.RUNNER_SHA,"population runner")
+    if (d[q.RUNNER]!=runner or d["original_"+q.RUNNER]!=original or
+        d["original_pilot_manifest.json"]!=oldmanifest or d["population_uart_gate.tcl"]!=gate.encode("ascii")):
+        raise ValueError("population runner replay")
+    manifest=json.loads(q.exact(d["manifest.json"],completion.MANIFEST_SHA,"population manifest"))
+    if manifest["payloads"]!=rows or d["bound_linux.dtb"]!=values["application_candidate.dtb"]:
+        raise ValueError("population manifest replay")
+    bundle={"candidate_bundle/"+q.BIT:aligned["nbo1_option_b.bit"]}
+    bundle.update({"candidate_bundle/payloads/"+name:aligned[key] for name,key in loader.NAMES.items()})
+    if bundle!={k:v for k,v in d.items() if k.startswith("candidate_bundle/")}:
+        raise ValueError("population bundle replay")
+    suffix=b"if {[catch {m085_run} reason options]} {"
+    if (runner.count(suffix)!=1 or
+        d["definitions_only.tcl"]!=runner.split(suffix)[0]+b'\nputs "M085_QUALIFIED_TCL_SYNTAX_PASS"\n' or
+        d["tcl_syntax_stdout.txt"]!=b"M085_QUALIFIED_TCL_SYNTAX_PASS\n" or d["tcl_syntax_stderr.txt"]):
+        raise ValueError("original Tcl syntax evidence")
+    return d,json.loads(pilot["result.json"])["xsdb_path"]
+
+
+
 def align(values,inv):
     expected=set(loader.NAMES.values())|{"nbo1_option_b.bit","bl31.elf"}
     need(set(values)==set(inv["artifacts"])==expected,"payload allowlist")
@@ -245,7 +299,7 @@ def prepare(base,out,native_archive):
         native_raw=native_archive.read_bytes()
         values,inv,baseline=accepted_native(native_raw,rev)
         old_raw=find_archive(base,completion.PACK_ARCHIVE,completion.PACK_SHA).read_bytes()
-        old,path=completion.review(old_raw,rev)
+        old,path=historical_pack(old_raw,rev)
         need(path==pilot.XSDB_PATH,"reviewed XSDB path")
         runner,rows,gate,bundle=derive(old[q.RUNNER],old["manifest.json"],values,inv)
         capture,oracle,pixels,stats=reference(find_archive(base,transport.ARCHIVE,BASE_SHA).read_bytes(),baseline)
