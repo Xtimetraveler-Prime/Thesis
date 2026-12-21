@@ -11,11 +11,11 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
-**Inspected pre-handoff HEAD / last functional revision:** `ecd986fafb918a764ec045488a2e8c24837d25ce`  
+**Inspected pre-handoff HEAD / last functional revision:** `bcd0b2dbef21a8946b356a2681b1d3253f344693`  
 **Last physical release:** `566404127ba9186c86b0cca2873c95dfacfa81f5`  
 **Last routed RTL revision (accepted physical baseline):** `1e0d8cbe45bc350ab7446f461c94ce68bf738132`  
 **Guarded compact route revision (offline only):** `66b13a6557939a925ab6575dd9ee256c8f6f06c6`  
-**Current milestone:** M08.7.2C compact native route/Linux/export/BSP/protected FSBL/TF-A accepted offline; combined cold qualification and locked launcher implemented; preflight pending; .2 ACTIVE  
+**Current milestone:** M08.7.2C compact native route/Linux/export/BSP/protected FSBL/TF-A accepted offline; combined cold qualification and locked launcher implemented; historical loader provenance fix implemented, preflight pending; .2 ACTIVE  
 **Next milestone:** .2 target attribution, then .3/.4/.5 and M09
 
 ### Objective and completed work
@@ -26,8 +26,8 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 | Boundary | Actual status / outstanding |
 | --- | --- |
-| PC/source | TF-A archive/linked code and actual C lifetime PASS; full new focused tests pending |
-| CI | FSBL fedd812f and TF-A6993917a each16/17 success; M08 PR running; new functional CI queued/running |
+| PC/source | TF-A archive/linked code and actual C lifetime PASS; owner four of five preflight tests PASS; original replay reached old source mismatch; historical-provenance fix and regression pending local rerun |
+| CI | FSBL fedd812f and TF-A6993917a each16/17 success; M08 PR running; new fix CI pending |
 | Actual RTL | Compact guarded route accepted offline; scaled route pending |
 | Native/physical | Compact native builds accepted offline; cold preflight and release pending; no board |
 | Measurement | Implementation resource/timing delta only; no target instrumentation overhead |
@@ -42,7 +42,7 @@ Run [combined offline preflight](../docs/M08_7_2C_GUARDED_TFA_ACCEPTANCE_AND_COL
 
 ### Owner-local verification
 
-Five preflight tests and three locked launcher tests, no local skips; exact originals marker and fresh no-connect XSDB smoke, all18 guard verification. See linked record for commands. Preserve failure receipt; no board yet.
+Six preflight tests and three locked launcher tests, no local skips; exact originals marker and fresh no-connect XSDB smoke, all18 guard verification. See linked record for commands. Preserve failure receipt; no board yet.
 
 ## Accepted engineering foundations
 
