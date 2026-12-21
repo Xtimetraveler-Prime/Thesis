@@ -17,8 +17,8 @@ HOST_BACKSTOP_SECONDS=g.transport.HOST_BACKSTOP_SECONDS
 UART_LIMIT=g.UART_LIMIT
 # Only a subsequent reviewed commit may pin the actual original preflight.
 # Never accept operator-supplied hashes or reuse a consumed guard.
-REVIEWED_PREFLIGHT_SHA=None
-REVIEWED_PREFLIGHT_REV=None
+REVIEWED_PREFLIGHT_SHA="d80abd05d8bcf4d0955e9667950fe3c530986ffb224ac6741fc5b6864ecff3c4"
+REVIEWED_PREFLIGHT_REV="792bfcf53e1e16feeeacf06c63020c916d7c65a1"
 ARCHIVE="original_option_b_guarded_population_physical.tar.gz"
 PREFIX="m08_option_b_guarded_population_physical_"
 SUCCESS="M08_OPTION_B_GUARDED_POPULATION_REVIEW_COMPLETE_INDEPENDENT_ACCEPTANCE_REQUIRED"
