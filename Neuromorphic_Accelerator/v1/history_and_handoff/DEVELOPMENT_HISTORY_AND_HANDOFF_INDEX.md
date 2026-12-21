@@ -7,42 +7,41 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-21 America/Denver  
-**Session mode:** development; guarded compact combined offline cold qualification, physical launcher locked  
+**Session mode:** development; guarded compact cold release pin committed, conditional one-shot physical run pending CI and owner tests  
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
-**Inspected pre-handoff HEAD / last functional revision:** `bcd0b2dbef21a8946b356a2681b1d3253f344693`  
-**Last physical release:** `566404127ba9186c86b0cca2873c95dfacfa81f5`  
-**Last routed RTL revision (accepted physical baseline):** `1e0d8cbe45bc350ab7446f461c94ce68bf738132`  
-**Guarded compact route revision (offline only):** `66b13a6557939a925ab6575dd9ee256c8f6f06c6`  
-**Current milestone:** M08.7.2C compact native route/Linux/export/BSP/protected FSBL/TF-A accepted offline; combined cold qualification and locked launcher implemented; historical loader provenance fix implemented, preflight pending; .2 ACTIVE  
+**Last functional release candidate:** `4e5c9b9807491351133c02b6c6bf735bbee62fd2`  
+**Last accepted physical release:** `566404127ba9186c86b0cca2873c95dfacfa81f5`  
+**Guarded compact route revision (offline):** `66b13a6557939a925ab6575dd9ee256c8f6f06c6`  
+**Current milestone:** M08.7.2C compact native and cold preflight accepted offline; one-shot release pin committed, exact CI/local tests pending; .2 ACTIVE  
 **Next milestone:** .2 target attribution, then .3/.4/.5 and M09
 
 ### Objective and completed work
 
-[Guarded native TF-A acceptance and cold preflight](../docs/M08_7_2C_GUARDED_TFA_ACCEPTANCE_AND_COLD_PREFLIGHT_2026_12_21.md): original TF-A SHA01c303af8535e4b7014e011fd84f17e9a0d69b85d39c47946adbd4315da910b5, 205 ledger entries checked, actual AArch64 ELF/load bytes/linked tables/inventory and C lifetime test PASS. New combined offline preflight derives 344B/frame loader and checks all18 historical guards/reference; physical launcher locked pending exact preflight review.
+[Guarded cold release qualification](../docs/M08_7_2C_GUARDED_COLD_RELEASE_2026_12_21.md). Actual original SHA d80abd05d8bcf4d0955e9667950fe3c530986ffb224ac6741fc5b6864ecff3c4, 237/237 ledger, all195 sources matched exact tree, actual pure transport replay and Tcl gate/syntax PASS; all18 historical guards present and owner chain PASS; no new attempt. Only functional change is two preflight pins. 
 
 ### Verification and acceptance
 
 | Boundary | Actual status / outstanding |
 | --- | --- |
-| PC/source | TF-A archive/linked code and actual C lifetime PASS; owner four of five preflight tests PASS; original replay reached old source mismatch; historical-provenance fix and regression pending local rerun |
-| CI | FSBL fedd812f and TF-A6993917a each16/17 success; M08 PR running; new fix CI pending |
+| PC/source | Original preflight independently audited; complete scratch test import blocked by missing archived dependency; owner tests on release pending |
+| CI | TF-A17/17; historical fix16/17, preflight revision14/17 at inspection; exact release CI pending |
 | Actual RTL | Compact guarded route accepted offline; scaled route pending |
-| Native/physical | Compact native builds accepted offline; cold preflight and release pending; no board |
-| Measurement | Implementation resource/timing delta only; no target instrumentation overhead |
+| Native/physical | Compact builds and preflight accepted offline; one conditional cold run pending |
+| Measurement | No target attribution yet |
 
 ### Outstanding and do-not-repeat
 
-Preserve original evidence and all18 consumed guards, frozen twin, TRAIN order/weights, TEST seal, full96 LIVE. No warm rearm/free/merge. Do not repeat accepted native builds or old physical experiments. No release until exact preflight and exact CI accepted.
+Preserve all originals and all18 consumed guards, frozen twin, TRAIN order/weights, TEST seal, full96 LIVE. No native rebuild, warm rearm/free/merge, retry or physical run before CI and local checks. 
 
 ### Next concrete development task
 
-Run [combined offline preflight](../docs/M08_7_2C_GUARDED_TFA_ACCEPTANCE_AND_COLD_PREFLIGHT_2026_12_21.md), audit actual receipt, pin reviewed preflight in locked launcher, verify release CI, then one supervised cold Track A physical session. User requests run when ready. Track B separate.
+After all required CI and focused tests pass, execute one supervised cold Track A population run per [release commands](../docs/M08_7_2C_GUARDED_COLD_RELEASE_2026_12_21.md). Return original physical archive regardless of outcome, power off and preserve nineteenth guard. Independently audit capture and counters before measured claims.
 
 ### Owner-local verification
 
-Six preflight tests and three locked launcher tests, no local skips; exact originals marker and fresh no-connect XSDB smoke, all18 guard verification. See linked record for commands. Preserve failure receipt; no board yet.
+Six preflight and three launcher tests no skips, exact preflight pin, all17 release CI success and previous pending CI resolved; existing Vivado2025.2, JTAG cold setup/cooling/exclusive UART01. No board until gate passes.
 
 ## Accepted engineering foundations
 
