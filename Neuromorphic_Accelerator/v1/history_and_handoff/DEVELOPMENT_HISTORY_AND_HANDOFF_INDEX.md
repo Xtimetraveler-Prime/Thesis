@@ -7,42 +7,42 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-21 America/Denver  
-**Session mode:** development; guarded compact exact offline export only  
+**Session mode:** development; guarded compact offline boot inputs/BSP only  
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
-**Inspected pre-handoff HEAD / last functional revision:** `48f0b3ad0991620826980caab52780505999af3d`  
+**Inspected pre-handoff HEAD / last functional revision:** `a240248ac61f9a523b3cc2e27ca1e6c32a29f10e`  
 **Last physical release:** `566404127ba9186c86b0cca2873c95dfacfa81f5`  
 **Last routed RTL revision (accepted physical baseline):** `1e0d8cbe45bc350ab7446f461c94ce68bf738132`  
-**New guarded compact route revision (offline only):** `66b13a6557939a925ab6575dd9ee256c8f6f06c6`  
-**Current milestone:** M08.7.2C compact guarded route and Linux ACCEPTED offline; exact export source implemented, local verification/export pending; .2 ACTIVE  
+**Guarded compact route revision (offline only):** `66b13a6557939a925ab6575dd9ee256c8f6f06c6`  
+**Current milestone:** M08.7.2C compact route/Linux/export ACCEPTED offline; boot inputs/BSP source implemented, verification pending; .2 ACTIVE  
 **Next milestone:** .2 native integration and target attribution, then .3/.4/.5 and M09
 
 ### Objective and completed work
 
-[Guarded Linux acceptance and exact export](../docs/M08_7_2C_GUARDED_LINUX_ACCEPTANCE_AND_EXPORT_2026_12_21.md). Owner four tests PASS, Linux original SHA f4b3c288e525674d6cef42b601d6c0e5f95f9ec20c3fc7fbf0d00b24259e7a53, 124/124 ledger, all55 source identities, AArch64 actual weights/pixels/capture, independent exact Image reconstruction and PID1 cpio. New separate exact export checks original route/project/DCP, Linux, bit/XSA and PS init provenance; no reroute.
+[Guarded export acceptance and boot inputs](../docs/M08_7_2C_GUARDED_EXPORT_ACCEPTANCE_AND_BOOT_INPUTS_2026_12_21.md). Original export SHA217404582f207ec3093cc5dc0966d9e6b122db0bbdd3dbafce3c62c4399d77e8, 76/76 ledger, all60 input identities, actual bit/XSA/HWH/PS init verified, reopened timing +0.973/+0.011 ns. New isolated boot-input builder pins both originals, disabled DT, fresh Vitis baseline BSP and linked PM configuration compatibility checks. No protected firmware or board.
 
 ### Verification and acceptance
 
 | Boundary | Actual status / outstanding |
 | --- | --- |
-| PC/source | Guarded Linux 4/4 owner PASS; Linux binary/archive audited; new export tests pending |
-| CI | 31c9c1e1 16/17 success, M08 PR pending at inspection; new revision CI pending |
+| PC/source | Actual export original audited; new boot input source tests pending |
+| CI | Linux31c9c1e1 17/17 success; export48f0b3ad 13/17 success, four pending at inspection; new revision pending |
 | Actual RTL | Compact guarded route accepted offline; scaled route pending |
-| Native/physical | Compact guarded Linux accepted offline; bit/XSA export pending; no board |
+| Native/physical | Guarded compact Linux and bit/XSA accepted offline; baseline BSP/FSBL pending; no board |
 | Measurement | Implementation resource/timing delta only; no target instrumentation overhead |
 
 ### Outstanding and do-not-repeat
 
-Preserve exact original route project and DCP, accepted Linux and all18 guards. Frozen twin, TRAIN order/weights, TEST seal unchanged. Full96 LIVE, no warm rearm/free/merge. Do not repeat accepted RTL, baseline or guarded compact routes or Linux. No physical release.
+Preserve original route project/DCP, Linux, bit/XSA and all18 consumed guards. Frozen twin, TRAIN order/weights, TEST seal unchanged. Full96 LIVE, no warm rearm/free/merge. Do not repeat accepted RTL, route, Linux or export. No physical release.
 
 ### Next concrete development task
 
-Verify [exact export source and run copied-project export](../docs/M08_7_2C_GUARDED_LINUX_ACCEPTANCE_AND_EXPORT_2026_12_21.md). Audit original export archive, then offline console DT/BSP and exact protected FSBL/PMU/TF-A binding, structural UART capture gate and new release qualification. Track B separate. No board.
+Run [boot-input tests and baseline Vitis build](../docs/M08_7_2C_GUARDED_EXPORT_ACCEPTANCE_AND_BOOT_INPUTS_2026_12_21.md), audit original BSP archive then determine protected FSBL/PMU exact compatibility and new TF-A payload binding. Track B separate. No board.
 
 ### Owner-local verification
 
-Commands in [new export record](../docs/M08_7_2C_GUARDED_LINUX_ACCEPTANCE_AND_EXPORT_2026_12_21.md), five tests no local skips, exact originals marker, then Vivado2025.2 export only after source gate. Preserve failure receipt.
+Six tests no local skips, exact originals marker, then fresh Vitis2025.2 baseline BSP only after source gate. Preserve failure receipt. See linked record for commands.
 
 ## Accepted engineering foundations
 
