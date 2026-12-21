@@ -7,42 +7,42 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 ## Current handoff
 
 **As of:** 2026-12-21 America/Denver  
-**Session mode:** development; guarded compact offline boot inputs/BSP only  
+**Session mode:** development; guarded compact protected FSBL offline only  
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
-**Inspected pre-handoff HEAD / last functional revision:** `a240248ac61f9a523b3cc2e27ca1e6c32a29f10e`  
+**Inspected pre-handoff HEAD / last functional revision:** `fedd812f111ceca0583035022ecd507a7e4a59ea`  
 **Last physical release:** `566404127ba9186c86b0cca2873c95dfacfa81f5`  
 **Last routed RTL revision (accepted physical baseline):** `1e0d8cbe45bc350ab7446f461c94ce68bf738132`  
 **Guarded compact route revision (offline only):** `66b13a6557939a925ab6575dd9ee256c8f6f06c6`  
-**Current milestone:** M08.7.2C compact route/Linux/export ACCEPTED offline; boot inputs/BSP source implemented, verification pending; .2 ACTIVE  
+**Current milestone:** M08.7.2C compact route/Linux/export/BSP accepted offline; protected FSBL source implemented, verification pending; .2 ACTIVE  
 **Next milestone:** .2 native integration and target attribution, then .3/.4/.5 and M09
 
 ### Objective and completed work
 
-[Guarded export acceptance and boot inputs](../docs/M08_7_2C_GUARDED_EXPORT_ACCEPTANCE_AND_BOOT_INPUTS_2026_12_21.md). Original export SHA217404582f207ec3093cc5dc0966d9e6b122db0bbdd3dbafce3c62c4399d77e8, 76/76 ledger, all60 input identities, actual bit/XSA/HWH/PS init verified, reopened timing +0.973/+0.011 ns. New isolated boot-input builder pins both originals, disabled DT, fresh Vitis baseline BSP and linked PM configuration compatibility checks. No protected firmware or board.
+[Guarded baseline boot acceptance and protected FSBL](../docs/M08_7_2C_GUARDED_BOOT_ACCEPTANCE_AND_PROTECTED_FSBL_2026_12_21.md). Boot original SHA8ecaf3cf63d348f09d5e3e78f463671fb8f5ca8710bf0269e42f5cd994b8952c, 140/140 ledger, all71 input identities, actual linked baseline FSBL and 1772B PM config verified against accepted PMU, BSP12/12. Console-only DT delta confirmed, owner disabled. New distinct protected FSBL builder retains exact prior patch path, rechecks nested originals and live baseline workspace. PMU reuse supported; fresh protected FSBL required.
 
 ### Verification and acceptance
 
 | Boundary | Actual status / outstanding |
 | --- | --- |
-| PC/source | Actual export original audited; new boot input source tests pending |
-| CI | Linux31c9c1e1 17/17 success; export48f0b3ad 13/17 success, four pending at inspection; new revision pending |
+| PC/source | Actual boot original audited; two prior patch functions executed on archived vendor source; new full suite pending |
+| CI | Export48f0b3ad 17/17 success; boot a240248a 14/17 success, three pending at inspection; new revision pending |
 | Actual RTL | Compact guarded route accepted offline; scaled route pending |
-| Native/physical | Guarded compact Linux and bit/XSA accepted offline; baseline BSP/FSBL pending; no board |
+| Native/physical | Guarded compact Linux/export/BSP accepted offline; protected FSBL build pending; no board |
 | Measurement | Implementation resource/timing delta only; no target instrumentation overhead |
 
 ### Outstanding and do-not-repeat
 
-Preserve original route project/DCP, Linux, bit/XSA and all18 consumed guards. Frozen twin, TRAIN order/weights, TEST seal unchanged. Full96 LIVE, no warm rearm/free/merge. Do not repeat accepted RTL, route, Linux or export. No physical release.
+Preserve all originals and all18 consumed guards. Frozen twin, TRAIN order/weights, TEST seal unchanged. Full96 LIVE, no warm rearm/free/merge. Do not repeat accepted RTL, route, Linux, export or baseline build. Do not use already patched live workspace twice. No physical release.
 
 ### Next concrete development task
 
-Run [boot-input tests and baseline Vitis build](../docs/M08_7_2C_GUARDED_EXPORT_ACCEPTANCE_AND_BOOT_INPUTS_2026_12_21.md), audit original BSP archive then determine protected FSBL/PMU exact compatibility and new TF-A payload binding. Track B separate. No board.
+Run [protected FSBL tests and native rebuild](../docs/M08_7_2C_GUARDED_BOOT_ACCEPTANCE_AND_PROTECTED_FSBL_2026_12_21.md); review actual linked FSBL receipt, then exact guarded TF-A binding/native build, UART/capture gate and separate cold release qualification. User wants physical testing when ready, not yet ready. Track B separate.
 
 ### Owner-local verification
 
-Six tests no local skips, exact originals marker, then fresh Vitis2025.2 baseline BSP only after source gate. Preserve failure receipt. See linked record for commands.
+Six tests no local skips, exact originals marker, existing Vitis2025.2 workspace, fresh separate output. See linked record for commands. Preserve original baseline archive and failure receipt. No board.
 
 ## Accepted engineering foundations
 
