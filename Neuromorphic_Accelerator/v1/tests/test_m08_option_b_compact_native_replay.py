@@ -25,7 +25,7 @@ from neuromorphic_accelerator_v1.m08_application_model import schedule
 HIDDEN = 32
 TOP = "tb_m08_option_b_hpm_control"
 BENCH = TOP + ".sv"
-POOL = 0x7fe00000
+HISTORICAL = "6a4ac2ab279d89a30d13c0b90f7feea5f284150e"
 
 
 def once(text, old, new):
@@ -61,7 +61,7 @@ def fixtures(memory, dense, pixels):
                       dropped=sum(1<<i for i in dropped))
 
 
-def bench(memory_bytes, metrics, guarded, trace_mode, zero_data=False):
+def bench(memory_bytes, metrics, guarded, trace_mode, zero_data=False, historical=False):
     raw = (ROOT/"rtl/m08"/BENCH).read_bytes()
     if readout.p.blob(raw) != readout.PINS[BENCH]:
         raise ValueError("diagnostic original bench drift")
@@ -80,6 +80,9 @@ def bench(memory_bytes, metrics, guarded, trace_mode, zero_data=False):
         .operational_ok(resetn),.*);
 """ + s[end:]
     s = s.replace("dut.runtime_live","dut.core.runtime_live").replace("dut.permit","dut.core.permit")
+    if historical:
+        s = once(s, '        if(dut.core.runtime_live !== (authority_live && active_generation==1))\n'
+                    '            $fatal(1,"runtime authority differential");\n', "")
     start = s.index("    function [127:0] weight_beat")
     end = s.index("    always @(posedge clk)begin",start)
     s = s[:start] + f"""    localparam MEM_BYTES={memory_bytes}, READS={metrics['reads']},
@@ -188,15 +191,25 @@ endmodule
     return s
 
 
-def replay(memory, dense, pixels, *, guarded, trace_mode, zero_data=False):
+def replay(memory, dense, pixels, *, guarded, trace_mode, zero_data=False, historical=False):
     if not shutil.which("iverilog") or not shutil.which("vvp"):
         raise RuntimeError("real Icarus required")
     data, metrics = fixtures(memory, dense, pixels)
     if not metrics["reads"]:
         raise ValueError("nonempty fixture required")
     projected, _, _ = native.sources(HIDDEN)
-    rtl = projected if guarded else {
-        name: (ROOT/"rtl/m08"/name).read_bytes() for name in projected}
+    if historical and guarded:
+        raise ValueError("historical is uninstrumented")
+    if guarded:
+        rtl = projected
+    elif historical:
+        rtl = {Path(name).name: subprocess.check_output(
+            ["git","show",HISTORICAL+":Neuromorphic_Accelerator/v1/"+name],
+            cwd=ROOT) for name in native.base.SOURCES}
+    else:
+        rtl = {Path(name).name:(ROOT/name).read_bytes() for name in native.base.SOURCES}
+    print("SOURCE_VARIANT", "historical" if historical else "guarded" if guarded else "current",
+          "trace", trace_mode, flush=True)
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         for name, raw in rtl.items():
@@ -207,7 +220,7 @@ def replay(memory, dense, pixels, *, guarded, trace_mode, zero_data=False):
             path.write_text(value)
             args.append("+"+key+"="+str(path))
         tb = root/BENCH
-        tb.write_text(bench(len(memory), metrics, guarded, trace_mode, zero_data))
+        tb.write_text(bench(len(memory), metrics, guarded, trace_mode, zero_data, historical))
         exe = root/"sim"
         subprocess.run(["iverilog","-g2012","-s",TOP,"-o",str(exe),
                         *(str(root/name) for name in rtl),str(tb)],
@@ -256,10 +269,12 @@ def main():
     if (m["external"],m["prior"],m["reads"],m["beats"],m["pred"],tuple(m["counts"])) != (
             1212,201,1413,2625,1,(0,25,0,0,0,0,0,0,0,0)):
         raise ValueError("ordinal0 independent oracle differs from accepted anchor")
+    for mode in (0,1):
+        replay(memory,dense,pixels,guarded=False,trace_mode=mode,historical=True)
     for guarded in (False,True):
         for mode in (0,1):
             replay(memory,dense,pixels,guarded=guarded,trace_mode=mode)
-    print("M08_COMPACT_TRAINED_NATIVE_DIFFERENTIAL_PASS ordinal=0 frames=4 reads=1413 bytes=42000 KEEP_96 NO_BOARD")
+    print("M08_COMPACT_TRAINED_NATIVE_DIFFERENTIAL_PASS ordinal=0 frames=6 reads=1413 bytes=42000 KEEP_96 NO_BOARD")
 
 
 if __name__ == "__main__":
