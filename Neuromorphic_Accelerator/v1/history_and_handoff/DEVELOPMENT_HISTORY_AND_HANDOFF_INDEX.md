@@ -6,42 +6,62 @@ For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the 
 
 ## Current handoff
 
-**As of:** 2026-12-21 America/Denver  
-**Session mode:** development; guarded compact cold release pin committed, conditional one-shot physical run pending CI and owner tests  
+**As of:** 2026-12-22 America/Denver  
+**Session mode:** handoff-only completed; resume source-first development/diagnosis, no board  
 **Repository:** `Xtimetraveler-Prime/Thesis`  
 **Project:** `Neuromorphic_Accelerator/v1/`  
 **Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
-**Last functional release candidate:** `4e5c9b9807491351133c02b6c6bf735bbee62fd2`  
-**Last accepted physical release:** `566404127ba9186c86b0cca2873c95dfacfa81f5`  
-**Guarded compact route revision (offline):** `66b13a6557939a925ab6575dd9ee256c8f6f06c6`  
-**Current milestone:** M08.7.2C compact native and cold preflight accepted offline; one-shot release pin committed, exact CI/local tests pending; .2 ACTIVE  
-**Next milestone:** .2 target attribution, then .3/.4/.5 and M09
+**Inspected pre-handoff HEAD / actual failed physical owner revision:** `3de626901fd7e0c90263e65afbf5fecb8380a6d0`  
+**Last functional revision:** `4e5c9b9807491351133c02b6c6bf735bbee62fd2` (release pin, consumed)  
+**Last accepted physical release:** `566404127ba9186c86b0cca2873c95dfacfa81f5` (uninstrumented scoped Track B); accepted compact baseline remains separate  
+**Guarded compact route revision:** `66b13a6557939a925ab6575dd9ee256c8f6f06c6` (offline route acceptance only)  
+**Current milestone:** M08.7.2C compact guarded cold run completed, numerical/traffic FAIL; diagnostic PS/PL accounting valid; .2 ACTIVE  
+**Next milestone:** not yet authorized; .2 correctness recovery and matched target attribution first
 
 ### Objective and completed work
 
-[Guarded cold release qualification](../docs/M08_7_2C_GUARDED_COLD_RELEASE_2026_12_21.md). Actual original SHA d80abd05d8bcf4d0955e9667950fe3c530986ffb224ac6741fc5b6864ecff3c4, 237/237 ledger, all195 sources matched exact tree, actual pure transport replay and Tcl gate/syntax PASS; all18 historical guards present and owner chain PASS; no new attempt. Only functional change is two preflight pins. 
+[Guarded physical failure and diagnostic timing](../docs/M08_7_2C_GUARDED_PHYSICAL_FAILURE_AND_DIAGNOSTIC_TIMING_2026_12_22.md). Actual physical archive re-audited, full cold boot/staging/capture passed; every image predicts0 with all output counts and delivered hidden events zero. All1024 diagnostic counter/timing partitions pass, 98.07% inclusive LIVE and 98.78% PL load-wait shares; not matched correct-inference performance. Root cause unknown. No implementation changes in this handoff.
 
 ### Verification and acceptance
 
-| Boundary | Actual status / outstanding |
-| --- | --- |
-| PC/source | Original preflight independently audited; complete scratch test import blocked by missing archived dependency; owner tests on release pending |
-| CI | TF-A17/17; historical fix16/17, preflight revision14/17 at inspection; exact release CI pending |
-| Actual RTL | Compact guarded route accepted offline; scaled route pending |
-| Native/physical | Compact builds and preflight accepted offline; one conditional cold run pending |
-| Measurement | No target attribution yet |
+| Boundary | Revision / evidence | Actual status / outstanding |
+| --- | --- | --- |
+| PC/source | Actual raw UART, capture and archived diagnostic validation | FAIL numerical/traffic; timing accounting PASS; source-first trained regression not yet implemented |
+| RTL/native | Prior guarded compact route and native builds | Accepted offline only; integrated trained native-path replay needed; scaled route pending |
+| CI | Owner `3de62690`, release `4e5c9b98`, fix `bcd0b2db`, preflight `792bfcf5` | All17/17 each; actual owner M08/RTL logs inspected; no proof against physical numerical regression |
+| Owner-local | Original physical evidence | Actual exclusive UART, six DDR readbacks, one release, complete capture; no new local transcript or guard disk check |
+| Physical/measurement | [Failure and diagnostics](../docs/M08_7_2C_GUARDED_PHYSICAL_FAILURE_AND_DIAGNOSTIC_TIMING_2026_12_22.md) | Attempt consumed, physical acceptance false; timing diagnostic only; no overhead/speedup claim |
 
-### Outstanding and do-not-repeat
+### Outstanding issues and do-not-repeat constraints
 
-Preserve all originals and all18 consumed guards, frozen twin, TRAIN order/weights, TEST seal, full96 LIVE. No native rebuild, warm rearm/free/merge, retry or physical run before CI and local checks. 
+Preserve all19 consumed guards, failed original, nested accepted native artifacts and prior uninstrumented accepted runs. Never repeat consumed launch, delete guard, rebuild unchanged accepted stages, modify the frozen twin/TRAIN order/weights or unseal TEST. Preserve full96 LIVE, no warm rearm/free/merge. No new physical authority; fresh exact package/guard and independent qualification after demonstrated repair.
 
 ### Next concrete development task
 
-After all required CI and focused tests pass, execute one supervised cold Track A population run per [release commands](../docs/M08_7_2C_GUARDED_COLD_RELEASE_2026_12_21.md). Return original physical archive regardless of outcome, power off and preserve nineteenth guard. Independently audit capture and counters before measured claims.
+**Goal:** locate first numerical divergence in the exact guarded compact native computation path, then implement a focused reproducible regression/fix.  
+**Relevant files:** [observer](../scripts/m08_option_b_pl_profile.py), [guarded readout](../scripts/m08_option_b_pl_readout.py), [native projection](../scripts/m08_option_b_guarded_native.py), [owner projection](../scripts/m08_option_b_guarded_owner.py), [frame replay](../scripts/m08_option_b_frame_replay.py), [native tests](../tests/test_m08_option_b_guarded_native.py), [guarded owner tests](../tests/test_m08_option_b_guarded_owner.py), original projected RTL and actual Linux overlay.  
+**Sequence:** compare accepted compact historical sources/artifacts vs exact guarded projection and intervening scaled repair; replay actual frozen ordinal0 weights/pixels for full26 ticks against independent oracle with real integrated RTL; observe actual weight addresses/data, signed accumulation, thresholds, hidden delivery and readout. If RTL passes, audit synthesis/implementation/DDR initialization and visibility; do not guess or reroute unchanged. Exercise counters/faults and both geometries where applicable.  
+**Acceptance / stop:** demonstrate a reproducible cause or explicitly bounded unresolved boundary, exact trained parity and protection/counter regressions before any affected native rebuild. Physical repair release only after fresh qualification. No performance conclusion until correct matched run.
 
 ### Owner-local verification
 
-Six preflight and three launcher tests no skips, exact preflight pin, all17 release CI success and previous pending CI resolved; existing Vivado2025.2, JTAG cold setup/cooling/exclusive UART01. No board until gate passes.
+Documentation only, no tests/build/board requested in this increment.
+
+```bash
+cd ~/Git/Thesis
+git status --short
+git fetch origin
+git branch --show-current
+git pull --ff-only origin agent/neuromorphic-accelerator-v1-phase3-lifetime
+git log -1 --oneline
+cd Neuromorphic_Accelerator/v1
+```
+
+**Original artifact:** `~/Thesis_Evidence/M08/m08_option_b_guarded_population_physical_a_D94ybNaR/original_option_b_guarded_population_physical.tar.gz`, SHA256 `c96f93d06ef60648f84c04d10289e3b18592259cb41ec93fbacfe69a6a0c79bd`. Original failed physical archive available in this session; reattach same original in next chat if needed. Live owner checkout/guard disk not inspected. Stop on dirty/divergent checkout; do not rerun.
+
+### References for resumption
+
+[Failure and diagnostic record](../docs/M08_7_2C_GUARDED_PHYSICAL_FAILURE_AND_DIAGNOSTIC_TIMING_2026_12_22.md); [last cold release (historical, consumed)](../docs/M08_7_2C_GUARDED_COLD_RELEASE_2026_12_21.md); [accepted compact baseline](../docs/M08_6_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_AND_COMPARISON_2026_12_16.md); [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md); [roadmap](../roadmap.md). Use stable [continuation prompt](../development/templates/CONTINUATION_PROMPT.md).
 
 ## Accepted engineering foundations
 
