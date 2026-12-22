@@ -1,0 +1,159 @@
+`timescale 1ns/1ps
+module tb_m08_option_b_frame_engine;
+    parameter integer HIDDEN=32;
+    localparam integer HG=(HIDDEN+15)/16,GROUPS=HG+1;
+    localparam integer OUT_IMAGE=((64+784*HG*16+255)/256)*256;
+    localparam integer MEM_WORDS=((OUT_IMAGE+64+16*HIDDEN+255)/256)*16;
+    reg clk=0;always #5 clk=~clk;
+    reg cold_resetn=0,fault_in=0,frame_valid=0,frame_trace=0,load_valid=0;
+    reg [31:0] frame_id=0,load_frame=0;
+    reg [4:0] load_index=0;
+    reg [895:0] load_data=0;
+    reg req_ready=0,rsp_valid=0,rsp_error=0,trace_ready=0,frame_result_ready=0;
+    reg [127:0] rsp_data=0;
+    wire frame_ready,load_ready,req_valid,rsp_ready,trace_valid,trace_layer,trace_last;
+    wire [19:0] req_offset;
+    wire [4:0] trace_tick;
+    wire [9:0] trace_dest;
+    wire [15:0] trace_mask;
+    wire [2047:0] trace_data;
+    wire frame_result_valid,fault,busy,debt;
+    wire [31:0] result_frame;
+    wire [49:0] result_counts;
+    wire [3:0] prediction;
+    wire [HIDDEN-1:0] dropped_hidden;
+    reg [127:0] memory[0:MEM_WORDS-1];
+    reg [783:0] events[0:25];
+    reg [2047:0] expected[0:26*GROUPS-1];
+    reg [53:0] final_expected[0:0];
+    reg [HIDDEN-1:0] dropped_expected[0:0];
+    string mempath,eventpath,exppath,finalpath,droppath;
+    integer i,cycles=0,checks=0,groups=0,fault_cases=0,requests=0,first_requests;
+    reg pending=0;
+    reg [127:0] pending_data=0;
+    reg accepted_req,accepted_rsp,accepted_trace;
+    m08_option_b_frame_engine #(.HIDDEN(HIDDEN)) dut(.*);
+    task tick;begin @(posedge clk);@(negedge clk);end endtask
+    task cold;
+        begin
+            cold_resetn=0;fault_in=0;frame_valid=0;load_valid=0;
+            req_ready=0;rsp_valid=0;rsp_error=0;trace_ready=0;frame_result_ready=0;
+            pending=0;tick();cold_resetn=1;#1;
+            if(!frame_ready||fault||busy||debt||frame_result_valid)$fatal(1,"cold");
+        end
+    endtask
+    task header;
+        input integer id,mode;
+        begin
+            frame_id=id;frame_trace=mode;frame_valid=1;#1;
+            if(!frame_ready)$fatal(1,"header");
+            tick();frame_valid=0;#1;
+        end
+    endtask
+    task load_row;
+        input integer id,n;
+        input [895:0] data;
+        begin
+            load_frame=id;load_index=n;load_data=data;load_valid=1;#1;
+            if(!load_ready||req_valid||trace_valid||frame_result_valid)$fatal(1,"load");
+            tick();load_valid=0;#1;
+        end
+    endtask
+    task load_frame_rows;
+        input integer id,mode,empty;
+        integer n;
+        begin
+            header(id,mode);
+            for(n=0;n<25;n=n+1)begin
+                if(n%7==0)begin repeat(2)tick();#1;if(req_valid||frame_result_valid)$fatal(1,"partial launch");end
+                load_row(id,n,empty?896'd0:{112'd0,events[n]});
+            end
+        end
+    endtask
+    task run_frame;
+        input integer id,mode,empty;
+        integer n,g,l,d,valid;
+        reg [15:0] mask;
+        begin
+            n=0;requests=0;
+            while(!frame_result_valid)begin
+                req_ready=cycles%7!=0;
+                rsp_valid=pending && cycles%5!=0;
+                rsp_data=pending_data;
+                trace_ready=mode && cycles%3!=0;
+                #1;
+                if(fault||frame_ready||load_ready)$fatal(1,"run");
+                accepted_req=req_valid && req_ready;
+                accepted_rsp=rsp_valid && rsp_ready;
+                accepted_trace=trace_valid && trace_ready;
+                if(accepted_req)begin
+                    if(empty||pending||req_offset%16||req_offset/16>=MEM_WORDS)$fatal(1,"request");
+                    pending_data=memory[req_offset/16];pending=1;requests=requests+1;
+                end
+                if(accepted_rsp)pending=0;
+                if(!mode && (trace_valid||trace_data!==0))$fatal(1,"trace off leak");
+                if(trace_valid)begin
+                    g=n%GROUPS;l=g==HG;d=l?0:16*g;valid=l?10:HIDDEN-d;if(valid>16)valid=16;
+                    mask=16'hffff>>(16-valid);
+                    if(n>=26*GROUPS||trace_tick!=n/GROUPS||trace_layer!=l||trace_dest!=d||
+                       trace_mask!==mask||trace_last!=l||trace_data!==expected[n])
+                        $fatal(1,"trace n=%0d",n);
+                    if(accepted_trace)begin n=n+1;groups=groups+1;checks=checks+valid;end
+                end
+                tick();cycles=cycles+1;
+            end
+            req_ready=0;rsp_valid=0;trace_ready=0;#1;
+            if(pending||debt||fault||result_frame!=id||n!=(mode?26*GROUPS:0))$fatal(1,"final state");
+            if({prediction,result_counts}!==(empty?54'd0:final_expected[0])||
+               dropped_hidden!==(empty?{HIDDEN{1'b0}}:dropped_expected[0]))$fatal(1,"final values");
+            repeat(3)tick();#1;
+            if(!frame_result_valid||result_frame!=id||
+               {prediction,result_counts}!==(empty?54'd0:final_expected[0]))$fatal(1,"final hold");
+            frame_result_ready=1;tick();frame_result_ready=0;#1;
+            if(!frame_ready||busy||frame_result_valid)$fatal(1,"retire");
+        end
+    endtask
+    task terminal;
+        begin
+            repeat(2)tick();#1;
+            if(!fault||frame_ready||load_ready||trace_valid||frame_result_valid||
+                req_valid||rsp_ready||debt||busy)$fatal(1,"terminal");
+            fault_cases=fault_cases+1;
+        end
+    endtask
+    initial begin
+        if(!$value$plusargs("MEM=%s",mempath)||!$value$plusargs("EVENTS=%s",eventpath)||
+           !$value$plusargs("EXP=%s",exppath)||!$value$plusargs("FINAL=%s",finalpath)||
+           !$value$plusargs("DROP=%s",droppath))$fatal(1,"fixture");
+        $readmemh(mempath,memory);$readmemh(eventpath,events);$readmemh(exppath,expected);
+        $readmemh(finalpath,final_expected);$readmemh(droppath,dropped_expected);
+        cold();load_frame_rows(1,1,0);run_frame(1,1,0);first_requests=requests;
+        load_frame_rows(2,0,0);run_frame(2,0,0);
+        if(requests!=first_requests)$fatal(1,"trace mode changed reads");
+        load_frame_rows(3,0,1);run_frame(3,0,1);
+        frame_id=3;frame_valid=1;#1;if(frame_ready)$fatal(1,"repeated epoch");
+        tick();frame_valid=0;terminal();
+        cold();frame_id=0;frame_valid=1;#1;if(frame_ready)$fatal(1,"zero epoch");
+        tick();frame_valid=0;terminal();
+        cold();header(1,1);load_frame=2;load_index=0;load_data=0;load_valid=1;
+        #1;if(load_ready)$fatal(1,"wrong load epoch");tick();load_valid=0;terminal();
+        cold();header(1,1);load_frame=1;load_index=1;load_data=0;load_valid=1;
+        #1;if(load_ready)$fatal(1,"wrong load index");tick();load_valid=0;terminal();
+        cold();header(1,1);load_row(1,0,0);load_frame=1;load_index=0;load_data=0;load_valid=1;
+        #1;if(load_ready)$fatal(1,"duplicate row");tick();load_valid=0;terminal();
+        cold();header(1,1);load_frame=1;load_index=0;load_data=0;load_data[784]=1;load_valid=1;
+        #1;if(load_ready)$fatal(1,"padding");tick();load_valid=0;terminal();
+        cold();header(1,1);load_row(1,0,0);fault_in=1;tick();fault_in=0;terminal();
+        cold();header(1,0);for(i=0;i<25;i=i+1)load_row(1,i,i==0?896'd1:896'd0);
+        while(!req_valid)begin tick();#1;if(fault)$fatal(1,"missing request");end
+        req_ready=1;tick();req_ready=0;#1;
+        fault_in=1;tick();fault_in=0;#1;
+        if(!fault||!rsp_ready||!debt||frame_result_valid)$fatal(1,"lost debt");
+        rsp_valid=1;tick();rsp_valid=0;terminal();
+        if(checks!=26*(HIDDEN+10)||groups!=26*GROUPS||fault_cases!=8)$fatal(1,"coverage");
+        $display("M08_OPTION_B_AUTONOMOUS_FRAME_PASS hidden=%0d frames=3 ticks=78 host_tick_commands=0 neurons=%0d fields=%0d fault_cases=%0d",
+                 HIDDEN,checks,checks*6,fault_cases);
+        $finish;
+    end
+    initial begin #500000000;$fatal(1,"timeout");end
+endmodule

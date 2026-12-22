@@ -2,43 +2,59 @@
 
 This is the current navigation and resumption document for Neuromorphic Accelerator v1. The [roadmap](../roadmap.md) controls current scope, numbering and statuses. The [application architecture and comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md) controls future workload/implementation definitions and numerical/measurement boundaries. Older next-chat handoffs describe the state at their dates; do not execute their task queues or physical commands merely because their headings say "authoritative".
 
-For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the [handoff protocol](../development/HANDOFF_PROTOCOL.md), and the [reusable continuation prompt](../development/templates/CONTINUATION_PROMPT.md). These define the reusable process; this index defines the current checkpoint.
+For agents preparing or resuming a session, read [AGENTS.md](../AGENTS.md), the [native TF-A acceptance and capture oracle](../docs/M08_6_3C6_TRACK_A_TFA_ACCEPTANCE_AND_CAPTURE_ORACLE_2026_12_15.md), [capture acceptance and offline loader](../docs/M08_6_3C6_TRACK_A_CAPTURE_ACCEPTANCE_AND_LOADER_2026_12_15.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md), and the [reusable continuation prompt](../development/templates/CONTINUATION_PROMPT.md). These define the reusable process; this index defines the current checkpoint.
 
 ## Current handoff
 
-**As of:** 2026-12-15, America/Denver.  
-**Session mode:** M08.5.5 physical closeout; owner-authorized main integration; next Phase 3 source-only.  
-**Repository / project:** Xtimetraveler-Prime/Thesis, Neuromorphic_Accelerator/v1.  
-**Branch / PR:** accepted development branch `agent/neuromorphic-accelerator-v1-m08-matched-experiments`, PR #95 and stacked history; integration requested by owner, verify live main and new branch before continuation.  
-**Inspected functional HEAD / last physical owner revision:** `a4f4007ef0ab42366c14611738f5424bc54b4b09`, 18/18 CI PASS.  
-**Current milestone:** M08.5.5 CLOSED; Option A Track A/B accepted.  
-**Next milestone:** Phase 3 lifetime/control-path study before M08.6 Option B.
+**As of:** 2026-12-22 America/Denver  
+**Session mode:** source-first development/diagnosis; no board  
+**Repository:** `Xtimetraveler-Prime/Thesis`  
+**Project:** `Neuromorphic_Accelerator/v1/`  
+**Branch / PR:** `agent/neuromorphic-accelerator-v1-phase3-lifetime`; [PR #96](https://github.com/Xtimetraveler-Prime/Thesis/pull/96) open/draft/unmerged  
+**Inspected pre-increment HEAD:** `9d23b073fbc2ba8e5df161e88561e6edc96b9ca2`  
+**Last functional revision (diagnostic test only):** `1eea440ee7e8845d117e10c8c7f7d1a0d4eb76e7`  
+**Failed physical owner revision / consumed release pin:** `3de626901fd7e0c90263e65afbf5fecb8380a6d0` / `4e5c9b9807491351133c02b6c6bf735bbee62fd2`  
+**Last accepted physical release:** `566404127ba9186c86b0cca2873c95dfacfa81f5` (uninstrumented scoped Track B); accepted compact owner revision `6a4ac2ab279d89a30d13c0b90f7feea5f284150e` remains separate  
+**Guarded compact route revision:** `66b13a6557939a925ab6575dd9ee256c8f6f06c6` (offline route acceptance only)  
+**Current milestone:** M08.7.2C compact guarded cold run numerical/traffic FAIL; new compact native-pin diagnostic replay implemented, execution pending  
+**Next milestone:** not authorized; .2 correctness recovery and matched target attribution first
 
 ### Objective and completed work
 
-[Final physical acceptance and closeout](../docs/M08_5_5_TRACK_B_SELECTED_TRACE_PHYSICAL_ACCEPTANCE_AND_CLOSEOUT_2026_12_15.md) records actual 203/203 ledger, 6/6 DDR readbacks, ordinal1023 26260 rows/78780 fields independently exact, 353.315423 ms, zero RCU/lockup warnings. Previous full1024 counts/predictions exact, ordinary median349.651837 ms, descriptive ratio20.6638x vs frozen authenticate-once twin. [Track B population](../docs/M08_5_5_TRACK_B_FULL1024_PHYSICAL_ACCEPTANCE_AND_COMPARISON_2026_12_15.md) and [Track A compact closeout](../docs/M08_5_4_PHASE2D2_PHYSICAL_ACCEPTANCE_2026_12_14.md) remain accepted. No new measurement required.
+[Compact differential replay and actual source audit](../docs/M08_7_2C_COMPACT_NATIVE_DIFFERENTIAL_REPLAY_2026_12_22.md). Historical compact accumulator explicitly cleared sums; current compact instead uses group_valid and unreset storage. Tick argmax and HPM runtime predicate also changed; no root cause established. New [test/owner CLI](../tests/test_m08_option_b_compact_native_replay.py) simulates native-pin path across historical/current/guarded compact variants, trace off/on, signed weight bytes, independent AR sequence, per-tick records, counts and profile accounting. Production RTL and owner unchanged.
+
+[Guarded physical failure and diagnostic timing](../docs/M08_7_2C_GUARDED_PHYSICAL_FAILURE_AND_DIAGNOSTIC_TIMING_2026_12_22.md): prior original audit found all1024 predicted0, no hidden delivery or output counts; complete capture and diagnostic PS/PL accounting PASS (98.07% inclusive LIVE, 98.78% PL load-wait), not correct matched inference.
 
 ### Verification and acceptance
 
-- Owner revision `a4f4007ef0ab42366c14611738f5424bc54b4b09`: 18/18 CI, 1288/1291 M08 and 2174/2177 full discovery (3 skips each), seven focused tests pass; physical original independently accepted.
-- Source/native/physical evidence immutable. Thirteen consumed guards (see closeout); owner disk not independently available. No global drain or allocation release proof.
-- Main ancestor verified, only accelerator and CI root trees changed; frozen twin/application trees exact. Owner authorizes history-preserving integration and new branch.
+| Boundary | Revision / evidence | Actual status / outstanding |
+| --- | --- | --- |
+| PC/source | Actual historical/current Git reads and diagnostic implementation | Source audit complete for compared files; new harness not yet locally executed |
+| RTL/native | New native-pin real-Icarus test, prior guarded compact route/native | New execution pending; prior native acceptance offline only; scaled route pending |
+| CI | Diagnostic functional SHA 1eea440e; [push real RTL run](https://github.com/Xtimetraveler-Prime/Thesis/actions/runs/51086068852) | Source/shell syntax step success; Icarus installation in progress at inspection; complete results pending |
+| Owner-local | Trained ordinal0 and original NWB1/pixel pool | Not available to assistant; owner CLI required |
+| Physical/measurement | [Failure and diagnostics](../docs/M08_7_2C_GUARDED_PHYSICAL_FAILURE_AND_DIAGNOSTIC_TIMING_2026_12_22.md) | Consumed, numerical/traffic FAIL, diagnostic timing only; no new hardware result |
 
 ### Outstanding issues and do-not-repeat constraints
 
-Preserve all thirteen attempts and first failures, original model/weights/order, signed24/signed64 semantics, no TEST, no golden outputs on device. Do not replay any accepted physical or native build. Keep existing 96 lifetime exchanges, ABI and protections until every replacement obligation is proved. No new physical release. Timing differences and sampled traces do not establish paired speedup, full CDC or generic reuse.
+Preserve all19 consumed guards, failed original, nested accepted native artifacts and prior uninstrumented accepted runs. No repeat consumed launch, guard deletion, unchanged native rebuild, frozen twin/TRAIN alteration, TEST access, warm rearm/free/merge. No new physical authority. Owner checkout, archives and DCP not accessible this session. Actual archived source/owner/weight visibility audit remains outstanding; use existing originals, not a repeat run.
 
 ### Next concrete development task
 
-Phase 3 source-only: map every lifetime predicate to writer/reset/fault source and observed PL cut; prove or retain each observation. Start with the [prior Phase 2C counterexample](../docs/M08_5_4_PHASE2C_LIFETIME_QUALIFICATION_2026_12_11.md) and [approved sequence](../docs/M08_SCALED_TRACK_B_AND_PHASE3_SEQUENCE_2026_12_14.md). Develop differential ordered fault invalidation and publication/DMA interlock study; no removal or deployment without actual proof. Then Option B.
+**Goal:** verify new compact native-pin trained diagnostic and locate the first numerical divergence or bound the unresolved boundary.  
+**Relevant files:** [replay](../tests/test_m08_option_b_compact_native_replay.py), [technical record](../docs/M08_7_2C_COMPACT_NATIVE_DIFFERENTIAL_REPLAY_2026_12_22.md), [native projection](../scripts/m08_option_b_guarded_native.py), [PL observer](../scripts/m08_option_b_pl_profile.py), [guarded readout](../scripts/m08_option_b_pl_readout.py), [owner projection](../scripts/m08_option_b_guarded_owner.py).  
+**Sequence:** inspect exact functional and latest CI results, run owner synthetic and frozen ordinal0 replay. Fix any reproducible test or DUT failure at its first divergent boundary. Historical/current/guarded trace-off/on separate controls; if all pass, compare authenticated archived projected RTL/Linux inputs and actual synthesized/routed behavior, audit real DDR initialization, mapping and visibility.  
+**Acceptance / stop:** exact trained parity and protection/counter regressions, demonstrated root cause or bounded unresolved boundary. Do not change production candidate based on speculation, rebuild unchanged or launch a board. No matched performance claim.
 
 ### Owner-local verification
 
-Fetch main and new branch after verified integration; no board work. Use new Phase 3 focused tests and exact branch commands in its next technical record. Preserve local changes and all existing originals.
+Use the complete exact PC-only commands in the [diagnostic record](../docs/M08_7_2C_COMPACT_NATIVE_DIFFERENTIAL_REPLAY_2026_12_22.md#owner-verification-pc-only). Expected (not observed) two unittest methods OK and `M08_COMPACT_TRAINED_NATIVE_DIFFERENTIAL_PASS ordinal=0 frames=6 reads=1413 bytes=42000 KEEP_96 NO_BOARD`. Stop on failure/skip and preserve output including SOURCE_VARIANT.
+
+**Original artifact:** `~/Thesis_Evidence/M08/m08_option_b_guarded_population_physical_a_D94ybNaR/original_option_b_guarded_population_physical.tar.gz`, SHA256 `c96f93d06ef60648f84c04d10289e3b18592259cb41ec93fbacfe69a6a0c79bd`. Not available this session; reattach existing original and accepted compact original if archival comparison is needed. Do not rerun.
 
 ### References for resumption
 
-[AGENTS](../AGENTS.md), [roadmap](../roadmap.md), [architecture contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md), [handoff protocol](../development/HANDOFF_PROTOCOL.md), [closeout](../docs/M08_5_5_TRACK_B_SELECTED_TRACE_PHYSICAL_ACCEPTANCE_AND_CLOSEOUT_2026_12_15.md).
+[Replay record](../docs/M08_7_2C_COMPACT_NATIVE_DIFFERENTIAL_REPLAY_2026_12_22.md); [failure record](../docs/M08_7_2C_GUARDED_PHYSICAL_FAILURE_AND_DIAGNOSTIC_TIMING_2026_12_22.md); [last cold release (historical, consumed)](../docs/M08_7_2C_GUARDED_COLD_RELEASE_2026_12_21.md); [accepted compact baseline](../docs/M08_6_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_AND_COMPARISON_2026_12_16.md); [roadmap](../roadmap.md); [comparison contract](../docs/APPLICATION_ARCHITECTURE_AND_COMPARISON_CONTRACT.md). Use stable [continuation prompt](../development/templates/CONTINUATION_PROMPT.md).
 
 ## Accepted engineering foundations
 
@@ -51,6 +67,7 @@ Fetch main and new branch after verified integration; no board work. Use new Pha
 | M08.5 protected real DDR | [Kernel ownership strategy](../docs/M08_5_KERNEL_DMA_OWNERSHIP_STRATEGY_2026_11_20.md), [secure authority](../docs/M08_5_SECURE_AUTHORITY_2026_11_30.md), [volatile boot and route acceptance](../docs/M08_5_VOLATILE_BOOT_AND_ROUTE_ACCEPTANCE_2026_11_30.md), [Test2 and provider](../docs/M08_5_PHYSICAL_TEST2_ACCEPTANCE_AND_TEST3_PROVIDER_2026_12_01.md), [Test3 accepted](../docs/M08_5_TEST3_PASS_TEST4_FULL_INFERENCE_2026_12_02.md), [Test4 full original acceptance](../docs/M08_5_TEST4_FULL_PHYSICAL_ACCEPTANCE_2026_12_02.md) |
 | M08.5.4 physical MNIST | [One-image full trace](../docs/M08_5_4_TRACK_A_PHYSICAL_ACCEPTANCE_2026_12_10.md), [four-image full trace](../docs/M08_5_4_TRACK_A_POPULATION_2026_12_10.md), [accepted full1024 timed baseline](../docs/M08_5_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_2026_12_10.md) |
 | M08.5.5 scaled Track B | [Trace-one physical acceptance](../docs/M08_5_5_TRACK_B_TRACE1_PHYSICAL_ACCEPTANCE_2026_12_14.md), [distinct source/native geometry](../docs/M08_5_5_TRACK_B_NATIVE_GEOMETRY_SOURCE_2026_12_14.md) — one- and three-image scoped acceptance; full1024 pending |
+| M08.6 Option B | [Compact full1024](../docs/M08_6_4_TRACK_A_FULL1024_PHYSICAL_ACCEPTANCE_AND_COMPARISON_2026_12_16.md), [scaled full1024 and closeout](../docs/M08_6_4_TRACK_B_FULL1024_PHYSICAL_ACCEPTANCE_AND_CLOSEOUT_2026_12_16.md) — both physically accepted |
 | Measurement candidates | [Original six-cell experiment contract](../docs/M08_5_MATCHED_EXPERIMENT_CONTRACT.md), [activity baseline and passive monitor](../docs/M08_5_MEASUREMENT_BASELINE_2026_12_02.md). Source monitor test repaired at 643c86a, not deployed; detailed measurements deferred to M08.7 |
 
 **Original Test4:** archive path and SHA256, 169/169 ledger, 135/135 source identities, 75 commands/25 captures, 71,936B, 512/512 and 63,744 sentinel checks are in its acceptance document. 128 input-current checks were host-coalesced, 384 neural checks PL-computed. Original recorded false pre-review flags are immutable; independent acceptance scoped to the tested retained single-use workload. Expected 19,200 DDR bytes are not measured traffic; 5,427,972 debugger staging bytes are not workload traffic. No new physical test is needed.
@@ -75,7 +92,7 @@ Consult these exact records rather than reconstructing historical fixes from mem
 
 ## Development and physical workflow
 
-Maintain the current branch and PR #95, preserve frozen v3 and prior draft PRs #93/#94; no merge without owner approval. Use actual source reads and exact HEAD CI, report real results and give reproducible VS Code commands. Keep existing original owner files under `~/Thesis_Evidence/M08/` immutable, including failed receipts and consumed one-attempt guards. Only new, changed components require fresh native builds; do not rebuild or rerun accepted artifacts by default. For a changed application image, validate exact build inputs, native source/route/DRC/timing and payload compatibility before any board launch. Retain exact archive gate, one cold approved CLI attempt, exclusive UART/PTY, actual fan cooling and supervision, no post-release debugger access, power off on completion or failure. Do not require a free-text cooling observation or a repeated chat approval for already authorized future physical tests. No automatic retry, warm rearm, allocation free, flash or unproven DMA ownership. Existing single-use correctness does not prove global drain or general release. Changed memory geometry/protection must be separately reviewed. Historical specifics: [protected HP0 and cooling](../docs/M08_5_HP0_PROTECTION_AND_COOLING_2026_11_30.md), [Test4 native pack](../docs/M08_5_TEST4_FULL_NATIVE_PACK_2026_12_02.md), [physical authorization history](../docs/M08_5_TEST4_FULL_PHYSICAL_AUTHORIZATION_2026_12_02.md).
+Maintain the branch and PR identified in the Current handoff, preserve frozen v3 and prior draft PRs #93/#94/#95; no merge without owner approval. Use actual source reads and exact HEAD CI, report real results and give reproducible VS Code commands. Keep existing original owner files under `~/Thesis_Evidence/M08/` immutable, including failed receipts and consumed one-attempt guards. Only new, changed components require fresh native builds; do not rebuild or rerun accepted artifacts by default. For a changed application image, validate exact build inputs, native source/route/DRC/timing and payload compatibility before any board launch. Retain exact archive gate, one cold approved CLI attempt, exclusive UART/PTY, actual fan cooling and supervision, no post-release debugger access, power off on completion or failure. Do not require a free-text cooling observation or a repeated chat approval for already authorized future physical tests. No automatic retry, warm rearm, allocation free, flash or unproven DMA ownership. Existing single-use correctness does not prove global drain or general release. Changed memory geometry/protection must be separately reviewed. Historical specifics: [protected HP0 and cooling](../docs/M08_5_HP0_PROTECTION_AND_COOLING_2026_11_30.md), [Test4 native pack](../docs/M08_5_TEST4_FULL_NATIVE_PACK_2026_12_02.md), [physical authorization history](../docs/M08_5_TEST4_FULL_PHYSICAL_AUTHORIZATION_2026_12_02.md).
 
 ## Historical handoffs and archive
 
